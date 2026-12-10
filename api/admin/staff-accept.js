@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     const { token, email, password, full_name } = req.body;
     if (!token || !email || !password) return res.status(400).json({ error: 'token, email, password required' });
     if (!isValidEmail(email)) return res.status(400).json({ error: 'Invalid email' });
-    if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    if (String(password).length < 12) return res.status(400).json({ error: 'Password must be at least 12 characters' });
     const rawEmail = email.toLowerCase().trim();
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
     // Find invitation by hash, email normalized, status pending
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
       return res.status(410).json({ error: 'Invitation expired' });
     }
     // Check if auth user already exists (re-invite of revoked admin)
-    const { data: existingAuth } = await supabase.auth.admin.listUsers();
+    const { data: existingAuth } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
     const existingUser = (existingAuth?.users || []).find(u => u.email?.toLowerCase() === rawEmail);
     let newUserId;
     if (existingUser) {

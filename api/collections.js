@@ -1,72 +1,109 @@
 import supabase from './db-client.js';
+import { applyCors, logAudit, methodNotAllowed, requireAdmin } from './_auth.js';
+
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function normaliseSlug(value) {
+  return String(value || '').toLowerCase().trim();
+}
+
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  applyCors(res, ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']);
   if (req.method === 'OPTIONS') return res.status(204).end();
+
   try {
     if (req.method === 'GET') {
-      const { active } = req.query;
-      let query = supabase.from('collections').select('*').order('display_order', { ascending: true }).order('created_at', { ascending: true });
-      if (active === 'true') query = query.eq('is_active', true);
+      // Public storefront read: only active collections are exposed anonymously.
+      let query = supabase
+        .from('collections')
+        .select('*')
+        .order('display_order', { ascending: true })
+        .order('created_at', { ascending: true });
+
+      const wantsAll = req.query?.all === 'true';
+      if (wantsAll) {
+        const session = await requireAdmin(req, res, 'store:read');
+        if (!session) return;
+      } else {
+        query = query.eq('is_active', true);
+      }
+
       const { data, error } = await query;
       if (error) throw error;
-      // Only display published collections containing published products — filter those with at least one product
-      // For now return all active; frontend will filter empty
       return res.status(200).json(data);
     }
+
     if (req.method === 'POST') {
-      const token = req.headers.authorization?.replace('Bearer ', '');
-      if (!token) return res.status(401).json({ error: 'Unauthorized' });
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (!user) return res.status(401).json({ error: 'Invalid session' });
-      const { data: me } = await supabase.from('admin_memberships').select('*').eq('user_id', user.id).maybeSingle();
-      if (!me || me.is_suspended) return res.status(403).json({ error: 'Not admin' });
-      const { name, slug, description, cover_image_path, display_order, is_active } = req.body;
-      if (!name || !slug) return res.status(400).json({ error: 'name and slug required' });
-      const { data, error } = await supabase.from('collections').insert({ name, slug: slug.toLowerCase().trim(), description, cover_image_path, display_order: display_order||0, is_active: is_active!==undefined? is_active:true }).select().single();
+      const session = await requireAdmin(req, res, 'store:write');
+      if (!session) return;
+
+      const { name, slug, description, cover_image_path, display_order, is_active } = req.body || {};
+      const cleanSlug = normaliseSlug(slug);
+      if (!name || !cleanSlug) return res.status(400).json({ error: 'name and slug required' });
+      if (!SLUG_RE.test(cleanSlug)) return res.status(400).json({ error: 'slug must be lowercase letters, numbers and dashes' });
+
+      const { data, error } = await supabase
+        .from('collections')
+        .insert({
+          name: String(name).slice(0, 200),
+          slug: cleanSlug,
+          description: description ? String(description).slice(0, 4000) : null,
+          cover_image_path: cover_image_path || null,
+          display_order: Number.isFinite(Number(display_order)) ? Number(display_order) : 0,
+          is_active: is_active !== undefined ? Boolean(is_active) : true,
+        })
+        .select()
+        .single();
       if (error) throw error;
-      await supabase.from('admin_audit_logs').insert({ actor_user_id: user.id, actor_email: user.email, action: 'create_collection', resource_type: 'collections', resource_id: String(data.id), details: { name, slug } });
+
+      await logAudit(session, 'create_collection', 'collections', data.id, { name: data.name, slug: data.slug });
       return res.status(201).json(data);
     }
+
     if (req.method === 'PUT') {
-      const token = req.headers.authorization?.replace('Bearer ', '');
-      if (!token) return res.status(401).json({ error: 'Unauthorized' });
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (!user) return res.status(401).json({ error: 'Invalid session' });
-      const { data: me } = await supabase.from('admin_memberships').select('*').eq('user_id', user.id).maybeSingle();
-      if (!me || me.is_suspended) return res.status(403).json({ error: 'Not admin' });
-      const { id, name, slug, description, cover_image_path, display_order, is_active } = req.body;
+      const session = await requireAdmin(req, res, 'store:write');
+      if (!session) return;
+
+      const { id, name, slug, description, cover_image_path, display_order, is_active } = req.body || {};
       if (!id) return res.status(400).json({ error: 'id required' });
+
       const updates = {};
-      if (name!==undefined) updates.name=name;
-      if (slug!==undefined) updates.slug=slug.toLowerCase().trim();
-      if (description!==undefined) updates.description=description;
-      if (cover_image_path!==undefined) updates.cover_image_path=cover_image_path;
-      if (display_order!==undefined) updates.display_order=display_order;
-      if (is_active!==undefined) updates.is_active=is_active;
+      if (name !== undefined) updates.name = String(name).slice(0, 200);
+      if (slug !== undefined) {
+        const cleanSlug = normaliseSlug(slug);
+        if (!SLUG_RE.test(cleanSlug)) return res.status(400).json({ error: 'slug must be lowercase letters, numbers and dashes' });
+        updates.slug = cleanSlug;
+      }
+      if (description !== undefined) updates.description = description ? String(description).slice(0, 4000) : null;
+      if (cover_image_path !== undefined) updates.cover_image_path = cover_image_path || null;
+      if (display_order !== undefined) updates.display_order = Number(display_order) || 0;
+      if (is_active !== undefined) updates.is_active = Boolean(is_active);
       updates.updated_at = new Date().toISOString();
+
       const { data, error } = await supabase.from('collections').update(updates).eq('id', id).select().single();
       if (error) throw error;
-      await supabase.from('admin_audit_logs').insert({ actor_user_id: user.id, actor_email: user.email, action: 'update_collection', resource_type: 'collections', resource_id: String(id), details: updates });
+
+      await logAudit(session, 'update_collection', 'collections', id, updates);
       return res.status(200).json(data);
     }
+
     if (req.method === 'DELETE') {
-      const token = req.headers.authorization?.replace('Bearer ', '');
-      if (!token) return res.status(401).json({ error: 'Unauthorized' });
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (!user) return res.status(401).json({ error: 'Invalid session' });
-      const { data: me } = await supabase.from('admin_memberships').select('*').eq('user_id', user.id).maybeSingle();
-      if (!me || me.is_suspended) return res.status(403).json({ error: 'Not admin' });
-      const { id } = req.body;
+      const session = await requireAdmin(req, res, 'store:write');
+      if (!session) return;
+
+      const { id } = req.body || {};
       if (!id) return res.status(400).json({ error: 'id required' });
+
       const { error } = await supabase.from('collections').delete().eq('id', id);
       if (error) throw error;
-      await supabase.from('admin_audit_logs').insert({ actor_user_id: user.id, actor_email: user.email, action: 'delete_collection', resource_type: 'collections', resource_id: String(id), details: {} });
+
+      await logAudit(session, 'delete_collection', 'collections', id, {});
       return res.status(200).json({ ok: true });
     }
-    res.status(405).json({ error: 'Method not allowed' });
+
+    return methodNotAllowed(res, ['GET', 'POST', 'PUT', 'DELETE']);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('collections error', err);
+    return res.status(500).json({ error: 'Request failed' });
   }
 }

@@ -1,9 +1,9 @@
 import supabase from './db-client.js';
+import { applyCors, methodNotAllowed } from './_auth.js';
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  applyCors(res, ['GET', 'OPTIONS']);
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
   try {
     const { data, error } = await supabase.from('categories').select('*').order('sort_order', { ascending: true });
     if (error) throw error;
