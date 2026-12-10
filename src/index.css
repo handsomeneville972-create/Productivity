@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@theme {
+  --color-charcoal: #17191C;
+  --color-charcoal-deep: #101214;
+  --color-forest: #123B2C;
+  --color-forest-dark: #0D2A20;
+  --color-white: #FFFFFF;
+  --color-softwhite: #F6F7F5;
+  --color-silver: #B9BEC5;
+  --color-lightgrey: #E7E9E7;
+  --color-charcoal2: #17191C;
+  --color-forest-accent: #123B2C;
+  --color-silver-dark: #B9BEC5;
+}
+* { scrollbar-width: thin; scrollbar-color: #123B2C #F6F7F5; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #B9BEC5; border-radius: 999px; }
+::-webkit-scrollbar-track { background: #F6F7F5; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Geist', 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #F6F7F5; color: #17191C; }
+/* Accessibility: visible focus states */
+*:focus-visible { outline: 2px solid #123B2C; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #123B2C; outline-offset: 2px; }
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
