@@ -165,25 +165,25 @@ function CollectionsManager(){
             </div>
             {selectedCol?.id===c.id && (
               <div className="mt-3 border-t pt-3">
-                <div className="flex items-center justify-between mb-2"><h4 className="font-medium text-sm">Products in collection â€¢ {colProducts.length}</h4><span className="text-xs text-zinc-500">Many-to-many, no duplicates, orderable</span></div>
+                <div className="flex items-center justify-between mb-2"><h4 className="font-medium text-sm">Products in collection • {colProducts.length}</h4><span className="text-xs text-zinc-500">Many-to-many, no duplicates, orderable</span></div>
                 <div className="space-y-2 max-h-[240px] overflow-auto">
                   {colProducts.map((cp:any)=>(
                     <div key={cp.id} className="flex items-center gap-2 border rounded-xl p-2">
                       <img src={cp.products?.image} alt="" className="w-10 h-10 rounded-lg object-cover border" />
-                      <div className="flex-1"><div className="text-xs font-medium line-clamp-1">{cp.products?.name}</div><div className="text-xs text-zinc-500">{cp.products?.brand} â€¢ {cp.products?.price ? `KES ${cp.products.price}`:''}</div></div>
+                      <div className="flex-1"><div className="text-xs font-medium line-clamp-1">{cp.products?.name}</div><div className="text-xs text-zinc-500">{cp.products?.brand} • {cp.products?.price ? `KES ${cp.products.price}`:''}</div></div>
                       <button onClick={()=>reorder(cp.id, -1)} className="text-xs border px-2 py-1 rounded-full">Up</button>
                       <button onClick={()=>reorder(cp.id, 1)} className="text-xs border px-2 py-1 rounded-full">Down</button>
                       <button onClick={()=>removeProduct(cp.id)} className="text-xs bg-red-50 border border-red-200 text-red-700 px-2 py-1 rounded-full">Remove</button>
                     </div>
                   ))}
-                  {colProducts.length===0 && <div className="text-xs text-zinc-500 text-center py-4">No products yet â€” add from catalogue below</div>}
+                  {colProducts.length===0 && <div className="text-xs text-zinc-500 text-center py-4">No products yet — add from catalogue below</div>}
                 </div>
                 <div className="mt-3">
                   <div className="text-xs font-medium mb-1">Add product</div>
                   <div className="flex gap-2">
                     <select id={`add-${c.id}`} className="flex-1 border rounded-full px-3 py-1.5 text-sm">
                       <option value="">Select product</option>
-                      {products.filter(p=> !colProducts.some((cp:any)=> cp.product_id===p.id)).slice(0,50).map((p:any)=> <option key={p.id} value={p.id}>{p.name} â€” {p.brand}</option>)}
+                      {products.filter(p=> !colProducts.some((cp:any)=> cp.product_id===p.id)).slice(0,50).map((p:any)=> <option key={p.id} value={p.id}>{p.name} — {p.brand}</option>)}
                     </select>
                     <button onClick={()=>{ const sel=document.getElementById(`add-${c.id}`) as HTMLSelectElement; if(sel?.value) addProduct(Number(sel.value))}} className="bg-[#17191C] text-white px-4 py-1.5 rounded-full text-xs">Add</button>
                   </div>
@@ -206,7 +206,7 @@ export default function AdminSystem(){
   const [loading,setLoading]=useState(true)
   const [authMode,setAuthMode]=useState<'login'|'mfa-enroll'|'mfa-verify'|'recover'>('login')
   const [email,setEmail]=useState('')
-  const [password,setPassword]=useState('admin123')
+  const [password,setPassword]=useState('')
   const [mfaCode,setMfaCode]=useState('')
   const [qrData,setQrData]=useState<{qr:string; secret:string; factorId:string}|null>(null)
   const [challengeId,setChallengeId]=useState<string|null>(null)
@@ -375,7 +375,7 @@ export default function AdminSystem(){
       if (!r.ok) { setError(j.error); await supabase.auth.signOut(); return }
       // MFA check will be handled by checkSession on next effect, but we can also trigger now
       await checkSession()
-      setMsg('Password verified â€” checking MFA...')
+      setMsg('Password verified — checking MFA...')
       setTimeout(()=>setMsg(null),2000)
     }
   }
@@ -402,7 +402,7 @@ export default function AdminSystem(){
       // fallback: call api to mark enrolled
       await fetch('/api/admin-members', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id: membership?.id, mfa_enrolled:true }) }).catch(()=>{})
       // also try direct via service role bypass? membership table has RLS that blocks anon update, so we need service role - our api/members allows update but filters is_owner. Instead we can just set locally and proceed.
-      setMsg('MFA enrolled â€” verified!')
+      setMsg('MFA enrolled — verified!')
       setTimeout(()=>{ setAuthMode('login'); checkSession() },1200)
     }
   }
@@ -479,7 +479,7 @@ export default function AdminSystem(){
             <div className="bg-[#0a1510] text-white p-6 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white text-[#0a1510] grid place-items-center"><ShieldCheck size={20}/></div>
               <div><div className="font-black tracking-widest text-sm">SCORPTEC ADMIN</div><div className="text-xs text-white/60">MFA Required - Owner Controlled</div></div>
-              <Link to="/" className="ml-auto text-xs font-bold border border-white/20 rounded-full px-3 py-1.5 hover:bg-white/10">Store to</Link>
+              <Link to="/" className="ml-auto text-xs font-bold border border-white/20 rounded-full px-3 py-1.5 hover:bg-white/10">Store</Link>
             </div>
             <div className="p-6">
               {authMode==='login' && !user && (
@@ -512,7 +512,7 @@ export default function AdminSystem(){
               )}
               {authMode==='mfa-enroll' && (
                 <>
-                <h2 className="font-black flex items-center gap-2"><KeyRound size={16}/> Mandatory MFA â€” Authenticator App</h2>
+                <h2 className="font-black flex items-center gap-2"><KeyRound size={16}/> Mandatory MFA — Authenticator App</h2>
                 <p className="text-xs text-zinc-600 mt-1">Scan with Google Authenticator / Authy / 1Password. Then enter 6-digit code. Required before admin access.</p>
                 {!qrData ? (
                   <button onClick={startMfaEnroll} className="mt-4 w-full bg-[#1a4d2e] text-white rounded-full py-3 text-sm font-black">Generate QR Code</button>
@@ -521,7 +521,7 @@ export default function AdminSystem(){
                     <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 text-center">
                       <img src={qrData.qr} alt="MFA QR" className="w-48 h-48 mx-auto bg-white p-2 rounded-xl" />
                       <div className="text-[11px] font-mono bg-white border border-zinc-200 rounded-full px-3 py-1.5 mt-3 inline-block">{qrData.secret}</div>
-                      <div className="text-[11px] text-zinc-500 mt-1">Secret â€” store securely</div>
+                      <div className="text-[11px] text-zinc-500 mt-1">Secret — store securely</div>
                     </div>
                     <input value={mfaCode} onChange={e=>setMfaCode(e.target.value)} placeholder="6-digit code" maxLength={6} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm text-center tracking-widest font-mono" />
                     <button onClick={verifyEnroll} className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black">Verify & Finish Enrollment</button>
@@ -575,7 +575,7 @@ export default function AdminSystem(){
         </nav>
         <div className="p-3 border-t border-white/10">
           <div className="bg-white/10 rounded-xl p-3">
-            <div className="text-xs font-bold">{membership?.email}</div><div className="text-[11px] text-white/60">{membership?.is_owner?'Owner - Full access': roles.find(r=>r.id===membership?.role_id)?.name} - Last login {membership?.last_login_at? new Date(membership.last_login_at).toLocaleString(): 'â€”'}</div>
+            <div className="text-xs font-bold">{membership?.email}</div><div className="text-[11px] text-white/60">{membership?.is_owner?'Owner - Full access': roles.find(r=>r.id===membership?.role_id)?.name} - Last login {membership?.last_login_at? new Date(membership.last_login_at).toLocaleString(): '—'}</div>
             <div className="flex gap-1.5 mt-2">
               <span className="text-[10px] bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><ShieldCheck size={10}/> MFA aal2</span>
               <span className="text-[10px] bg-white text-[#0a1510] px-2 py-0.5 rounded-full font-bold">{sessionInfo ? Math.round((new Date(sessionInfo.expires_at).getTime()-Date.now())/60000)+'m left' : 'Session'}</span>
@@ -656,7 +656,7 @@ export default function AdminSystem(){
             <h1 className="text-xl font-black">Product Management - {products.length} live</h1>
             <p className="text-xs text-zinc-500">Connected to <b>inventory</b> + <b>products</b> (real records, integer KES). Service-role writes, RLS protected.</p>
             <div className="mt-4 bg-white rounded-2xl border border-zinc-200 overflow-hidden">
-              <div className="p-3 border-b flex items-center gap-2"><div className="relative flex-1 max-w-sm"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search productsâ€¦" className="w-full border border-zinc-200 rounded-full pl-9 pr-3 py-2 text-sm"/></div><span className="text-xs text-zinc-500">{products.filter((p:any)=> !search || p.name.toLowerCase().includes(search.toLowerCase())).length} results</span></div>
+              <div className="p-3 border-b flex items-center gap-2"><div className="relative flex-1 max-w-sm"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search products…" className="w-full border border-zinc-200 rounded-full pl-9 pr-3 py-2 text-sm"/></div><span className="text-xs text-zinc-500">{products.filter((p:any)=> !search || p.name.toLowerCase().includes(search.toLowerCase())).length} results</span></div>
               <div className="overflow-auto max-h-[560px]">
                 <table className="w-full text-sm">
                   <thead className="bg-zinc-50 sticky top-0"><tr className="text-xs text-zinc-500 text-left"><th className="p-3">Product</th><th className="p-3">Price KES</th><th className="p-3">Stock</th><th className="p-3">Status</th></tr></thead>
@@ -684,7 +684,7 @@ export default function AdminSystem(){
                 </div>
               ))}
             </div>
-            <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">Future: <b>reserve_stock()</b> and <b>confirm_order()</b> are SECURITY DEFINER transactions (SELECT ... FOR UPDATE) â€” documented in docs/DATABASE.md, not yet deployed to avoid locking guest checkout during migration.</div>
+            <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">Future: <b>reserve_stock()</b> and <b>confirm_order()</b> are SECURITY DEFINER transactions (SELECT ... FOR UPDATE) — documented in docs/DATABASE.md, not yet deployed to avoid locking guest checkout during migration.</div>
             </>
           )}
 
@@ -716,7 +716,7 @@ export default function AdminSystem(){
 
           {active==='customers' && (
             <>
-            <h1 className="text-xl font-black">Customer Management</h1><p className="text-xs text-zinc-500">Guests only â€” no customer accounts. Aggregated from orders (real purchase history preserved).</p>
+            <h1 className="text-xl font-black">Customer Management</h1><p className="text-xs text-zinc-500">Guests only — no customer accounts. Aggregated from orders (real purchase history preserved).</p>
             <div className="mt-4 bg-white rounded-2xl border border-zinc-200 overflow-hidden">
               <table className="w-full text-sm"><thead className="bg-zinc-50"><tr className="text-xs text-left text-zinc-500"><th className="p-3">Customer</th><th className="p-3">Orders</th><th className="p-3">Lifetime KES</th><th className="p-3">Last Order</th></tr></thead><tbody>
                 {customers.map((c:any)=>(
@@ -944,7 +944,7 @@ export default function AdminSystem(){
           )}
 {active==='financial' && (
             <>
-            <h1 className="text-xl font-black">Financial Reports - Integer KES</h1><p className="text-xs text-zinc-500">Payments and orders â€” real financial data, integer KES only, no floats.</p>
+            <h1 className="text-xl font-black">Financial Reports - Integer KES</h1><p className="text-xs text-zinc-500">Payments and orders — real financial data, integer KES only, no floats.</p>
             <div className="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="bg-white rounded-2xl border border-zinc-200 p-4"><div className="text-xs font-black tracking-widest text-zinc-500">TOTAL REVENUE</div><div className="font-black text-lg mt-1">{formatKES(stats?.revenue||0)}</div><div className="text-xs text-zinc-500">{orders.length} orders</div></div>
               <div className="bg-white rounded-2xl border border-zinc-200 p-4"><div className="text-xs font-black tracking-widest text-zinc-500">PAID</div><div className="font-black text-lg mt-1">{orders.filter((o:any)=>o.payment_status==='Paid').length}</div><div className="text-xs text-zinc-500">Paystack - KES</div></div>
@@ -972,7 +972,7 @@ export default function AdminSystem(){
               </tbody></table>
             </div>
             <div className="mt-4 bg-zinc-900 text-white rounded-2xl p-4 text-xs">
-              <b>Store configuration</b> â€” controlled via <b>store:write</b> permission. Changes are audited. Service-role never exposed to browser.
+              <b>Store configuration</b> — controlled via <b>store:write</b> permission. Changes are audited. Service-role never exposed to browser.
             </div>
             </>
           )}
@@ -1001,11 +1001,11 @@ export default function AdminSystem(){
               <div className="bg-white rounded-2xl border border-zinc-200 p-4">
                 <h3 className="font-black text-sm">Session & Revocation</h3>
                 <div className="mt-3 text-xs space-y-2">
-                  <div className="flex justify-between border-b py-2"><span className="text-zinc-500">Session expires</span><span className="font-bold">{sessionInfo? new Date(sessionInfo.expires_at).toLocaleString(): 'â€”'}</span></div>
+                  <div className="flex justify-between border-b py-2"><span className="text-zinc-500">Session expires</span><span className="font-bold">{sessionInfo? new Date(sessionInfo.expires_at).toLocaleString(): '—'}</span></div>
                   <div className="flex justify-between border-b py-2"><span className="text-zinc-500">Rate limiting</span><span className="font-bold">5 invites/min per IP</span></div>
                   <div className="flex justify-between py-2"><span className="text-zinc-500">RLS</span><span className="font-bold">Enabled + service-role bypass only via api/*</span></div>
                 </div>
-                <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800">Suspended/removed admins cannot use existing sessions â€” RLS + server check <b>auth.role()='authenticated' + membership.is_suspended</b> blocks API, and <b>auth.admin.signOut(user_id)</b> revokes JWTs immediately (transactional).</div>
+                <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800">Suspended/removed admins cannot use existing sessions — RLS + server check <b>auth.role()='authenticated' + membership.is_suspended</b> blocks API, and <b>auth.admin.signOut(user_id)</b> revokes JWTs immediately (transactional).</div>
               </div>
             </div>
             </>
@@ -1015,7 +1015,7 @@ export default function AdminSystem(){
             <>
             <div className="flex items-center justify-between mb-3">
               <h1 className="text-xl font-black">Collections</h1>
-              <span className="text-xs bg-[#0a1510] text-white px-2.5 py-1 rounded-full font-bold">DB-driven â€¢ Many-to-many</span>
+              <span className="text-xs bg-[#0a1510] text-white px-2.5 py-1 rounded-full font-bold">DB-driven • Many-to-many</span>
             </div>
             <CollectionsManager />
             </>
@@ -1035,7 +1035,7 @@ export default function AdminSystem(){
                       <td className="p-3"><div className="font-bold text-xs">{a.actor_email}</div><div className="text-xs text-zinc-500 font-mono">{a.actor_user_id?.slice(0,8)}</div></td>
                       <td className="p-3"><span className="text-xs bg-zinc-900 text-white px-2 py-1 rounded-full font-bold">{a.action}</span></td>
                       <td className="p-3 text-xs">{a.resource_type} - {a.resource_id?.slice(0,12)}</td>
-                      <td className="p-3 text-xs max-w-[240px] truncate">{a.details? JSON.stringify(a.details): 'â€”'}</td>
+                      <td className="p-3 text-xs max-w-[240px] truncate">{a.details? JSON.stringify(a.details): '—'}</td>
                     </tr>
                   ))}
                   {audit.length===0 && <tr><td colSpan={5} className="p-8 text-center text-zinc-500 text-sm">No audit entries</td></tr>}
