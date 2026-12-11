@@ -57,6 +57,10 @@ const routes = {
   'admin-staff-accept': adminStaffAccept,
 };
 
+const aliases = {
+  'sitemap.xml': 'sitemap',
+};
+
 export default async function handler(req, res) {
   const segments = req.query?.path;
   let route = Array.isArray(segments) ? segments.join('/') : String(segments || '');
@@ -70,6 +74,9 @@ export default async function handler(req, res) {
       route = '';
     }
   }
+
+  route = route.replace(/^\/+|\/+$/g, '');
+  route = aliases[route] || route;
 
   const target = routes[route.replace(/\/+$/, '')];
 
