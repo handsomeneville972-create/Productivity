@@ -1,4 +1,4 @@
-import supabase from './db-client.js';
+﻿import supabase from '../lib/db-client.js';
 
 /**
  * Transactional email sender.
@@ -19,28 +19,28 @@ function formatKES(n) {
 
 const templates = {
   customer_order_received: (order) => ({
-    subject: `SCORPTEC — Order received ${order.tracking_code}`,
+    subject: `SCORPTEC â€” Order received ${order.tracking_code}`,
     html: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #E7E9E7;border-radius:16px;overflow:hidden">
       <div style="background:#17191C;color:white;padding:16px 20px"><span style="font-weight:800;letter-spacing:0.12em">SCORPTEC</span></div>
-      <div style="padding:20px"><h2 style="margin:0 0 8px">Order received — ${order.tracking_code}</h2>
+      <div style="padding:20px"><h2 style="margin:0 0 8px">Order received â€” ${order.tracking_code}</h2>
       <p style="color:#555">Hi ${order.customer_name},</p>
       <p>We received your order for ${formatKES(order.total)} (${order.delivery_method}). Payment status: ${order.payment_status}.</p>
-      <p>Your tracking code is <strong>${order.tracking_code}</strong> — use the "Track order" box on the homepage to follow it.</p>
+      <p>Your tracking code is <strong>${order.tracking_code}</strong> â€” use the "Track order" box on the homepage to follow it.</p>
       <p><a href="${businessOrigin()}/">${businessOrigin()}</a></p>
-      <p style="font-size:12px;color:#999">Westlands, Nairobi · ${BUSINESS_EMAIL}</p></div></div>`,
+      <p style="font-size:12px;color:#999">Westlands, Nairobi Â· ${BUSINESS_EMAIL}</p></div></div>`,
   }),
   customer_payment_confirmed: (order) => ({
-    subject: `SCORPTEC — Payment confirmed ${order.tracking_code}`,
+    subject: `SCORPTEC â€” Payment confirmed ${order.tracking_code}`,
     html: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #E7E9E7;border-radius:16px;overflow:hidden">
       <div style="background:#123B2C;color:white;padding:16px 20px">Payment confirmed</div>
-      <div style="padding:20px"><p>Payment for ${order.tracking_code} verified — ${formatKES(order.total)} via ${order.payment_method}.</p>
+      <div style="padding:20px"><p>Payment for ${order.tracking_code} verified â€” ${formatKES(order.total)} via ${order.payment_method}.</p>
       <p>Status: ${order.status}.</p></div></div>`,
   }),
   business_new_order: (order) => ({
-    subject: `New order ${order.tracking_code} — ${order.customer_name}`,
+    subject: `New order ${order.tracking_code} â€” ${order.customer_name}`,
     html: `<div style="font-family:Inter,Arial,sans-serif;padding:20px"><h3>New order ${order.tracking_code}</h3>
       <p>Customer: ${order.customer_name} (${order.customer_email}, ${order.customer_phone})</p>
-      <p>Total: ${formatKES(order.total)} · ${order.delivery_method} · ${order.payment_status}</p>
+      <p>Total: ${formatKES(order.total)} Â· ${order.delivery_method} Â· ${order.payment_status}</p>
       <p>Items: ${JSON.stringify(order.items || []).slice(0, 800)}</p></div>`,
   }),
 };

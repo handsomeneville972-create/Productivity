@@ -1,5 +1,5 @@
-import supabase from './db-client.js';
-import { applyCors, requireAdmin, logAudit } from './_auth.js';
+﻿import supabase from '../lib/db-client.js';
+import { applyCors, requireAdmin, logAudit } from '../lib/auth.js';
 
 const ALLOWED_BUCKETS = new Set(['scorptec-media', 'portfolio-images']);
 const MAX_BYTES = 10 * 1024 * 1024;

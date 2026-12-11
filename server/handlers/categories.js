@@ -1,5 +1,5 @@
-import supabase from './db-client.js';
-import { applyCors, methodNotAllowed } from './_auth.js';
+﻿import supabase from '../lib/db-client.js';
+import { applyCors, methodNotAllowed } from '../lib/auth.js';
 export default async function handler(req, res) {
   applyCors(res, ['GET', 'OPTIONS']);
   if (req.method === 'OPTIONS') return res.status(204).end();

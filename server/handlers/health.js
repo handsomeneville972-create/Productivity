@@ -1,8 +1,8 @@
-import supabase from './db-client.js';
+﻿import supabase from '../lib/db-client.js';
 
 /**
  * Lightweight readiness probe used by Vercel and uptime checks.
- * Never exposes secrets — only booleans and counts.
+ * Never exposes secrets â€” only booleans and counts.
  */
 export default async function handler(req, res) {
   const startedAt = Date.now();

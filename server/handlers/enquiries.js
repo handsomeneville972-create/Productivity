@@ -1,5 +1,5 @@
-import supabase from './db-client.js';
-import { applyCors, requireAdmin, logAudit } from './_auth.js';
+﻿import supabase from '../lib/db-client.js';
+import { applyCors, requireAdmin, logAudit } from '../lib/auth.js';
 
 const attempts = new Map();
 function rateLimit(key, max = 5, windowMs = 60000) {

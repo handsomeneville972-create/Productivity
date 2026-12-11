@@ -1,4 +1,4 @@
-import supabase from '../db-client.js';
+﻿import supabase from '../../lib/db-client.js';
 
 const PROTECTED_SUPER_ADMINS = ['scorptec.comps@gmail.com', 'hamanasi.support@gmail.com'];
 function isProtected(email) { return PROTECTED_SUPER_ADMINS.includes((email||'').toLowerCase()); }

@@ -1,5 +1,5 @@
-import supabase from './db-client.js';
-import { applyCors, logAudit, methodNotAllowed, requireAdmin } from './_auth.js';
+﻿import supabase from '../lib/db-client.js';
+import { applyCors, logAudit, methodNotAllowed, requireAdmin } from '../lib/auth.js';
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

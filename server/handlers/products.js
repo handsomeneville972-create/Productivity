@@ -1,5 +1,5 @@
-import supabase from './db-client.js';
-import { applyCors, requireAdmin, logAudit } from './_auth.js';
+﻿import supabase from '../lib/db-client.js';
+import { applyCors, requireAdmin, logAudit } from '../lib/auth.js';
 
 const PRODUCT_FIELDS = [
   'name', 'brand', 'category', 'price', 'original_price', 'condition',

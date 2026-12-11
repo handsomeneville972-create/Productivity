@@ -1,4 +1,4 @@
-import supabase from '../db-client.js';
+﻿import supabase from '../../lib/db-client.js';
 import crypto from 'crypto';
 function isValidEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 export default async function handler(req, res) {
