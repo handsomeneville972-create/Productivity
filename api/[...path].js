@@ -45,14 +45,14 @@ const routes = {
   upload,
   'web-design-attachment': webDesignAttachment,
   'web-design-enquiry': webDesignEnquiry,
-  'admin/audit': adminAudit,
-  'admin/bootstrap': adminBootstrap,
-  'admin/check': adminCheck,
-  'admin/invitations': adminInvitations,
-  'admin/invite': adminInvite,
-  'admin/members': adminMembers,
-  'admin/revoke-session': adminRevokeSession,
-  'admin/staff-accept': adminStaffAccept,
+  'admin-audit': adminAudit,
+  'admin-bootstrap': adminBootstrap,
+  'admin-check': adminCheck,
+  'admin-invitations': adminInvitations,
+  'admin-invite': adminInvite,
+  'admin-members': adminMembers,
+  'admin-revoke-session': adminRevokeSession,
+  'admin-staff-accept': adminStaffAccept,
 };
 
 export default async function handler(req, res) {

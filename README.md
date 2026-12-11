@@ -79,7 +79,7 @@ seeded in `0010_seed_admin_rbac.sql`.
 | `/api/web-design-attachment` | POST | Public signed upload URL |
 | `/api/upload` | POST | `store:write` |
 | `/api/email` | POST | Public, restricted to an existing order + its recipient |
-| `/api/admin/*` | Various | Admin session |
+| `/api/admin-*` | Various | Admin session |
 
 ## Deployment
 

@@ -165,25 +165,25 @@ function CollectionsManager(){
             </div>
             {selectedCol?.id===c.id && (
               <div className="mt-3 border-t pt-3">
-                <div className="flex items-center justify-between mb-2"><h4 className="font-medium text-sm">Products in collection • {colProducts.length}</h4><span className="text-xs text-zinc-500">Many-to-many, no duplicates, orderable</span></div>
+                <div className="flex items-center justify-between mb-2"><h4 className="font-medium text-sm">Products in collection â€¢ {colProducts.length}</h4><span className="text-xs text-zinc-500">Many-to-many, no duplicates, orderable</span></div>
                 <div className="space-y-2 max-h-[240px] overflow-auto">
                   {colProducts.map((cp:any)=>(
                     <div key={cp.id} className="flex items-center gap-2 border rounded-xl p-2">
                       <img src={cp.products?.image} alt="" className="w-10 h-10 rounded-lg object-cover border" />
-                      <div className="flex-1"><div className="text-xs font-medium line-clamp-1">{cp.products?.name}</div><div className="text-xs text-zinc-500">{cp.products?.brand} • {cp.products?.price ? `KES ${cp.products.price}`:''}</div></div>
+                      <div className="flex-1"><div className="text-xs font-medium line-clamp-1">{cp.products?.name}</div><div className="text-xs text-zinc-500">{cp.products?.brand} â€¢ {cp.products?.price ? `KES ${cp.products.price}`:''}</div></div>
                       <button onClick={()=>reorder(cp.id, -1)} className="text-xs border px-2 py-1 rounded-full">Up</button>
                       <button onClick={()=>reorder(cp.id, 1)} className="text-xs border px-2 py-1 rounded-full">Down</button>
                       <button onClick={()=>removeProduct(cp.id)} className="text-xs bg-red-50 border border-red-200 text-red-700 px-2 py-1 rounded-full">Remove</button>
                     </div>
                   ))}
-                  {colProducts.length===0 && <div className="text-xs text-zinc-500 text-center py-4">No products yet — add from catalogue below</div>}
+                  {colProducts.length===0 && <div className="text-xs text-zinc-500 text-center py-4">No products yet â€” add from catalogue below</div>}
                 </div>
                 <div className="mt-3">
                   <div className="text-xs font-medium mb-1">Add product</div>
                   <div className="flex gap-2">
                     <select id={`add-${c.id}`} className="flex-1 border rounded-full px-3 py-1.5 text-sm">
                       <option value="">Select product</option>
-                      {products.filter(p=> !colProducts.some((cp:any)=> cp.product_id===p.id)).slice(0,50).map((p:any)=> <option key={p.id} value={p.id}>{p.name} — {p.brand}</option>)}
+                      {products.filter(p=> !colProducts.some((cp:any)=> cp.product_id===p.id)).slice(0,50).map((p:any)=> <option key={p.id} value={p.id}>{p.name} â€” {p.brand}</option>)}
                     </select>
                     <button onClick={()=>{ const sel=document.getElementById(`add-${c.id}`) as HTMLSelectElement; if(sel?.value) addProduct(Number(sel.value))}} className="bg-[#17191C] text-white px-4 py-1.5 rounded-full text-xs">Add</button>
                   </div>
@@ -258,7 +258,7 @@ export default function AdminSystem(){
     }
     // call server check
     const token = session.access_token
-    const r = await fetch('/api/admin/check', { headers:{ Authorization:`Bearer ${token}` } })
+    const r = await fetch('/api/admin-check', { headers:{ Authorization:`Bearer ${token}` } })
     const j = await r.json()
     if (!r.ok) {
       setError(j.error || 'Access denied'); if (j.code==='suspended') await supabase.auth.signOut()
@@ -316,11 +316,11 @@ export default function AdminSystem(){
     // Our api/orders uses service_role, so it returns all regardless of RLS. Use that.
     if (Array.isArray(o)) setOrders(o)
     // members
-    const m = await fetch('/api/admin/members', { headers: hdr as any }).then(r=>r.json()).catch(()=>[])
+    const m = await fetch('/api/admin-members', { headers: hdr as any }).then(r=>r.json()).catch(()=>[])
     if (Array.isArray(m)) setMembers(m)
-    const inv = await fetch('/api/admin/invitations', { headers: hdr as any }).then(r=>r.json()).catch(()=>[])
+    const inv = await fetch('/api/admin-invitations', { headers: hdr as any }).then(r=>r.json()).catch(()=>[])
     if (Array.isArray(inv)) setInvitations(inv)
-    const a = await fetch('/api/admin/audit', { headers: hdr as any }).then(r=>r.json()).catch(()=>[])
+    const a = await fetch('/api/admin-audit', { headers: hdr as any }).then(r=>r.json()).catch(()=>[])
     if (Array.isArray(a)) setAudit(a)
     // categories/brands/discounts/settings via direct (public read)
     const { data: cats } = await supabase.from('categories').select('*')
@@ -370,12 +370,12 @@ export default function AdminSystem(){
     // check membership after login via server
     const token = data.session?.access_token
     if (token) {
-      const r = await fetch('/api/admin/check', { headers:{ Authorization:`Bearer ${token}` } })
+      const r = await fetch('/api/admin-check', { headers:{ Authorization:`Bearer ${token}` } })
       const j = await r.json()
       if (!r.ok) { setError(j.error); await supabase.auth.signOut(); return }
       // MFA check will be handled by checkSession on next effect, but we can also trigger now
       await checkSession()
-      setMsg('Password verified — checking MFA...')
+      setMsg('Password verified â€” checking MFA...')
       setTimeout(()=>setMsg(null),2000)
     }
   }
@@ -400,9 +400,9 @@ export default function AdminSystem(){
       // For now, we rely on supabase.auth.mfa state; also update membership flag via service role through audit endpoint? We'll use direct supabase with service role via api/admin path that updates mfa_enrolled
       await supabase.from('admin_memberships').update({ mfa_enrolled:true }).eq('user_id', user.id) // will fail due RLS, but we have service_role in api, so call a dedicated endpoint
       // fallback: call api to mark enrolled
-      await fetch('/api/admin/members', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id: membership?.id, mfa_enrolled:true }) }).catch(()=>{})
+      await fetch('/api/admin-members', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id: membership?.id, mfa_enrolled:true }) }).catch(()=>{})
       // also try direct via service role bypass? membership table has RLS that blocks anon update, so we need service role - our api/members allows update but filters is_owner. Instead we can just set locally and proceed.
-      setMsg('MFA enrolled — verified!')
+      setMsg('MFA enrolled â€” verified!')
       setTimeout(()=>{ setAuthMode('login'); checkSession() },1200)
     }
   }
@@ -434,7 +434,7 @@ export default function AdminSystem(){
   const inviteStaff = async ()=>{
     setError(null)
     const token = (await supabase.auth.getSession()).data.session?.access_token
-    const r = await fetch('/api/admin/invite', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ email: inviteEmail, role_id: inviteRole, custom_permissions: invitePerms }) })
+    const r = await fetch('/api/admin-invite', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ email: inviteEmail, role_id: inviteRole, custom_permissions: invitePerms }) })
     const j = await r.json()
     if (!r.ok) { setError(j.error); return }
     setMsg(`Invitation created for ${inviteEmail}. Token: ${j.invitation.token.slice(0,12)}...`)
@@ -444,20 +444,20 @@ export default function AdminSystem(){
     if (m.is_owner) return setError('Cannot suspend Owner')
     if (!confirm(`Suspend ${m.email}?`)) return
     const token = (await supabase.auth.getSession()).data.session?.access_token
-    const r = await fetch('/api/admin/members', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id:m.id, is_suspended: !m.is_suspended }) })
+    const r = await fetch('/api/admin-members', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id:m.id, is_suspended: !m.is_suspended }) })
     const j=await r.json(); if(!r.ok) setError(j.error); else { setMsg(m.is_suspended?'Reactivated':'Suspended'); fetchData() }
   }
   const revoke = async (m:Membership)=>{
     if (m.is_owner) return setError('Cannot revoke Owner')
     if (!confirm(`Revoke admin access for ${m.email}? This will delete membership and revoke sessions. This is transactional and audited.`)) return
     const token = (await supabase.auth.getSession()).data.session?.access_token
-    const r = await fetch('/api/admin/members', { method:'DELETE', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id:m.id }) })
+    const r = await fetch('/api/admin-members', { method:'DELETE', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id:m.id }) })
     const j=await r.json(); if(!r.ok) setError(j.error); else { setMsg('Revoked'); fetchData() }
   }
   const revokeSession = async (m:Membership)=>{
     if (!confirm(`Revoke all active sessions for ${m.email}? They will be signed out immediately and cannot use existing tokens (RLS will block).`)) return
     const token = (await supabase.auth.getSession()).data.session?.access_token
-    const r = await fetch('/api/admin/revoke-session', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ target_user_id: m.user_id }) })
+    const r = await fetch('/api/admin-revoke-session', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ target_user_id: m.user_id }) })
     const j=await r.json(); if(!r.ok) setError(j.error); else setMsg('Sessions revoked')
   }
   const changeRole = async (m:Membership, newRoleId:number)=>{
@@ -465,7 +465,7 @@ export default function AdminSystem(){
     if (role?.name==='Owner' && !membership?.is_owner) return setError('Only Owner can assign Owner')
     if (m.is_owner) return setError('Cannot change Owner role')
     const token = (await supabase.auth.getSession()).data.session?.access_token
-    const r = await fetch('/api/admin/members', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id:m.id, role_id:newRoleId }) })
+    const r = await fetch('/api/admin-members', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id:m.id, role_id:newRoleId }) })
     const j=await r.json(); if(!r.ok) setError(j.error); else { setMsg('Role updated'); fetchData() }
   }
 
@@ -512,7 +512,7 @@ export default function AdminSystem(){
               )}
               {authMode==='mfa-enroll' && (
                 <>
-                <h2 className="font-black flex items-center gap-2"><KeyRound size={16}/> Mandatory MFA — Authenticator App</h2>
+                <h2 className="font-black flex items-center gap-2"><KeyRound size={16}/> Mandatory MFA â€” Authenticator App</h2>
                 <p className="text-xs text-zinc-600 mt-1">Scan with Google Authenticator / Authy / 1Password. Then enter 6-digit code. Required before admin access.</p>
                 {!qrData ? (
                   <button onClick={startMfaEnroll} className="mt-4 w-full bg-[#1a4d2e] text-white rounded-full py-3 text-sm font-black">Generate QR Code</button>
@@ -521,7 +521,7 @@ export default function AdminSystem(){
                     <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 text-center">
                       <img src={qrData.qr} alt="MFA QR" className="w-48 h-48 mx-auto bg-white p-2 rounded-xl" />
                       <div className="text-[11px] font-mono bg-white border border-zinc-200 rounded-full px-3 py-1.5 mt-3 inline-block">{qrData.secret}</div>
-                      <div className="text-[11px] text-zinc-500 mt-1">Secret — store securely</div>
+                      <div className="text-[11px] text-zinc-500 mt-1">Secret â€” store securely</div>
                     </div>
                     <input value={mfaCode} onChange={e=>setMfaCode(e.target.value)} placeholder="6-digit code" maxLength={6} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm text-center tracking-widest font-mono" />
                     <button onClick={verifyEnroll} className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black">Verify & Finish Enrollment</button>
@@ -536,7 +536,7 @@ export default function AdminSystem(){
                 <h2 className="font-black flex items-center gap-2"><Shield size={16}/> Second Factor Required</h2>
                 <p className="text-xs text-zinc-600 mt-1">MFA assurance aal2 required. Open authenticator and enter current 6-digit code for <b>{user?.email}</b>.</p>
                 <div className="mt-4 space-y-3">
-                  <input value={mfaCode} onChange={e=>setMfaCode(e.target.value)} placeholder="● ● ● ● ● ●" maxLength={6} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm text-center tracking-[0.3em] font-mono" />
+                  <input value={mfaCode} onChange={e=>setMfaCode(e.target.value)} placeholder="â— â— â— â— â— â—" maxLength={6} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm text-center tracking-[0.3em] font-mono" />
                   <button onClick={verifyMfa} className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black">Verify MFA to</button>
                   {error && <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{error}</div>}
                   <button onClick={async()=>{ await supabase.auth.signOut(); setAuthMode('login'); setChallengeId(null) }} className="w-full border border-zinc-200 rounded-full py-2 text-xs font-bold">Sign Out</button>
@@ -551,7 +551,7 @@ export default function AdminSystem(){
               )}
             </div>
           </div>
-          <div className="text-center text-[11px] text-white/60 mt-4">Rate-limited - Append-only audit - Owner <span className="text-white font-bold">cc3ee74e…</span> protected - Service role never exposed</div>
+          <div className="text-center text-[11px] text-white/60 mt-4">Rate-limited - Append-only audit - Owner <span className="text-white font-bold">cc3ee74eâ€¦</span> protected - Service role never exposed</div>
         </div>
       </div>
     )
@@ -575,7 +575,7 @@ export default function AdminSystem(){
         </nav>
         <div className="p-3 border-t border-white/10">
           <div className="bg-white/10 rounded-xl p-3">
-            <div className="text-xs font-bold">{membership?.email}</div><div className="text-[11px] text-white/60">{membership?.is_owner?'Owner - Full access': roles.find(r=>r.id===membership?.role_id)?.name} - Last login {membership?.last_login_at? new Date(membership.last_login_at).toLocaleString(): '—'}</div>
+            <div className="text-xs font-bold">{membership?.email}</div><div className="text-[11px] text-white/60">{membership?.is_owner?'Owner - Full access': roles.find(r=>r.id===membership?.role_id)?.name} - Last login {membership?.last_login_at? new Date(membership.last_login_at).toLocaleString(): 'â€”'}</div>
             <div className="flex gap-1.5 mt-2">
               <span className="text-[10px] bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><ShieldCheck size={10}/> MFA aal2</span>
               <span className="text-[10px] bg-white text-[#0a1510] px-2 py-0.5 rounded-full font-bold">{sessionInfo ? Math.round((new Date(sessionInfo.expires_at).getTime()-Date.now())/60000)+'m left' : 'Session'}</span>
@@ -656,7 +656,7 @@ export default function AdminSystem(){
             <h1 className="text-xl font-black">Product Management - {products.length} live</h1>
             <p className="text-xs text-zinc-500">Connected to <b>inventory</b> + <b>products</b> (real records, integer KES). Service-role writes, RLS protected.</p>
             <div className="mt-4 bg-white rounded-2xl border border-zinc-200 overflow-hidden">
-              <div className="p-3 border-b flex items-center gap-2"><div className="relative flex-1 max-w-sm"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search products…" className="w-full border border-zinc-200 rounded-full pl-9 pr-3 py-2 text-sm"/></div><span className="text-xs text-zinc-500">{products.filter((p:any)=> !search || p.name.toLowerCase().includes(search.toLowerCase())).length} results</span></div>
+              <div className="p-3 border-b flex items-center gap-2"><div className="relative flex-1 max-w-sm"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search productsâ€¦" className="w-full border border-zinc-200 rounded-full pl-9 pr-3 py-2 text-sm"/></div><span className="text-xs text-zinc-500">{products.filter((p:any)=> !search || p.name.toLowerCase().includes(search.toLowerCase())).length} results</span></div>
               <div className="overflow-auto max-h-[560px]">
                 <table className="w-full text-sm">
                   <thead className="bg-zinc-50 sticky top-0"><tr className="text-xs text-zinc-500 text-left"><th className="p-3">Product</th><th className="p-3">Price KES</th><th className="p-3">Stock</th><th className="p-3">Status</th></tr></thead>
@@ -684,7 +684,7 @@ export default function AdminSystem(){
                 </div>
               ))}
             </div>
-            <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">Future: <b>reserve_stock()</b> and <b>confirm_order()</b> are SECURITY DEFINER transactions (SELECT ... FOR UPDATE) — documented in docs/DATABASE.md, not yet deployed to avoid locking guest checkout during migration.</div>
+            <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">Future: <b>reserve_stock()</b> and <b>confirm_order()</b> are SECURITY DEFINER transactions (SELECT ... FOR UPDATE) â€” documented in docs/DATABASE.md, not yet deployed to avoid locking guest checkout during migration.</div>
             </>
           )}
 
@@ -716,7 +716,7 @@ export default function AdminSystem(){
 
           {active==='customers' && (
             <>
-            <h1 className="text-xl font-black">Customer Management</h1><p className="text-xs text-zinc-500">Guests only — no customer accounts. Aggregated from orders (real purchase history preserved).</p>
+            <h1 className="text-xl font-black">Customer Management</h1><p className="text-xs text-zinc-500">Guests only â€” no customer accounts. Aggregated from orders (real purchase history preserved).</p>
             <div className="mt-4 bg-white rounded-2xl border border-zinc-200 overflow-hidden">
               <table className="w-full text-sm"><thead className="bg-zinc-50"><tr className="text-xs text-left text-zinc-500"><th className="p-3">Customer</th><th className="p-3">Orders</th><th className="p-3">Lifetime KES</th><th className="p-3">Last Order</th></tr></thead><tbody>
                 {customers.map((c:any)=>(
@@ -783,7 +783,7 @@ export default function AdminSystem(){
                 <button onClick={async()=>{
                   const fullName = (document.getElementById('inviteFullName') as HTMLInputElement)?.value || '';
                   const token=(await supabase.auth.getSession()).data.session?.access_token;
-                  const r=await fetch('/api/admin/invite',{method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({ email: inviteEmail, full_name: fullName, role_id: inviteRole, custom_permissions: invitePerms }) });
+                  const r=await fetch('/api/admin-invite',{method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({ email: inviteEmail, full_name: fullName, role_id: inviteRole, custom_permissions: invitePerms }) });
                   const j=await r.json();
                   if(!r.ok){ setError(j.error); return; }
                   setMsg(`Invitation sent to ${inviteEmail} - token: ${j.token?.slice(0,12)}... (share securely)`);
@@ -834,7 +834,7 @@ export default function AdminSystem(){
                             const ok = confirm(`Remove Access for ${m.email}?\n\nThis will:\n- Set status to Revoked\n- Record revocation date/time and who revoked\n- Remove administrative permissions\n- Revoke active sessions immediately\n- Prevent future dashboard access\n- Preserve historical activity\n\nRevoked can be re-invited with fresh invitation.\n\nConfirm?`);
                             if(!ok) return;
                             const token=(await supabase.auth.getSession()).data.session?.access_token;
-                            const r=await fetch('/api/admin/members',{method:'DELETE', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({id:m.id})});
+                            const r=await fetch('/api/admin-members',{method:'DELETE', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({id:m.id})});
                             const j=await r.json(); if(!r.ok) setError(j.error); else { setMsg(`Access revoked for ${m.email} - status Revoked, sessions revoked`); fetchData(); }
                           }} className="text-xs px-2 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 font-bold hover:bg-red-100">Remove Access</button>
                         </div></td>
@@ -865,7 +865,7 @@ export default function AdminSystem(){
                         <button onClick={async()=>{
                           if(!confirm(`Cancel invitation for ${inv.email}?`)) return;
                           const token=(await supabase.auth.getSession()).data.session?.access_token;
-                          const r=await fetch('/api/admin/invitations',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({id:inv.id,action:'revoke'})});
+                          const r=await fetch('/api/admin-invitations',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({id:inv.id,action:'revoke'})});
                           if(r.ok){ setMsg('Invitation cancelled'); fetchData(); } else { const j=await r.json(); setError(j.error); }
                         }} className="text-xs px-2 py-1 rounded-full bg-white border border-zinc-200 font-bold">Cancel invitation</button>
                       </td>
@@ -932,7 +932,7 @@ export default function AdminSystem(){
                       <button onClick={()=>setEditMember(null)} className="flex-1 border border-zinc-200 rounded-full py-2 text-sm font-bold">Cancel</button>
                       <button onClick={async()=>{
                         const token=(await supabase.auth.getSession()).data.session?.access_token;
-                        const r=await fetch('/api/admin/members',{method:'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({id:editMember.id, role_id:editRole, custom_permissions: editPerms.length? editPerms: null})});
+                        const r=await fetch('/api/admin-members',{method:'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({id:editMember.id, role_id:editRole, custom_permissions: editPerms.length? editPerms: null})});
                         const j=await r.json(); if(!r.ok) setError(j.error); else { setMsg('Permissions updated'); setEditMember(null); fetchData(); }
                       }} className="flex-1 bg-[#0a1510] text-white rounded-full py-2 text-sm font-black">Save</button>
                     </div>
@@ -944,7 +944,7 @@ export default function AdminSystem(){
           )}
 {active==='financial' && (
             <>
-            <h1 className="text-xl font-black">Financial Reports - Integer KES</h1><p className="text-xs text-zinc-500">Payments and orders — real financial data, integer KES only, no floats.</p>
+            <h1 className="text-xl font-black">Financial Reports - Integer KES</h1><p className="text-xs text-zinc-500">Payments and orders â€” real financial data, integer KES only, no floats.</p>
             <div className="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="bg-white rounded-2xl border border-zinc-200 p-4"><div className="text-xs font-black tracking-widest text-zinc-500">TOTAL REVENUE</div><div className="font-black text-lg mt-1">{formatKES(stats?.revenue||0)}</div><div className="text-xs text-zinc-500">{orders.length} orders</div></div>
               <div className="bg-white rounded-2xl border border-zinc-200 p-4"><div className="text-xs font-black tracking-widest text-zinc-500">PAID</div><div className="font-black text-lg mt-1">{orders.filter((o:any)=>o.payment_status==='Paid').length}</div><div className="text-xs text-zinc-500">Paystack - KES</div></div>
@@ -972,7 +972,7 @@ export default function AdminSystem(){
               </tbody></table>
             </div>
             <div className="mt-4 bg-zinc-900 text-white rounded-2xl p-4 text-xs">
-              <b>Store configuration</b> — controlled via <b>store:write</b> permission. Changes are audited. Service-role never exposed to browser.
+              <b>Store configuration</b> â€” controlled via <b>store:write</b> permission. Changes are audited. Service-role never exposed to browser.
             </div>
             </>
           )}
@@ -1001,11 +1001,11 @@ export default function AdminSystem(){
               <div className="bg-white rounded-2xl border border-zinc-200 p-4">
                 <h3 className="font-black text-sm">Session & Revocation</h3>
                 <div className="mt-3 text-xs space-y-2">
-                  <div className="flex justify-between border-b py-2"><span className="text-zinc-500">Session expires</span><span className="font-bold">{sessionInfo? new Date(sessionInfo.expires_at).toLocaleString(): '—'}</span></div>
+                  <div className="flex justify-between border-b py-2"><span className="text-zinc-500">Session expires</span><span className="font-bold">{sessionInfo? new Date(sessionInfo.expires_at).toLocaleString(): 'â€”'}</span></div>
                   <div className="flex justify-between border-b py-2"><span className="text-zinc-500">Rate limiting</span><span className="font-bold">5 invites/min per IP</span></div>
                   <div className="flex justify-between py-2"><span className="text-zinc-500">RLS</span><span className="font-bold">Enabled + service-role bypass only via api/*</span></div>
                 </div>
-                <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800">Suspended/removed admins cannot use existing sessions — RLS + server check <b>auth.role()='authenticated' + membership.is_suspended</b> blocks API, and <b>auth.admin.signOut(user_id)</b> revokes JWTs immediately (transactional).</div>
+                <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800">Suspended/removed admins cannot use existing sessions â€” RLS + server check <b>auth.role()='authenticated' + membership.is_suspended</b> blocks API, and <b>auth.admin.signOut(user_id)</b> revokes JWTs immediately (transactional).</div>
               </div>
             </div>
             </>
@@ -1015,7 +1015,7 @@ export default function AdminSystem(){
             <>
             <div className="flex items-center justify-between mb-3">
               <h1 className="text-xl font-black">Collections</h1>
-              <span className="text-xs bg-[#0a1510] text-white px-2.5 py-1 rounded-full font-bold">DB-driven • Many-to-many</span>
+              <span className="text-xs bg-[#0a1510] text-white px-2.5 py-1 rounded-full font-bold">DB-driven â€¢ Many-to-many</span>
             </div>
             <CollectionsManager />
             </>
@@ -1035,7 +1035,7 @@ export default function AdminSystem(){
                       <td className="p-3"><div className="font-bold text-xs">{a.actor_email}</div><div className="text-xs text-zinc-500 font-mono">{a.actor_user_id?.slice(0,8)}</div></td>
                       <td className="p-3"><span className="text-xs bg-zinc-900 text-white px-2 py-1 rounded-full font-bold">{a.action}</span></td>
                       <td className="p-3 text-xs">{a.resource_type} - {a.resource_id?.slice(0,12)}</td>
-                      <td className="p-3 text-xs max-w-[240px] truncate">{a.details? JSON.stringify(a.details): '—'}</td>
+                      <td className="p-3 text-xs max-w-[240px] truncate">{a.details? JSON.stringify(a.details): 'â€”'}</td>
                     </tr>
                   ))}
                   {audit.length===0 && <tr><td colSpan={5} className="p-8 text-center text-zinc-500 text-sm">No audit entries</td></tr>}
