@@ -48,13 +48,17 @@ Schema lives in `supabase/migrations/`, applied in filename order:
 | `0009` | Demo catalogue and content seed |
 | `0010` | Roles, the 22 permission keys, role mappings |
 | `0011` | Compensating `increment_product_stock()` RPC |
+| `0012` | Permission-aware RLS for staff tables (`has_admin_permission()`) |
 
-Regenerate a fresh environment by applying `0001` → `0011` in order.
+Regenerate a fresh environment by applying `0001` → `0012` in order.
 
 ### Security model
 
 - RLS is enabled on **every** table. Anonymous users can read storefront content
-  only (`products`, `inventory`, `categories`, `articles`, `terms`, …).
+  only (`products`, `inventory`, `categories`, `hardware_terms`, …).
+- Staff tables (`orders`, `payments`, `quotations`, `inventory_movements`, …)
+  restrict `SELECT` with `public.has_admin_permission('orders:read')` and friends,
+  so a signed-in admin without the key still sees no rows via PostgREST.
 - All writes go through a single serverless router (`api/[...path].js` →
   `server/handlers/*`), which authenticates the caller's Supabase access token,
   loads their `admin_memberships` row and checks the required permission
@@ -83,6 +87,9 @@ seeded in `0010_seed_admin_rbac.sql`. Admins must enrol TOTP on first sign-in.
 | `/api/upload` | POST | `store:write` |
 | `/api/email` | POST | Public, restricted to an existing order + its recipient |
 | `/api/admin-*` | Various | Admin session |
+| `/sitemap.xml` | GET | Public (rewritten to `/api/sitemap`) |
+
+`public/robots.txt` disallows `/admin`, `/checkout` and `/api/` and points at the sitemap.
 
 ## Deployment
 

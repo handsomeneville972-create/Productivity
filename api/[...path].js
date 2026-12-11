@@ -17,6 +17,7 @@ import orders from '../server/handlers/orders.js';
 import products from '../server/handlers/products.js';
 import projects from '../server/handlers/projects.js';
 import quotations from '../server/handlers/quotations.js';
+import sitemap from '../server/handlers/sitemap.js';
 import upload from '../server/handlers/upload.js';
 import webDesignAttachment from '../server/handlers/web-design-attachment.js';
 import webDesignEnquiry from '../server/handlers/web-design-enquiry.js';
@@ -42,6 +43,7 @@ const routes = {
   products,
   projects,
   quotations,
+  sitemap,
   upload,
   'web-design-attachment': webDesignAttachment,
   'web-design-enquiry': webDesignEnquiry,

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /checkout
+
+# API endpoints are not crawled.
+Disallow: /api/
+
+Sitemap: https://www.scorptec.shop/sitemap.xml
