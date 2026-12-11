@@ -423,7 +423,7 @@ export default function ProductDetailPage(){
                   const config = selectedVariant ? `${selectedVariant.processor || product.processor}, ${selectedVariant.ram || product.ram}, ${selectedVariant.storage || product.storage}` : `${product.processor}, ${product.ram}, ${product.storage}`
                   const url = window.location.href
                   const msg = `Hello SCORPTEC, I am interested in this product:\nProduct: ${product.name}\nModel: ${model}\nSKU: ${selectedSku}\nConfiguration: ${config}\nPrice: ${formatKES(selectedPrice)}\nURL: ${url}\nKindly provide more information.`
-                  return `https://wa.me/254712345678?text=${encodeURIComponent(msg)}`
+                  return `https://wa.me/254721113717?text=${encodeURIComponent(msg)}`
                 })()} target="_blank" rel="noopener" onClick={(e)=>{ /* require explicit send - just open, don't auto-send */ }} className="rounded-full py-2 text-xs font-medium border border-[#E7E9E7] bg-white hover:bg-[#F6F7F5] text-[#123B2C] flex items-center justify-center gap-1.5"><MessageCircle size={12}/> WhatsApp Enquiry</a>
               </div>
               {isOutOfStock && <p className="text-xs text-red-600 mt-2">This configuration is out of stock and cannot be purchased. Please enquire for restock or alternatives.</p>}

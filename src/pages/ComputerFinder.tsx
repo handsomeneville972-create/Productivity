@@ -205,7 +205,7 @@ export default function ComputerFinder(){
                 <div className="mt-3 flex gap-2">
                   <button onClick={()=>setStep(2)} className="px-4 py-2 rounded-full bg-white border border-[#E7E9E7] text-sm">Adjust budget</button>
                   <button onClick={()=>setStep(4)} className="px-4 py-2 rounded-full bg-white border border-[#E7E9E7] text-sm">Adjust specs</button>
-                  <a href="https://wa.me/254712345678" target="_blank" className="px-4 py-2 rounded-full bg-[#123B2C] text-white text-sm inline-flex items-center gap-1"><MessageCircle size={14}/> WhatsApp assistance</a>
+                  <a href="https://wa.me/254721113717" target="_blank" className="px-4 py-2 rounded-full bg-[#123B2C] text-white text-sm inline-flex items-center gap-1"><MessageCircle size={14}/> WhatsApp assistance</a>
                 </div>
               </div>
             )}

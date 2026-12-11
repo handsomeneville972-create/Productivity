@@ -8,7 +8,7 @@ export default function WebDesignSuccess(){
     window.location.href='/web-design'
     return null
   }
-  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '254712345678'
+  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '254721113717'
   const digits = waNumber.replace(/\D/g,'')
   const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(`Hello SCORPTEC, Web Design enquiry ${ref} submitted. Client name and business as per form.`)}`
   return (

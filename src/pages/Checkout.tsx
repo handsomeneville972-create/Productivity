@@ -308,7 +308,7 @@ export default function Checkout(){
             <Link to="/" onClick={()=>{ setTimeout(()=>{ const el=document.getElementById('tracking-trigger'); if(el) (el as HTMLElement).click()},300)}} className="mt-2 inline-flex border border-[#E7E9E7] px-3 py-1.5 rounded-full text-xs">Track order</Link>
           </div>
           <div className="bg-white rounded-2xl border border-[#E7E9E7] p-4">
-            <h4 className="font-medium text-sm">Need help?</h4><p className="text-xs text-[#17191C]/60">WhatsApp +254 712 345 678 • Westlands collection • Warranty as listed</p>
+            <h4 className="font-medium text-sm">Need help?</h4><p className="text-xs text-[#17191C]/60">WhatsApp +254 721 113 717 • Westlands collection • Warranty as listed</p>
           </div>
         </div>
       </div>
