@@ -15,9 +15,11 @@ cp .env.example .env.local     # fill in the Supabase values
 npm run dev
 ```
 
-The frontend reads `VITE_*` variables. The `api/*` functions read
-`NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` at runtime; these are
-**server-only** and must never be exposed to the browser.
+The frontend reads `VITE_*` variables. Every `/api/*` request is served by a
+single Vercel function (`api/[...path].js`) that dispatches to
+`server/handlers/*`; those handlers read `NEXT_PUBLIC_SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` at runtime. These are **server-only** and must never
+be exposed to the browser.
 
 ## Scripts
 
@@ -53,17 +55,18 @@ Regenerate a fresh environment by applying `0001` → `0011` in order.
 
 - RLS is enabled on **every** table. Anonymous users can read storefront content
   only (`products`, `inventory`, `categories`, `articles`, `terms`, …).
-- All writes go through `api/*`, which authenticates the caller's Supabase access
-  token, loads their `admin_memberships` row and checks the required permission
-  (`products:write`, `orders:write`, …) via `api/_auth.js`.
+- All writes go through a single serverless router (`api/[...path].js` →
+  `server/handlers/*`), which authenticates the caller's Supabase access token,
+  loads their `admin_memberships` row and checks the required permission
+  (`products:write`, `orders:write`, …) via `server/lib/auth.js`.
 - Guests may create orders, enquiries and quotations. Those endpoints validate
   input, rate limit, recompute prices server-side and never trust client totals.
 
 ## Admin
 
-`/admin` → Supabase email/password sign-in → `api/admin/check` returns the
+`/admin` → Supabase email/password sign-in → `/api/admin-check` returns the
 membership and permission set. Permissions are the 22 `:read`/`:write` keys
-seeded in `0010_seed_admin_rbac.sql`.
+seeded in `0010_seed_admin_rbac.sql`. Admins must enrol TOTP on first sign-in.
 
 ## API surface
 

@@ -4,7 +4,7 @@
 Marketplace-first store preserved. Complete administration and access-control system now production-ready with two permanent protected Super Admins, invitation-only Side Admin onboarding, MFA, RBAC, immediate revocation, RLS, audit, and hardening. Existing business functionality, product data, and customer purchase history untouched.
 
 ## 1. Protected Identities (Phase 8)
-- **Owner legacy**: `admin@scorptec.co.ke` (id `cc3ee74e-b372-4d81-a5a9-1371fa5a10ed`) — is_owner=true, preserved via server bootstrap, cannot be deleted/demoted by Side Admins.
+- **Owners**: `hamanasi.support@gmail.com` and `scorptec.comps@gmail.com` - both `is_owner=true`, `role_id=1`, created server-side. They cannot be deleted/demoted by other admins.
 - **Super Admin 1**: `scorptec.comps@gmail.com` (64b478aa-2263-4ee5-8f11-04ac4c3d8b72) — role Super Admin, seeded server-side, protected list in `api/admin/*`.
 - **Super Admin 2**: `hamanasi.support@gmail.com` (0ffcf48d-a56c-4699-ab7f-b16278e362c3) — role Super Admin, seeded server-side, protected.
 - Bootstrap was trusted server-side `supabase.auth.admin.createUser` + `admin_memberships` insert, never via frontend or registration order. Email verification required (`email_confirmed_at`).

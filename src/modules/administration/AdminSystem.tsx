@@ -205,7 +205,7 @@ export default function AdminSystem(){
   const [perms,setPerms]=useState<Perm[]>([])
   const [loading,setLoading]=useState(true)
   const [authMode,setAuthMode]=useState<'login'|'mfa-enroll'|'mfa-verify'|'recover'>('login')
-  const [email,setEmail]=useState('admin@scorptec.co.ke')
+  const [email,setEmail]=useState('')
   const [password,setPassword]=useState('admin123')
   const [mfaCode,setMfaCode]=useState('')
   const [qrData,setQrData]=useState<{qr:string; secret:string; factorId:string}|null>(null)
@@ -487,13 +487,13 @@ export default function AdminSystem(){
                 <h1 className="font-black text-lg">Administrator Sign In</h1>
                 <p className="text-xs text-zinc-500 mt-1">Email + password - Verified email required - TOTP MFA enforced</p>
                 <form onSubmit={handleLogin} className="space-y-3 mt-5">
-                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">EMAIL</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#0a1510]" placeholder="admin@scorptec.co.ke"/></div>
+                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">EMAIL</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#0a1510]" placeholder="you@scorptec.shop"/></div>
                   <div><label className="text-[11px] font-black tracking-widest text-zinc-500">PASSWORD</label><div className="mt-1 flex items-center gap-2 border border-zinc-200 rounded-full px-4 py-3 focus-within:border-[#0a1510]"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPass?'text':'password'} required className="flex-1 outline-none text-sm" placeholder="--------"/><button type="button" onClick={()=>setShowPass(!showPass)} className="text-zinc-400">{showPass?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></div>
                   {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs flex gap-2"><AlertTriangle size={14} className="shrink-0 mt-0.5"/>{error}</div>}
                   {msg && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3 text-xs flex gap-2"><Check size={14}/> {msg}</div>}
-                  <button type="submit" className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black hover:bg-black transition">Sign In to</button>
+                  <button type="submit" className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black hover:bg-black transition">Sign In</button>
                   <button type="button" onClick={()=>setAuthMode('recover')} className="w-full text-xs font-bold text-zinc-600 hover:text-zinc-900">Forgot password? Secure recovery</button>
-                  <div className="text-[11px] text-zinc-400 text-center leading-relaxed">Customer accounts do not exist. This identity system is admin-only. Owner <span className="font-bold text-zinc-600">admin@scorptec.co.ke</span> is pre-bootstrapped server-side.</div>
+                  <div className="text-[11px] text-zinc-400 text-center leading-relaxed">Customer accounts do not exist. This identity system is admin-only. Accounts are provisioned by an owner — public sign-up is disabled.</div>
                   <div className="flex items-center gap-2 text-[11px] text-zinc-500 justify-center"><Lock size={12}/> Session expires in 60m - Revocable - Rate-limited</div>
                 </form>
                 </>
@@ -551,7 +551,7 @@ export default function AdminSystem(){
               )}
             </div>
           </div>
-          <div className="text-center text-[11px] text-white/60 mt-4">Rate-limited - Append-only audit - Owner <span className="text-white font-bold">cc3ee74eâ€¦</span> protected - Service role never exposed</div>
+          <div className="text-center text-[11px] text-white/60 mt-4">Rate-limited • Append-only audit • Owner accounts protected • Service role never exposed</div>
         </div>
       </div>
     )
