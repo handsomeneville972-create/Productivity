@@ -50,7 +50,7 @@ Each module owns its **routes/components/hooks/types** but shares tokens + ui.
 
 ## 4. Data Flow
 - Frontend fetches `/api/*` on mount and after mutations (`fetch` + `re-fetch` pattern). No hardcoded arrays.
-- `api/*` uses Supabase JS query builder only; always sends CORS headers; `.select()` after insert/update.
+- `api/[...path].js` uses Supabase JS query builder only; always sends CORS headers; `.select()` after insert/update.
 - Cart/wishlist/compare/quotation are `localStorage` (guest model) — future: sync to `orders`/`quotations` tables.
 - Notifications: currently `mailto:` + `wa.me`; future: Resend + WhatsApp Cloud via serverless.
 

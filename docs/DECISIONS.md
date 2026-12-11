@@ -11,7 +11,7 @@
 - **Consequences:** Duplication temporarily; but existing functionality remains intact and `npm run build` stays green.
 
 ## ADR-003: Supabase-Only Data Layer
-- **Decision:** No ORM, no direct `pg` usage. All `api/*` import the pre-created `api/db-client.js` (service_role + restore trigger) and use the Supabase query builder. Keep `api/db-client.js` and `api/db-wake.js` untouched.
+- **Decision:** No ORM, no direct `pg` usage. All `api/[...path].js` import the pre-created `api/db-client.js` (service_role + restore trigger) and use the Supabase query builder. Keep `api/db-client.js` and `api/db-wake.js` untouched.
 - **Consequences:** Consistent resilience; PostgREST embed rules respected (FK required for embeds).
 
 ## ADR-004: Design Tokens as Single Source of Truth

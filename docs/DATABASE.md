@@ -19,9 +19,10 @@ Legacy: `products`, `projects`, `education_articles` kept for back-compat; new c
 - RLS enabled per table. Policies:
   - Public SELECT: `inventory`, `services`, `portfolio_projects`, `portfolio_images`, `partners`, `testimonials`, `social_links`, `site_settings`, `homepage_sections`, `products` (`using true`).
   - Admin write ALL: same tables + `auth.role()='authenticated'` check.
-  - Orders/quotations: public `INSERT true`, admin `SELECT/UPDATE auth.role()='authenticated'` — guests create but cannot read others' orders; internal data never exposed.
-  - Private only admin: `inventory_movements`, `stock_reservations`, `delivery_records`, `quotation_activity_logs`.
-- Server-side: all `api/*` use service_role and verify admin JWT (`supabase.auth.getUser`) before admin reads/updates; anon client cannot bypass RLS.
+  - Orders/quotations: public `INSERT true` (guest checkout through the API only), staff `SELECT` gated by `public.has_admin_permission('orders:read' | 'payments:read' | …)` - guests create but cannot read others' orders; internal data never exposed.
+  - Private only admin: `inventory_movements`, `stock_reservations`, `delivery_records`, `quotation_activity_logs` - same permission-aware `SELECT` policies (`0012_rls_permission_hardening.sql`).
+  - RBAC catalogues (`admin_roles`, `admin_permissions`, `admin_role_permissions`): `SELECT` only for active memberships (`public.is_active_admin()`).
+- Server-side: all `api/[...path].js` use service_role and verify admin JWT (`supabase.auth.getUser`) before admin reads/updates; anon client cannot bypass RLS.
 - Storage: buckets `scorptec-media` (public) and `portfolio-images` (public) with public read, authenticated write. No service_role exposure.
 - Constraints: `price`, `amount`, `total_price` are `integer` KES (no floats); `NOT NULL` on names/emails; `CHECK quantity>0` to be added in SQL migration phase.
 
@@ -33,10 +34,10 @@ Future RPCs (stubbed, not yet deployed):
 Documented here; implement as `SECURITY DEFINER` Postgres functions after load testing.
 
 ## Storage
-Bucket `scorptec-media` for product/portfolio/partner logos; `portfolio-images` for project galleries. Policies: public read, `authenticated` insert/update/delete. Frontend uploads via signed URL through `api/*`, not direct service key.
+Bucket `scorptec-media` for product/portfolio/partner logos; `portfolio-images` for project galleries. Policies: public read, `authenticated` insert/update/delete. Frontend uploads via signed URL through `api/[...path].js`, not direct service key.
 
 ## Auth
-- Supabase Auth only for admins (`admin@scorptec.co.ke`). No customer sign-up. Guest checkout inserts with `anon` key but cannot SELECT others' rows due to RLS.
+- Supabase Auth only for admins (`scorptec.comps@gmail.com`, `hamanasi.support@gmail.com`). Public sign-up and anonymous sign-in are disabled; new admins are invite-only. Guest checkout inserts with `anon` key but cannot SELECT others' rows due to RLS.
 - Session: `supabase.auth.getSession()` + `onAuthStateChange`; admin pages redirect to login if no session.
 
 ## Migrations Tested

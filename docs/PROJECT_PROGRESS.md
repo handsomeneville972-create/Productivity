@@ -4,7 +4,7 @@
 
 ## 1. Completed — Phase 1 (Marketplace-First Deliverable)
 - **Stack:** Vite 7 + React 19 + TypeScript 5.9 (strict) + Tailwind CSS v4 + react-router-dom 7 + Supabase JS 2.99
-- **Build:** `tsc -b && vite build` passes; Vercel serverless API (`api/*` with `api/db-client.js` + `api/db-wake.js` resilience)
+- **Build:** `tsc -b && vite build` passes; Vercel serverless API (`api/[...path].js` with `api/db-client.js` + `api/db-wake.js` resilience)
 - **DB:** Supabase Postgres — `products` (20 seeded), `projects` (6), `education_articles` (6), `orders`, `quotations`, `enquiries` — accessed only via Supabase query builder, never raw SQL
 - **Homepage order (DO NOT CHANGE):**
   1. Compact navigation header (64-72px, white, silver border, charcoal, forest-green active)
@@ -23,7 +23,7 @@
 - **Deployment:** Vercel, live. No customer registration; admin-only auth.
 
 ## 2. Architecture Foundations
-- Inspected repo, preserved `src/App.tsx` and all `api/*`
+- Inspected repo, preserved `src/App.tsx` and all `api/[...path].js`
 - Modular scaffolding under `src/modules/*` without moving runtime code
 - Design tokens extracted (`src/tokens/designTokens.ts`, `src/index.css` @theme)
 - TypeScript strict, ESLint type-aware, Vitest + Playwright foundations

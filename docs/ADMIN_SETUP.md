@@ -3,7 +3,7 @@
 ## 1. Current production state
 
 - Supabase project: **`blchczeppmsffjoqqnyu`** (`https://blchczeppmsffjoqqnyu.supabase.co`, eu-west-1, Postgres 17).
-- Schema applied from `supabase/migrations/0001` → `0011`.
+- Schema applied from `supabase/migrations/0001` → `0012`.
 - Auth: Site URL `https://www.scorptec.shop`, public sign-up **disabled**, password minimum length **12**, TOTP MFA available.
 - Storage buckets: `scorptec-media` (public), `portfolio-images` (public), `web-design-attachments` (private).
 - Owner accounts (both `is_owner = true`, role `Owner`):
@@ -45,8 +45,12 @@ values ('<auth-user-uuid>', 'person@example.com', 4, false, true);
 
 - Public sign-up is disabled; accounts are created by an owner or by invitation.
 - Every table has RLS enabled. Anonymous reads are limited to storefront content.
-- All mutations go through `api/*`, which verifies the session and permission in
-  `api/_auth.js` before using the service-role client.
+- All mutations go through the single function `api/[...path].js`, which verifies
+  the session and permission in `server/lib/auth.js` before using the service-role
+  client.
+- Staff tables (`orders`, `payments`, `quotations`, `inventory_movements`, …) use
+  permission-aware RLS via `public.has_admin_permission(...)`, so a signed-in admin
+  without the matching `:read` key still gets zero rows from PostgREST.
 - `admin_invitations`, `admin_audit_logs` and `admin_activity_logs` have no RLS
   policies: only the service role can read them.
 - Money and identity data (`orders`, `payments`, `quotations`, `enquiries`) is
