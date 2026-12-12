@@ -211,7 +211,7 @@ export default function Checkout(){
           <div>
             <h2 className="font-medium text-sm flex items-center gap-2"><Truck size={14}/> Delivery or collection</h2>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" onClick={()=>setForm({...form,delivery:'delivery'})} className={`border rounded-xl p-3 text-left ${form.delivery==='delivery'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Truck size={14}/> Delivery</div><div className="text-xs text-[#12161F]/60">Dynamic fee by city</div></button>
+              <button type="button" onClick={()=>setForm({...form,delivery:'delivery'})} className={`border rounded-xl p-3 text-left ${form.delivery==='delivery'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Truck size={14}/> Delivery</div><div className="text-xs text-[#12161F]/60">Countrywide — fee by city</div></button>
               <button type="button" onClick={()=>setForm({...form,delivery:'collection'})} className={`border rounded-xl p-3 text-left ${form.delivery==='collection'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Package size={14}/> Collection</div><div className="text-xs text-[#12161F]/60">Free — Westlands, Nairobi</div></button>
             </div>
             {form.delivery==='delivery' ? (
