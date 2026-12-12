@@ -8,13 +8,19 @@ import supabase from '../lib/db-client.js';
  * per-product title, price and Product schema are added later by the browser.
  * Many crawlers never run JavaScript, so they never see the product at all.
  *
- * This handler solves that without prerendering. It reads the product from the
- * database, builds the same title, description and Product/Offer schema the
- * page builder uses, and returns a small HTML head fragment. vercel.json
- * injects that fragment into the /product/* response before index.html is
- * served, and the app replaces it again once the product loads (src/lib/seo.ts).
- * If anything fails, the handler returns an empty fragment and the page falls
- * back to the normal homepage tags.
+ * This handler reads the product from the database, builds the same title,
+ * description and Product/Offer schema the page builder uses, and returns
+ * that as a head fragment. vercel.json sends /product/<slug> to it. The
+ * fragment alone is not a page, so proxy.js fetches it, drops it into the
+ * built index.html just before </head>, and serves the combined document:
+ * index.html builds first, so the fragment must carry the real title,
+ * description and canonical (they are the ones a crawler reads).
+ *
+ * The tags are marked data-server-meta. When the app loads on a product page
+ * it sets its own tags (src/lib/seo.ts) and removes the server copies, so a
+ * browser visitor never sees two titles or duplicate schema. If anything
+ * fails, the handler returns an empty fragment and the page falls back to the
+ * normal homepage tags.
  *
  * Access: GET /api/product-meta?slug=<slug>
  */
