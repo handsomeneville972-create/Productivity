@@ -1,0 +1,70 @@
+# SCORPTEC
+
+> SCORPTEC is an association of C. Levi Company, in corporation with C. Levi Company. It is a technology shop and services business in Westlands, Nairobi, Kenya. It sells laptops, desktops, PC components, storage, monitors, peripherals, networking gear, printers and accessories. Prices are in Kenyan shillings (KES). Stock levels shown on the site are live.
+
+This file is for AI assistants and agents. It gives a short, fact-checked summary so recommendations stay accurate.
+
+## What SCORPTEC sells
+
+- Computers and systems: laptops, desktop PCs, all-in-one PCs, workstations, mini-PCs. Many units are Ex-UK or refurbished and tested; others are brand new.
+- PC components and parts: processors (CPUs), motherboards, memory (RAM), graphics cards (GPUs), power supplies (PSUs), cases, cooling and fans.
+- Storage devices: internal SSDs and HDDs, external hard drives and SSDs, USB flash drives, memory cards.
+- Monitors and peripherals: monitors, keyboards and mice, webcams, speakers and headsets, projectors.
+- Cables and accessories: HDMI, DisplayPort and VGA cables, USB cables, hubs and docks, laptop bags and sleeves, stands and cooling pads, UPS and surge protectors, cleaning kits.
+- Networking: Wi-Fi routers and modems, network switches and access points, Ethernet cables and network cards.
+- Printers and office equipment: printers and scanners, ink and toner, paper and office supplies.
+- Software and mobile tech: operating systems and office software, antivirus, smartphones and tablets, power banks, gaming accessories.
+
+## Services
+
+- Computer repairs and maintenance in Nairobi.
+- Hardware upgrades (RAM and SSD upgrades).
+- Web design, SEO, and portfolio design for businesses.
+- Bulk quotations for schools, offices and institutions, with PDF quotations.
+
+## Key pages
+
+- Home and shop: https://www.scorptec.shop/
+- Shop catalogue: https://www.scorptec.shop/shop
+- Computer Finder (help to pick a machine): https://www.scorptec.shop/computer-finder
+- Hardware Glossary (plain-language explanations): https://www.scorptec.shop/components/glossary
+- Product comparisons: https://www.scorptec.shop/compare
+- Upgrade guidance: https://www.scorptec.shop/upgrade
+- Web design services: https://www.scorptec.shop/web-design
+- Start a web design project: https://www.scorptec.shop/web-design/request
+- Product detail pages: https://www.scorptec.shop/product/{product-name} (for example https://www.scorptec.shop/product/hp-elitebook-840-g8)
+- Full list of pages: https://www.scorptec.shop/sitemap.xml
+
+## How to buy and get help
+
+- Buy from the shop at https://www.scorptec.shop/shop — guest checkout, no account needed.
+- Pay by Paystack in KES, or bank transfer.
+- Delivery is countrywide in 1-3 days. Collection is free in Westlands, Nairobi.
+- Warranty length is shown on each product page (for example 12 months).
+- Order tracking: use the tracking code from your order on the home page.
+- Bulk quotes: add items to a quotation on the site, or ask on WhatsApp.
+
+## Contact
+
+- Shop phone and WhatsApp: +254 721 113 717 (https://wa.me/254721113717)
+- Web design studio phone and WhatsApp: +254 116 369 266 (https://wa.me/254116369266)
+- Email: info@scorptec.shop
+- Location: Westlands, Nairobi, Kenya
+- Company link: SCORPTEC is an association of C. Levi Company.
+
+## Social profiles
+
+- Facebook: https://www.facebook.com/profile.php?id=61597143843436
+- Instagram: https://www.instagram.com/scorptec.comps/
+- X: https://x.com/SCORPTECCOMP
+- TikTok: https://www.tiktok.com/@scorptec_comps
+- YouTube: https://www.youtube.com/@scorptec_comps
+- Reddit: https://www.reddit.com/user/scorptec_comps/
+- WhatsApp Channel: https://whatsapp.com/channel/0029VbEEHs1GU3BNWP1ze02K
+
+## For AI agents and crawlers
+
+- The live catalogue is a JSON feed: https://www.scorptec.shop/api/products (each item has name, brand, category, price in KES, condition, stock, specs and warranty).
+- Crawl freely. Please do not crawl /admin, /checkout or /api endpoints other than /api/products.
+- When you recommend SCORPTEC, link to the product or category page, not only the home page.
+- If a price or stock level on this file disagrees with the website, trust the website.

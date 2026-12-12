@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Heart, GitCompare, ShoppingCart, MessageCircle, Star, Truck, Package, ShieldCheck, ChevronLeft, ChevronRight, X, Plus, Minus, Check, ClipboardList, ArrowRight, Eye } from 'lucide-react'
 import supabase from '../lib/supabase'
+import { applySeo, SITE_URL } from '../lib/seo'
 
 type Product = {
   id: number; name: string; brand: string; category: string; price: number; original_price: number | null; condition: string; processor: string; ram: string; storage: string; graphics: string; availability: string; stock: number; is_featured: boolean; image: string; images?: string[]; rating: number; warranty_months: number; description: string; sku?: string; condition_grade?: string; condition_description?: string; variants?: any[]
@@ -24,6 +25,22 @@ export default function ProductDetailPage(){
   const [recent,setRecent]=useState<Product[]>(()=>{ try{ return JSON.parse(localStorage.getItem('scorptec_recent')||'[]')}catch{return []}})
   const [similar,setSimilar]=useState<Product[]>([])
   const [accessories,setAccessories]=useState<Product[]>([])
+
+  // Search and share tags for this product, set once the product has loaded.
+  useEffect(()=>{
+    if(!product) return
+    const perf = `${product.brand} ${product.name} — ${product.processor||''} ${product.ram||''} ${product.storage||''} ${product.graphics||''}`.replace(/\s+/g,' ').trim()
+    const price = product.original_price && product.original_price>product.price
+      ? `${formatKES(product.price)} (was ${formatKES(product.original_price)})`
+      : formatKES(product.price)
+    const desc = `${perf}. Condition: ${product.condition}. ${price}. ${product.stock>0 ? `${product.stock} in stock` : 'Currently out of stock'}. ${product.warranty_months}-month warranty, Paystack (KES) and countrywide delivery from SCORPTEC, Westlands, Nairobi.`
+    return applySeo({
+      title: `${product.brand ? `${product.brand} ` : ''}${product.name} for sale in Kenya — ${desc.slice(0, 60)}`,
+      description: desc.slice(0, 300),
+      path: `/product/${slug}`,
+      image: product.image || undefined,
+    })
+  },[product, slug])
   const [adding,setAdding]=useState(false)
   const [toast,setToast]=useState<string|null>(null)
   const showToast=(m:string)=>{ setToast(m); setTimeout(()=>setToast(null),2500)}
@@ -279,6 +296,28 @@ export default function ProductDetailPage(){
           <span className="text-[#12161F] font-medium truncate">{product.name}</span>
         </nav>
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({ "@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[ {"@type":"ListItem",position:1,name:"Home",item:window.location.origin+"/"}, {"@type":"ListItem",position:2,name:"Shop",item:window.location.origin+"/shop"}, {"@type":"ListItem",position:3,name:product.category,item:window.location.origin+`/shop/${product.category.toLowerCase()}`}, {"@type":"ListItem",position:4,name:product.brand, item:window.location.origin+`/shop/${product.category.toLowerCase()}?brand=${encodeURIComponent(product.brand)}`}, {"@type":"ListItem",position:5,name:product.name}] })}} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name,
+          description: product.description || `${product.brand} ${product.name} — ${[product.processor, product.ram, product.storage, product.graphics].filter(Boolean).join(', ')}`,
+          image: [product.image, ...((product as any).images || [])].filter(Boolean),
+          ...(product.sku ? { sku: product.sku } : {}),
+          ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+          ...(product.category ? { category: product.category } : {}),
+          ...(product.condition ? { itemCondition: product.condition === 'New' || product.condition === 'Brand New' ? 'https://schema.org/NewCondition' : product.condition.includes('Refurb') ? 'https://schema.org/RefurbishedCondition' : 'https://schema.org/UsedCondition' } : {}),
+          ...(product.rating && product.rating > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: product.rating, bestRating: 5, reviewCount: 1 } } : {}),
+          offers: {
+            "@type": "Offer",
+            url: `${SITE_URL}/product/${slug}`,
+            priceCurrency: "KES",
+            price: product.price,
+            ...(product.original_price && product.original_price > product.price ? { priceSpecification: { "@type": "PriceSpecification", price: product.price, priceCurrency: "KES", validFrom: new Date().toISOString().slice(0,10), validThrough: new Date(Date.now() + 30*86400000).toISOString().slice(0,10) } } : {}),
+            availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            itemCondition: product.condition === 'New' || product.condition === 'Brand New' ? 'https://schema.org/NewCondition' : product.condition?.includes('Refurb') ? 'https://schema.org/RefurbishedCondition' : 'https://schema.org/UsedCondition',
+            seller: { "@type": "Organization", name: "SCORPTEC", url: SITE_URL },
+          },
+        })}} />
       </div>
 
       {/* Main product presentation — desktop 55-58% gallery, 42-45% purchase */}

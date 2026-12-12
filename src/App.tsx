@@ -22,6 +22,7 @@ import WebDesign from './pages/WebDesign'
 import WebDesignRequest from './pages/WebDesignRequest'
 import WebDesignSuccess from './pages/WebDesignSuccess'
 import { STORE_CONTACT, STUDIO_CONTACT, contactFor, waLink } from './lib/contacts'
+import { applySeo } from './lib/seo'
 import { TAXONOMY, GROUP_NAMES, LEGACY_CATEGORY_SUB, groupOf, groupForSub, groupBySlug, subBySlug } from './data/taxonomy'
 
 // Types
@@ -90,8 +91,23 @@ function useLocal<T>(key:string, init:T){
   return [v,setV] as const
 }
 
+/** Set search and share tags for this page, then restore site defaults on leave. */
+function useSeo(input: { title?: string; description?: string; path?: string }) {
+  const { title, description, path } = input
+  useEffect(() => applySeo({ title, description, path }), [title, description, path])
+}
+
 // --- HOME PAGE ---
 function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initialSubs?:string[]}={}){
+  const seoGroup = initialCategory && initialCategory!=="All" ? groupOf(initialCategory) : undefined
+  const seoSubSlug = initialSubs?.length && seoGroup ? seoGroup.subs.find(s=>s.name===initialSubs[0])?.slug : undefined
+  const seoPath = seoSubSlug ? `/shop/${seoSubSlug}` : seoGroup ? `/shop/${seoGroup.slug}` : (typeof window!=='undefined' ? window.location.pathname : undefined)
+  const seoName = initialSubs?.length ? initialSubs.join(', ') : initialCategory && initialCategory!=="All" ? initialCategory : null
+  useSeo(seoName ? {
+    title: `${seoName} for sale in Kenya — prices, specs & warranty`,
+    description: `Buy ${seoName} in Kenya from SCORPTEC (an association of C. Levi Company). Checked stock, live KES prices, warranty, Paystack payment and countrywide delivery from Westlands, Nairobi.`,
+    path: seoPath,
+  } : { path: seoPath })
   const [products,setProducts]=useState<Product[]>([])
   const [loading,setLoading]=useState(true)
   const availableBrands = useMemo(()=>{ const s=new Set(products.map((p:any)=>p.brand).filter(Boolean)); return s.size? [...Array.from(s)].sort() as string[] : BRANDS },[products])
@@ -1217,7 +1233,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                 <span className="font-black tracking-[0.2em] text-white text-sm">SCORPTEC</span>
               </div>
               <p className="text-xs leading-relaxed text-white/82 mt-3 max-w-md">Marketplace-first platform for computers, components and IT services in Kenya. Guest checkout, Paystack KES, bulk quotations, live inventory, delivery & collection, warranty.</p>
-              <p className="text-[11px] leading-relaxed text-white/65 mt-2">SCORPTEC is an association of C. Levi Company.</p>
+              <p className="text-[11px] leading-relaxed text-white/65 mt-2">In corporation with C. Levi Company.<br/>SCORPTEC is an association of C. Levi Company.</p>
               <div className="flex flex-wrap gap-2 mt-4 text-[11px]">
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><MapPin size={12}/> Westlands, Nairobi</span>
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><Phone size={12}/> +254 721 113 717</span>
@@ -1280,7 +1296,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
           </div>
           <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/72">
-            <span>© {new Date().getFullYear()} SCORPTEC. All rights reserved. • SEO • Social links • No customer login — guest checkout only.</span>
+            <span>© {new Date().getFullYear()} SCORPTEC. All rights reserved. • In corporation with C. Levi Company. • No customer login — guest checkout only.</span>
             <span className="flex items-center gap-2">Built marketplace-first • Paystack secured • <span className="bg-white text-[#0C1017] px-2 py-1 rounded-full font-black">KES</span></span>
           </div>
         </div>

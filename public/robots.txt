@@ -1,10 +1,70 @@
 User-agent: *
 Allow: /
+
+# Private and unsafe areas. Crawlers must not index these.
 Disallow: /admin
 Disallow: /admin/
 Disallow: /checkout
+Disallow: /web-design/request/success
 
-# API endpoints are not crawled.
+# API endpoints are not pages, except the public catalogue feed.
 Disallow: /api/
+Allow: /api/products
+
+# AI crawlers are welcome to read the shop and may cite it.
+# The short guide for AI agents is https://www.scorptec.shop/llms.txt
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: CCBot
+Allow: /
 
 Sitemap: https://www.scorptec.shop/sitemap.xml

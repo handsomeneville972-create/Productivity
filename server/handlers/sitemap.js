@@ -10,6 +10,20 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_APP_URL || 'h
 const CORE_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/shop', priority: '0.9', changefreq: 'daily' },
+  // One entry per category and subcategory in TAXONOMY (src/data/taxonomy.ts).
+  ...[
+    ['computers-systems', ['computers-systems-laptops', 'computers-systems-desktop-pcs', 'computers-systems-all-in-one-pcs', 'computers-systems-workstations', 'computers-systems-mini-pcs']],
+    ['pc-components', ['pc-components-processors', 'pc-components-motherboards', 'pc-components-memory', 'pc-components-graphics-cards', 'pc-components-power-supplies', 'pc-components-cases', 'pc-components-cooling']],
+    ['storage-devices', ['storage-devices-internal', 'storage-devices-external', 'storage-devices-usb-flash', 'storage-devices-memory-cards']],
+    ['monitors-peripherals', ['monitors-peripherals-monitors', 'monitors-peripherals-keyboards-mice', 'monitors-peripherals-webcams', 'monitors-peripherals-speakers-headsets', 'monitors-peripherals-projectors']],
+    ['cables-accessories', ['cables-accessories-display', 'cables-accessories-usb', 'cables-accessories-bags', 'cables-accessories-stands', 'cables-accessories-power', 'cables-accessories-cleaning']],
+    ['networking', ['networking-routers-modems', 'networking-switches', 'networking-ethernet']],
+    ['printers-office', ['printers-office-printers-scanners', 'printers-office-ink-toner', 'printers-office-paper-supplies']],
+    ['software-mobile', ['software-mobile-os-office', 'software-mobile-antivirus', 'software-mobile-smartphones-tablets', 'software-mobile-power-banks', 'software-mobile-gaming']],
+  ].flatMap(([group, subs]) => [
+    { path: `/shop/${group}`, priority: '0.8', changefreq: 'daily' },
+    ...subs.map((s) => ({ path: `/shop/${s}`, priority: '0.7', changefreq: 'weekly' })),
+  ]),
   { path: '/computer-finder', priority: '0.7', changefreq: 'monthly' },
   { path: '/compare', priority: '0.6', changefreq: 'monthly' },
   { path: '/components/glossary', priority: '0.6', changefreq: 'monthly' },
