@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import supabase from '../../lib/supabase'
 import { settingsFromRows, DEFAULT_FEES } from '../../lib/storeSettings'
@@ -412,30 +412,35 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string|null>(null)
   const [q, setQ] = useState('')
+  const draftBaseline = useRef('')
   const subs = TAXONOMY.find(g=> g.slug===group)?.subs || []
   const show = products.filter((p:any)=> !q || String(p.name||'').toLowerCase().includes(q.toLowerCase()))
 
   const startAdd = ()=>{
     writeDraft(DRAFT_KEYS.product, null)
     setForm({ ...BLANK_PRODUCT, subcategories: [] })
+    draftBaseline.current = JSON.stringify({ ...BLANK_PRODUCT, subcategories: [] })
     setGroup(TAXONOMY[0].slug); setErr(null); setOpen(true)
   }
   const startEdit = (p:any)=>{
     const subsOf = Array.isArray(p.subcategories) ? p.subcategories : []
     const hit = TAXONOMY.find(g=> g.subs.some(s=> subsOf.includes(s.name)))
     setGroup(hit?.slug || TAXONOMY[0].slug)
-    setForm({
+    const nextForm:any = {
       id: p.id, name: p.name || '', brand: p.brand || '', price: String(p.price ?? ''),
       original_price: p.original_price == null ? '' : String(p.original_price),
       stock: String(p.stock ?? ''), condition: p.condition || 'Brand New', sku: p.sku || '',
       description: p.description || '', image: p.image || '', images: Array.from(new Set([p.image, ...(Array.isArray(p.images)? p.images: [])].filter(Boolean))).slice(0,5), is_featured: !!p.is_featured,
       subcategories: subsOf,
-    })
+    }
+    draftBaseline.current = JSON.stringify(nextForm)
+    setForm(nextForm)
     setErr(null); setOpen(true)
   }
   // Draft auto-save: every keystroke is kept in this browser.
   useEffect(()=>{
-    if (draftHasContent(form)) writeDraft(DRAFT_KEYS.product, form)
+    if (JSON.stringify(form) === draftBaseline.current) writeDraft(DRAFT_KEYS.product, null)
+    else if (draftHasContent(form)) writeDraft(DRAFT_KEYS.product, form)
   },[form])
   useEffect(()=>{
     const draft = readDraft<any>(DRAFT_KEYS.product)
@@ -582,6 +587,7 @@ function ProjectsManager({ canWrite }:{ canWrite:boolean }){
   const [list, setList] = useState<any[]>([])
   const [form, setForm] = useState<any>(BLANK_PROJECT)
   const [draftRestored, setDraftRestored] = useState(false)
+  const draftBaseline = useRef('')
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string|null>(null)
@@ -598,7 +604,9 @@ function ProjectsManager({ canWrite }:{ canWrite:boolean }){
 
   // Draft auto-save for Our Work (same pattern as products).
   useEffect(()=>{
-    if (open && draftHasContent(form)) writeDraft(DRAFT_KEYS.project, form)
+    if (!open) return
+    if (JSON.stringify(form) === draftBaseline.current) writeDraft(DRAFT_KEYS.project, null)
+    else if (draftHasContent(form)) writeDraft(DRAFT_KEYS.project, form)
   },[form, open])
   useEffect(()=>{
     if (projectDraftRead) return
@@ -609,14 +617,16 @@ function ProjectsManager({ canWrite }:{ canWrite:boolean }){
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[])
 
-  const startAdd = ()=>{ writeDraft(DRAFT_KEYS.project, null); setDraftRestored(false); setForm(BLANK_PROJECT); setErr(null); setOpen(true) }
+  const startAdd = ()=>{ writeDraft(DRAFT_KEYS.project, null); setDraftRestored(false); draftBaseline.current = JSON.stringify(BLANK_PROJECT); setForm(BLANK_PROJECT); setErr(null); setOpen(true) }
   const startEdit = (p:any)=>{
-    setForm({
+    const nextForm:any = {
       id: p.id, title: p.title || '', category: p.category || '', client: p.client || '',
       completed_at: p.completed_at ? String(p.completed_at).slice(0,10) : '',
       description: p.description || '', image: p.image || '',
       tags: Array.isArray(p.tags) ? p.tags.join(', ') : (p.tags || ''),
-    })
+    }
+    draftBaseline.current = JSON.stringify(nextForm)
+    setForm(nextForm)
     setErr(null); setOpen(true)
   }
   const save = async ()=>{
@@ -777,6 +787,7 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
   const [form, setForm] = useState<any>(null)
   const [logoPreview, setLogoPreview] = useState('')
   const [draftRestored, setDraftRestored] = useState(false)
+  const draftBaseline = useRef('')
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string|null>(null)
   const [ok, setOk] = useState<string|null>(null)
@@ -785,7 +796,7 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
     const { data, error } = await supabase.from('site_settings').select('key,value')
     if (error || !data) { setErr(error?.message || 'Could not load store settings'); return }
     const parsed = settingsFromRows(data as any)
-    setForm({
+    const loadedForm:any = {
       store_name: parsed.name,
       email: parsed.email,
       whatsapp: parsed.whatsapp,
@@ -796,7 +807,9 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
       currencySymbol: parsed.currencySymbol,
       logo_url: parsed.logoUrl,
       fees: { ...parsed.fees },
-    })
+    }
+    draftBaseline.current = JSON.stringify(loadedForm)
+    setForm(loadedForm)
     setLogoPreview(parsed.logoUrl)
     const draft = readDraft<any>(DRAFT_KEYS.settings)
     if (draft && draftHasContent(draft)) {
@@ -806,8 +819,9 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
     }
   }
   useEffect(()=>{
-    // Auto-save every change as a draft in this browser.
-    if (form && draftHasContent(form)) writeDraft(DRAFT_KEYS.settings, form)
+    // Auto-save every change as a draft in this browser (only when changed).
+    if (form && JSON.stringify(form) === draftBaseline.current) writeDraft(DRAFT_KEYS.settings, null)
+    else if (form && draftHasContent(form)) writeDraft(DRAFT_KEYS.settings, form)
   },[form])
     useEffect(()=>{ load() },[])
 
@@ -844,6 +858,7 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
       })
       const j = await r.json().catch(()=> ({}))
       if (!r.ok) { setErr(j.error || 'Save failed'); return }
+      draftBaseline.current = JSON.stringify(form)
       writeDraft(DRAFT_KEYS.settings, null); setDraftRestored(false)
       setOk('Saved. The shop now uses these values. Open the shop to see them.')
       onSaved()
