@@ -20,12 +20,12 @@ export default function WebDesign(){
         <div className="absolute -top-32 -right-32 w-[600px] h-[600px] bg-[#1C2536]/20 rounded-full blur-[80px]" />
         <div className="relative max-w-[1100px] mx-auto px-4 lg:px-6 py-10 lg:py-16 grid lg:grid-cols-2 gap-8 items-center">
           <div>
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-3 py-1 text-xs font-medium tracking-wide text-white/80">Web Design Services</div>
-            <h1 className="text-[32px] lg:text-[44px] font-semibold leading-[0.95] tracking-tight mt-4">Digital experiences.<br/>Designed to move<br/>businesses forward.</h1>
+            <div className="flex items-center gap-3"><span className="h-px w-8 bg-[#F8920E]" /><span className="label-mono text-white/50">Web Design Services</span></div>
+            <h1 className="font-serif text-[32px] lg:text-[44px] leading-[1.06] tracking-[-0.01em] mt-5">Digital experiences.<br/><span className="italic text-white/85">Designed to move businesses forward.</span></h1>
             <p className="text-sm leading-relaxed mt-4 max-w-xl text-white/70">We design and develop modern, performance-conscious websites that help businesses present themselves professionally, connect with customers and grow online. Each project is scoped to your requirements and built with maintainability in mind.</p>
             <p className="text-xs leading-relaxed mt-2 max-w-xl text-white/50">From business websites and e-commerce to landing pages and corporate sites — scope, integrations and timelines are confirmed during assessment. No guarantees about rankings, traffic or sales.</p>
             <div className="flex flex-wrap gap-3 mt-6">
-              <Link to="/web-design/request" className="bg-white text-[#12161F] px-6 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2">Start a Project <ArrowRight size={16}/></Link>
+              <Link to="/web-design/request" className="bg-[#F8920E] hover:bg-[#E07F05] transition text-[#12161F] px-6 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2">Start a Project <ArrowRight size={16}/></Link>
               <a href="#selected-work" className="border border-white/15 text-white px-6 py-3 rounded-full text-sm font-medium hover:bg-white/10">Explore Our Work</a>
             </div>
           </div>
@@ -69,7 +69,6 @@ export default function WebDesign(){
             <div key={c.title} className="bg-white rounded-2xl border border-[#E4DED2] p-4">
               <div className="w-9 h-9 rounded-xl bg-[#F4F0E8] border border-[#E4DED2] grid place-items-center"><c.icon size={16} className="text-[#1C2536]"/></div>
               <div className="font-medium text-sm mt-2">{c.title}</div><div className="text-xs text-[#12161F]/60 mt-1">{c.desc}</div>
-              <div className="mt-3 h-12 bg-[#F4F0E8] rounded-xl border border-[#E4DED2]/50 flex items-center justify-center text-[10px] text-[#A9A296]">Interface • Design Concept</div>
             </div>
           ))}
         </div>
@@ -154,7 +153,7 @@ export default function WebDesign(){
             </div>
           ))}
         </div>
-        <div className="mt-3 text-xs"><a href="#ourwork" className="text-[#1C2536] underline">Explore Our Work</a> — only if route exists, otherwise this section is the graceful empty state.</div>
+        <div className="mt-4 text-xs"><Link to="/web-design/request" className="text-[#1C2536] underline">Start your project</Link></div>
       </section>
 
       {/* H: Closing CTA */}

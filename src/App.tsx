@@ -635,7 +635,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   "Printers & Office Equipment": "Printers, scanners, ink, toner, paper and office supplies.",
                   "Software & Mobile Tech": "Software, antivirus, phones, tablets, power banks and gaming gear."
                 };
-                const desc = initialCategory && initialCategory!=="All" ? catDesc[initialCategory] : selectedCat!=="All" ? catDesc[selectedCat] : "Complete catalogue from actual stock — no fictional counts.";
+                const desc = initialCategory && initialCategory!=="All" ? catDesc[initialCategory] : selectedCat!=="All" ? catDesc[selectedCat] : "Browse the full catalogue — every price and stock level is live.";
                 return desc ? <p className="text-xs text-[#12161F]/50 mt-1 max-w-xl">{desc}</p> : null
               })()}
             </div>
@@ -845,7 +845,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                           <div className="mt-8">
                             <div className="flex items-center justify-between mb-3">
                               <h2 className="font-semibold text-sm text-[#12161F] flex items-center gap-2"><span className="w-1 h-4 bg-[#1C2536] rounded-full"></span> Curated Collections</h2>
-                              <span className="text-xs text-[#12161F]/50">Database-driven • Published only</span>
+                              <span className="text-xs text-[#12161F]/50">Chosen by our team</span>
                             </div>
                             <div className="space-y-6">
                               {collections.filter(c=> c.is_active && collectionMap[c.id]?.length>0).sort((a,b)=> a.display_order - b.display_order).slice(0,4).map(col=> (
@@ -871,19 +871,23 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                         {collections.length===0 && (
                           <div className="mt-8 bg-white rounded-2xl border border-[#E4DED2] p-4 flex items-center gap-3">
                             <div className="w-8 h-8 rounded-lg bg-[#F4F0E8] border border-[#E4DED2] grid place-items-center"><Layers size={14} className="text-[#A9A296]"/></div>
-                            <div><div className="font-medium text-sm text-[#12161F]">Curated Collections</div><div className="text-xs text-[#12161F]/50">Staff picks will appear here once published</div></div>
+                            <div><div className="font-medium text-sm text-[#12161F]">Curated Collections</div><div className="text-xs text-[#12161F]/50">New collections will appear here soon</div></div>
                           </div>
                         )}
-                                                {/* 5. Small partner & trusted-brand logo strip — integrated in marketplace */}
+                                                {/* 5. Trending brand logo marquee — slow leftward loop with soft edges */}
             <div className="mt-8 bg-white rounded-2xl border border-zinc-200 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-[11px] font-black tracking-widest text-zinc-500">TRUSTED BY BUSINESSES & PARTNERS</div>
+                <div className="label-mono text-ink-soft">Trending Brands We Guarantee</div>
                 <div className="text-[11px] text-zinc-500 hidden sm:inline flex items-center gap-1.5"><ShieldCheck size={12} className="text-[#1C2536]"/> Warranty • <Truck size={12} className="text-[#1C2536]"/> Delivery & Collection • <Award size={12} className="text-[#1C2536]"/> Genuine stock</div>
               </div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 gap-3 mt-4">
-                {["HP","DELL","LENOVO","ASUS","APPLE","msi","Canon","EPSON","SAMSUNG","intel","AMD","TP-LINK"].map(b=>(
-                  <div key={b} className="h-10 rounded-xl border border-zinc-100 bg-zinc-50 grid place-items-center text-[11px] font-black tracking-widest text-zinc-600">{b}</div>
-                ))}
+              <div className="marquee-mask mt-4 overflow-hidden">
+                <div className="marquee-track flex">
+                  {[0,1].map(copy=>(
+                    <div key={copy} className="flex shrink-0 gap-3 pr-3" aria-hidden={copy===1}>
+                      {PARTNER_LOGOS.map(b=>(<BrandMark key={`${copy}-${b.slug}`} name={b.name} slug={b.slug} />))}
+                    </div>
+                  ))}
+                </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
                 <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">500+ corporate clients</span>
@@ -896,47 +900,124 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       </section>
 
       {/* 6. WEB DESIGN SECTION */}
-      <section id="webdesign" className="relative overflow-hidden bg-[#12161F] text-white">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#1C2536]/30 via-transparent to-[#0B1220]/40 pointer-events-none" />
-        <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-[#1C2536]/20 rounded-full blur-[80px] pointer-events-none" />
-        <div className="relative max-w-[1440px] mx-auto px-4 lg:px-6 py-10 lg:py-12 grid lg:grid-cols-2 gap-8 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-3 py-1 text-[11px] font-medium tracking-wide text-white/80">Web Design Services</div>
-            <h2 className="text-[30px] lg:text-[38px] font-semibold leading-[0.95] tracking-tight mt-4">Your business deserves a<br/><span className="text-white">better digital presence.</span></h2>
-            <p className="text-sm leading-relaxed mt-3 max-w-xl text-white/70">We design and develop modern websites that help businesses present themselves professionally, connect with customers and grow online.</p>
-            <p className="text-xs leading-relaxed mt-3 max-w-xl text-white/50">From business websites and e-commerce to landing pages and corporate sites — each project is scoped to your requirements and built with performance, security and maintainability in mind.</p>
-            <div className="flex flex-wrap gap-3 mt-6">
-              <a href="/web-design/request" className="bg-white text-[#12161F] px-6 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#F4F0E8] transition">Request Web Design <ArrowRight size={16}/></a>
-              <a href="#ourwork" className="border border-white/15 text-white px-6 py-3 rounded-full text-sm font-medium hover:bg-white/10 transition">Explore Our Work</a>
-            </div>
-          </div>
-          <div className="relative lg:h-[340px] flex items-center justify-center">
-            {/* Browser frame mockup */}
-            <div className="relative w-[320px] lg:w-[380px] bg-[#12161F] rounded-xl border border-white/10 shadow-2xl overflow-hidden">
-              <div className="h-7 bg-[#1A2130] border-b border-white/10 flex items-center gap-1.5 px-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#333B4A]"/><span className="w-2.5 h-2.5 rounded-full bg-[#333B4A]"/><span className="w-2.5 h-2.5 rounded-full bg-[#333B4A]"/>
-                <span className="ml-3 text-[10px] text-white/40 font-mono">scorptec.co.ke</span>
+      <section id="webdesign" className="relative border-t border-white/10 bg-[#12161F] text-white">
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-14 lg:py-20">
+          {/* Section head */}
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-8 border-b border-white/10">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#F8920E]" />
+                <span className="label-mono text-white/50">Web Design Services</span>
               </div>
-              <div className="p-3 space-y-2">
-                <div className="h-2.5 w-16 bg-white/20 rounded"/>
-                <div className="h-3 w-40 bg-white rounded"/>
-                <div className="h-16 bg-[#F4F0E8] rounded-lg border border-[#E4DED2]/20 flex items-center justify-center"><span className="text-[10px] text-[#12161F]/40">Hero • Design Concept</span></div>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="h-12 bg-white/10 rounded-lg"/><div className="h-12 bg-white/10 rounded-lg"/><div className="h-12 bg-white/10 rounded-lg"/>
+              <h2 className="mt-5 font-serif text-[32px] sm:text-[42px] lg:text-[50px] leading-[1.06] tracking-[-0.01em] text-white">
+                Your business deserves a<br className="hidden sm:block" />
+                <span className="italic text-white/85"> better digital presence.</span>
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-white/55 lg:text-right">
+              We plan, design and build websites that present your business clearly — and stay easy to run after launch.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 pt-10 lg:pt-12 items-center">
+            {/* Copy and services */}
+            <div>
+              <p className="text-[15px] leading-relaxed text-white/70 max-w-xl">
+                From a first business site to a full online store, every project starts with your requirements. Scope, content and integrations are written down before work begins.
+              </p>
+
+              <div className="mt-8 border-t border-white/10">
+                {[
+                  {n:'01', t:'Business websites', d:'A clear, credible home for your company, services and contact details.'},
+                  {n:'02', t:'Online stores', d:'Product catalogue, cart and checkout, built around the payments you use.'},
+                  {n:'03', t:'Redesigns and landing pages', d:'Better structure, faster pages and one clear message per page.'},
+                ].map(s=> (
+                  <div key={s.n} className="flex gap-4 sm:gap-6 py-4 border-b border-white/10">
+                    <span className="label-mono text-[#F8920E]/80 pt-1">{s.n}</span>
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-lg sm:text-xl text-white">{s.t}</h3>
+                      <p className="text-sm text-white/55 mt-1 leading-relaxed">{s.d}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a href="/web-design/request" className="inline-flex items-center gap-2 rounded-full bg-[#F8920E] px-6 py-3 text-sm font-semibold text-[#12161F] transition hover:bg-[#E07F05]">
+                  Request a quotation <ArrowRight size={16} />
+                </a>
+                <a href="/web-design" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-white/80 transition hover:border-white/30 hover:text-white">
+                  About this service
+                </a>
+              </div>
+            </div>
+
+            {/* Device mock */}
+            <div className="relative mx-auto w-full max-w-[420px]">
+              <div className="rounded-[18px] border border-white/10 bg-white/[0.04] p-2 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
+                <div className="overflow-hidden rounded-[12px] bg-[#F7F5F1]">
+                  <div className="flex h-9 items-center gap-1.5 border-b border-[#E4DED2] bg-[#EFEAE0] px-3">
+                    <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
+                    <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
+                    <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
+                    <span className="ml-3 flex h-5 flex-1 items-center rounded-full border border-[#E4DED2] bg-white px-2 font-mono text-[9px] text-[#A9A296]">scorptec.co.ke</span>
+                  </div>
+                  <div className="p-4 sm:p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="label-mono text-[9px] text-[#12161F]/50">SCORPTEC</span>
+                      <div className="flex gap-3">
+                        <span className="h-1 w-6 rounded-full bg-[#12161F]/15" />
+                        <span className="h-1 w-6 rounded-full bg-[#12161F]/15" />
+                        <span className="h-1 w-6 rounded-full bg-[#12161F]/15" />
+                      </div>
+                    </div>
+                    <h3 className="mt-5 font-serif text-[22px] sm:text-[26px] leading-[1.12] text-[#12161F]">Hardware,<br />handled properly.</h3>
+                    <div className="mt-3 space-y-1.5">
+                      <span className="block h-1.5 w-11/12 rounded-full bg-[#12161F]/10" />
+                      <span className="block h-1.5 w-2/3 rounded-full bg-[#12161F]/10" />
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-[#F8920E] px-3 py-1.5 text-[9px] font-semibold text-[#12161F]">Shop the catalogue <ArrowRight size={9} /></span>
+                    <div className="mt-5 grid grid-cols-3 gap-2">
+                      {[0,1,2].map(i=> (
+                        <div key={i} className="rounded-lg border border-[#E4DED2] bg-white p-1.5">
+                          <div className="h-10 rounded bg-[#F4F0E8]" />
+                          <div className="mt-1.5 h-1 w-3/4 rounded-full bg-[#12161F]/10" />
+                          <div className="mt-1 h-1 w-1/2 rounded-full bg-[#12161F]/10" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {/* Phone */}
+              <div className="absolute -bottom-6 -right-2 hidden w-[104px] sm:block">
+                <div className="overflow-hidden rounded-[16px] border border-white/15 bg-[#12161F] p-1.5 shadow-2xl">
+                  <div className="overflow-hidden rounded-[11px] bg-[#F7F5F1]">
+                    <div className="mx-auto mt-2 h-1 w-8 rounded-full bg-[#12161F]/15" />
+                    <div className="p-2">
+                      <div className="h-14 rounded-lg bg-[#F4F0E8]" />
+                      <div className="mt-1.5 h-1 w-3/4 rounded-full bg-[#12161F]/10" />
+                      <div className="mt-1 h-1 w-1/2 rounded-full bg-[#12161F]/10" />
+                      <div className="mt-2 h-5 rounded-full bg-[#F8920E]" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-            {/* Phone frame */}
-            <div className="absolute -bottom-2 -right-2 lg:right-6 w-[110px] bg-[#12161F] rounded-[14px] border border-white/10 shadow-xl overflow-hidden hidden sm:block">
-              <div className="h-3 bg-[#1A2130] flex items-center justify-center"><span className="w-8 h-1 bg-white/20 rounded-full"/></div>
-              <div className="p-2 space-y-1.5">
-                <div className="h-1.5 w-10 bg-white/20 rounded"/>
-                <div className="h-8 bg-[#F4F0E8] rounded-lg"/>
-                <div className="h-1.5 w-full bg-white/10 rounded"/>
-                <div className="h-1.5 w-2/3 bg-white/10 rounded"/>
+          </div>
+
+          {/* Quiet facts strip */}
+          <div className="mt-14 grid sm:grid-cols-3 gap-px bg-white/10 border-y border-white/10">
+            {[
+              ['Written scope', 'A fixed scope and quotation before the build starts.'],
+              ['Built to last', 'Clean code, fast pages and search foundations.'],
+              ['Support after launch', 'Handover notes and support where agreed.'],
+            ].map(([t,d])=> (
+              <div key={t} className="bg-[#12161F] px-1 sm:px-6 py-4">
+                <div className="text-sm font-medium text-white">{t}</div>
+                <div className="text-xs text-white/45 mt-1 leading-relaxed">{d}</div>
               </div>
-            </div>
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-32 h-4 bg-black/20 blur-[8px] rounded-full hidden lg:block" />
+            ))}
           </div>
         </div>
       </section>
@@ -1909,6 +1990,25 @@ function ShopPage(){
     if(el) setTimeout(()=> el.scrollIntoView({behavior:'smooth'}), 200)
   },[displayCat, key])
   return <HomePage key={key || 'all'} initialCategory={displayCat} initialSubs={displaySubs} />
+}
+
+// Brand logos for the trending marquee. Simple Icons CDN renders each mark in ink.
+const PARTNER_LOGOS: { name: string; slug: string }[] = [
+  { name:'HP', slug:'hp' }, { name:'Dell', slug:'dell' }, { name:'Lenovo', slug:'lenovo' },
+  { name:'ASUS', slug:'asus' }, { name:'Apple', slug:'apple' }, { name:'MSI', slug:'msi' },
+  { name:'Canon', slug:'canon' }, { name:'Epson', slug:'epson' }, { name:'Samsung', slug:'samsung' },
+  { name:'Intel', slug:'intel' }, { name:'AMD', slug:'amd' }, { name:'TP-Link', slug:'tplink' },
+]
+
+function BrandMark({ name, slug }: { name: string; slug: string }){
+  const [failed, setFailed] = useState(false)
+  return (
+    <div title={name} className="h-11 w-28 shrink-0 rounded-xl border border-line-soft bg-paper-deep/50 grid place-items-center px-4">
+      {failed
+        ? <span className="text-[11px] font-black tracking-widest text-ink-soft">{name.toUpperCase()}</span>
+        : <img src={`https://cdn.simpleicons.org/${slug}/12161F`} alt={name} loading="lazy" className="h-5 w-auto opacity-60" onError={()=> setFailed(true)} />}
+    </div>
+  )
 }
 
 // ROOT - AdminSystem is the production admin (MFA, RBAC, staff, audit).

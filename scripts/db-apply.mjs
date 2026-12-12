@@ -3,7 +3,10 @@
  * Apply Supabase SQL migrations through the Management API.
  *
  * Usage:
- *   SUPABASE_ACCESS_TOKEN=sbp_xxx node scripts/db-apply.mjs [--dry]
+ *   SUPABASE_ACCESS_TOKEN=sbp_xxx node scripts/db-apply.mjs [--dry] [0013_taxonomy]
+ *
+ * With no file argument every migration runs in order. With an argument only
+ * the matching files run, so a single change does not re-seed demo rows.
  *
  * Requires SUPABASE_PROJECT_REF (or defaults to the SCORPTEC production ref).
  * Migrations are applied in filename order; each file runs as a single query.
@@ -25,7 +28,12 @@ if (!token) {
   process.exit(1);
 }
 
-const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
+// Optional arguments limit the run to matching files, e.g. `0013_taxonomy`.
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const files = (await readdir(migrationsDir))
+  .filter((f) => f.endsWith('.sql'))
+  .sort()
+  .filter((f) => only.length === 0 || only.some((o) => f.startsWith(o)));
 
 for (const file of files) {
   const sql = await readFile(join(migrationsDir, file), 'utf8');
