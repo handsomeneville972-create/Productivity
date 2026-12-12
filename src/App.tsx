@@ -878,7 +878,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             <div className="mt-8 bg-white rounded-2xl border border-zinc-200 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="label-mono text-ink-soft">Trending Brands We Guarantee</div>
-                <div className="text-[11px] text-zinc-500 hidden sm:inline flex items-center gap-1.5"><ShieldCheck size={12} className="text-[#1C2536]"/> Warranty • <Truck size={12} className="text-[#1C2536]"/> Delivery & Collection • <Award size={12} className="text-[#1C2536]"/> Genuine stock</div>
+                <div className="hidden sm:flex items-center gap-1.5 whitespace-nowrap text-[11px] text-ink-soft"><ShieldCheck size={12} className="text-ink-2"/> Warranty • <Truck size={12} className="text-ink-2"/> Delivery & Collection • <Award size={12} className="text-ink-2"/> Genuine stock</div>
               </div>
               <div className="marquee-mask mt-4 overflow-hidden">
                 <div className="marquee-track flex">
@@ -2003,10 +2003,10 @@ const PARTNER_LOGOS: { name: string; slug: string }[] = [
 function BrandMark({ name, slug }: { name: string; slug: string }){
   const [failed, setFailed] = useState(false)
   return (
-    <div title={name} className="h-11 w-28 shrink-0 rounded-xl border border-line-soft bg-paper-deep/50 grid place-items-center px-4">
+    <div title={name} className="h-11 w-24 shrink-0 rounded-xl border border-line-soft bg-paper-deep/50 grid place-items-center px-3">
       {failed
         ? <span className="text-[11px] font-black tracking-widest text-ink-soft">{name.toUpperCase()}</span>
-        : <img src={`https://cdn.simpleicons.org/${slug}/12161F`} alt={name} loading="lazy" className="h-5 w-auto opacity-60" onError={()=> setFailed(true)} />}
+        : <img src={`https://cdn.simpleicons.org/${slug}/12161F`} alt={name} width={80} height={22} className="h-[22px] w-[80px] object-contain opacity-70" onError={()=> setFailed(true)} />}
     </div>
   )
 }
