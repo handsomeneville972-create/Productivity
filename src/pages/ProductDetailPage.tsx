@@ -235,7 +235,7 @@ export default function ProductDetailPage(){
       <div className="min-h-screen bg-[#F4F0E8] flex items-center justify-center p-8">
         <div className="bg-white rounded-2xl border border-[#E4DED2] p-8 max-w-md w-full text-center">
           <h1 className="font-semibold text-lg text-[#12161F]">Product not found</h1>
-          <p className="text-sm text-[#12161F]/60 mt-2">The product you are looking for is unavailable, unpublished, or the URL is incorrect.</p>
+          <p className="text-sm text-[#12161F]/80 mt-2">The product you are looking for is unavailable, unpublished, or the URL is incorrect.</p>
           <div className="mt-4 flex gap-2 justify-center">
             <Link to="/shop" className="bg-[#1C2536] text-white px-5 py-2 rounded-full text-sm">Browse Shop</Link>
             <Link to="/" className="border border-[#E4DED2] px-5 py-2 rounded-full text-sm">Home</Link>
@@ -260,10 +260,10 @@ export default function ProductDetailPage(){
           </a>
           <nav className="hidden lg:flex items-center gap-1 ml-8">
             <a href="/shop" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]">Shop</a>
-            <a href="/#webdesign" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]/70 hover:text-[#12161F]">Web Design</a>
-            <a href="/#portfolio" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]/70 hover:text-[#12161F]">Portfolio</a>
-            <a href="/#itservices" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]/70 hover:text-[#12161F]">IT Services</a>
-            <a href="/#ourwork" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]/70 hover:text-[#12161F]">Our Work</a>
+            <a href="/#webdesign" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]/88 hover:text-[#12161F]">Web Design</a>
+            <a href="/#portfolio" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]/88 hover:text-[#12161F]">Portfolio</a>
+            <a href="/#itservices" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]/88 hover:text-[#12161F]">IT Services</a>
+            <a href="/#ourwork" className="px-3.5 py-2 text-[13px] font-medium text-[#12161F]/88 hover:text-[#12161F]">Our Work</a>
           </nav>
           <div className="flex-1" />
           <a href="/shop" className="hidden sm:inline-flex items-center gap-2 border border-[#E4DED2] px-3 py-1.5 rounded-full text-xs font-medium">Back to Shop</a>
@@ -271,11 +271,11 @@ export default function ProductDetailPage(){
       </header>
       <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pt-4">
         {/* Breadcrumbs */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#12161F]/60 overflow-auto whitespace-nowrap py-2">
-          <Link to="/" className="hover:text-[#12161F] hover:underline">Home</Link><span className="text-[#A9A296]">/</span>
-          <Link to="/shop" className="hover:text-[#12161F] hover:underline">Shop</Link><span className="text-[#A9A296]">/</span>
-          <Link to={`/shop/${product.category.toLowerCase()}`} className="hover:text-[#12161F] hover:underline">{product.category}</Link><span className="text-[#A9A296]">/</span>
-          <Link to={`/shop/${product.category.toLowerCase()}?brand=${encodeURIComponent(product.brand)}`} className="hover:text-[#12161F] hover:underline">{product.brand}</Link><span className="text-[#A9A296]">/</span>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#12161F]/80 overflow-auto whitespace-nowrap py-2">
+          <Link to="/" className="hover:text-[#12161F] hover:underline">Home</Link><span className="text-[#6F685C]">/</span>
+          <Link to="/shop" className="hover:text-[#12161F] hover:underline">Shop</Link><span className="text-[#6F685C]">/</span>
+          <Link to={`/shop/${product.category.toLowerCase()}`} className="hover:text-[#12161F] hover:underline">{product.category}</Link><span className="text-[#6F685C]">/</span>
+          <Link to={`/shop/${product.category.toLowerCase()}?brand=${encodeURIComponent(product.brand)}`} className="hover:text-[#12161F] hover:underline">{product.brand}</Link><span className="text-[#6F685C]">/</span>
           <span className="text-[#12161F] font-medium truncate">{product.name}</span>
         </nav>
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({ "@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[ {"@type":"ListItem",position:1,name:"Home",item:window.location.origin+"/"}, {"@type":"ListItem",position:2,name:"Shop",item:window.location.origin+"/shop"}, {"@type":"ListItem",position:3,name:product.category,item:window.location.origin+`/shop/${product.category.toLowerCase()}`}, {"@type":"ListItem",position:4,name:product.brand, item:window.location.origin+`/shop/${product.category.toLowerCase()}?brand=${encodeURIComponent(product.brand)}`}, {"@type":"ListItem",position:5,name:product.name}] })}} />
@@ -292,7 +292,7 @@ export default function ProductDetailPage(){
                 <div className="hidden lg:flex flex-col gap-2 w-[72px] shrink-0 max-h-[520px] overflow-auto">
                   {images.map((img, i)=>(
                     <button key={i} onClick={()=>setSelectedImg(i)} className={`aspect-[4/3] rounded-xl overflow-hidden border bg-white p-1.5 shrink-0 ${i===selectedImg?'border-[#1C2536] ring-1 ring-[#1C2536]':'border-[#E4DED2] hover:border-[#A9A296]'}`} aria-label={`View image ${i+1}`}>
-                      <img src={img} alt={`${product.name} view ${i+1}`} loading={i===0?"eager":"lazy"} className="w-full h-full object-contain" onError={e=> (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80'} />
+                      <img src={img} alt={`${product.name} view ${i+1}`} loading={i===0?"eager":"lazy"} decoding="async" className="w-full h-full object-contain" onError={e=> (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80'} />
                     </button>
                   ))}
                 </div>
@@ -315,40 +315,40 @@ export default function ProductDetailPage(){
                       </button>
                     ))}
                   </div>
-                  <div className="lg:hidden mt-2 flex items-center justify-between text-xs text-[#12161F]/60">
+                  <div className="lg:hidden mt-2 flex items-center justify-between text-xs text-[#12161F]/80">
                     <span>Swipe to navigate • Tap to zoom</span><span>{images.length} images</span>
                   </div>
                   {/* Touch swipe handling via scroll? For minimal, horizontal scroll is swipeable */}
                 </div>
               </div>
               {/* Branded fallback note */}
-              {images.length===1 && <p className="text-xs text-[#A9A296] mt-3 text-center">Showing primary product photograph — additional angles available on request for Ex-UK units.</p>}
+              {images.length===1 && <p className="text-xs text-[#6F685C] mt-3 text-center">Showing primary product photograph — additional angles available on request for Ex-UK units.</p>}
             </div>
 
             {/* Purchase information — 42-45% */}
             <div className="p-5 lg:p-6 flex flex-col">
               <div className="flex items-center gap-2 text-xs">
-                <span className="bg-[#F4F0E8] border border-[#E4DED2] px-2 py-1 rounded-full text-[#12161F]/70">{product.category}</span>
-                <span className="text-[#A9A296]">•</span>
+                <span className="bg-[#F4F0E8] border border-[#E4DED2] px-2 py-1 rounded-full text-[#12161F]/88">{product.category}</span>
+                <span className="text-[#6F685C]">•</span>
                 <span className="font-medium text-[#12161F]">{product.brand}</span>
                 {product.is_featured && <span className="bg-[#1C2536] text-white text-[10px] px-2 py-1 rounded-full font-semibold">FEATURED</span>}
               </div>
               <h1 className="font-semibold text-xl lg:text-2xl leading-tight mt-2 text-[#12161F]">{product.name}</h1>
-              <div className="text-xs text-[#12161F]/60 mt-1 flex flex-wrap gap-2">
+              <div className="text-xs text-[#12161F]/80 mt-1 flex flex-wrap gap-2">
                 <span>SKU: <span className="font-mono font-medium text-[#12161F]">{selectedSku}</span></span><span>•</span><span>Model: {product.name.split('—')[0].trim()}</span>
               </div>
-              <p className="text-sm text-[#12161F]/70 leading-relaxed mt-3">{product.description}</p>
+              <p className="text-sm text-[#12161F]/88 leading-relaxed mt-3">{product.description}</p>
               {/* Price */}
               <div className="mt-4 flex items-baseline gap-2 flex-wrap">
                 <span className="font-semibold text-2xl text-[#12161F]">{formatKES(selectedPrice)}</span>
-                {selectedOriginal && selectedOriginal>selectedPrice && <span className="text-sm line-through text-[#A9A296]">{formatKES(selectedOriginal)}</span>}
+                {selectedOriginal && selectedOriginal>selectedPrice && <span className="text-sm line-through text-[#6F685C]">{formatKES(selectedOriginal)}</span>}
                 {discount>0 && <span className="text-xs bg-[#1C2536] text-white px-2 py-1 rounded-full font-medium">{discount}% off • Save {formatKES(selectedOriginal! - selectedPrice)}</span>}
               </div>
               {selectedOriginal && selectedOriginal>selectedPrice && <p className="text-xs text-emerald-700 mt-1">Genuine discount — previous price {formatKES(selectedOriginal)}</p>}
               {/* Condition and warranty */}
               <div className="mt-3 flex flex-wrap gap-2 text-xs">
                 <span className="bg-white border border-[#E4DED2] px-2.5 py-1 rounded-full">{displayCondition}{conditionGrade?` • ${conditionGrade}`:''}</span>
-                {(product as any).condition_description && <span className="bg-[#F4F0E8] border border-[#E4DED2] px-2.5 py-1 rounded-full text-[#12161F]/70">{(product as any).condition_description}</span>}
+                {(product as any).condition_description && <span className="bg-[#F4F0E8] border border-[#E4DED2] px-2.5 py-1 rounded-full text-[#12161F]/88">{(product as any).condition_description}</span>}
                 <span className="bg-[#F4F0E8] border border-[#E4DED2] px-2.5 py-1 rounded-full">{product.warranty_months} months warranty</span>
                 <span className={`px-2.5 py-1 rounded-full border font-medium ${isOutOfStock?'bg-red-50 text-red-700 border-red-200':'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>{isOutOfStock?'Out of stock': selectedAvail}</span>
               </div>
@@ -359,8 +359,8 @@ export default function ProductDetailPage(){
                   <div className="grid gap-1.5">
                     {variants.map((v:any)=>(
                       <button key={v.sku || v.id} onClick={()=>setSelectedVariant(v)} disabled={v.stock<=0} className={`text-left border rounded-xl p-3 flex items-center justify-between ${selectedVariant?.sku===v.sku?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white hover:border-[#A9A296]'} ${v.stock<=0?'opacity-50 cursor-not-allowed':''}`}>
-                        <div><div className="font-medium text-sm">{v.label || `${v.ram} • ${v.storage} • ${v.processor}`}</div><div className="text-xs text-[#12161F]/60">{v.sku} • {v.stock} in stock • {v.warranty_months||product.warranty_months}m warranty</div></div>
-                        <div className="text-right"><div className="font-semibold text-sm">{formatKES(v.price)}</div>{v.original_price && <div className="text-xs line-through text-[#A9A296]">{formatKES(v.original_price)}</div>}</div>
+                        <div><div className="font-medium text-sm">{v.label || `${v.ram} • ${v.storage} • ${v.processor}`}</div><div className="text-xs text-[#12161F]/80">{v.sku} • {v.stock} in stock • {v.warranty_months||product.warranty_months}m warranty</div></div>
+                        <div className="text-right"><div className="font-semibold text-sm">{formatKES(v.price)}</div>{v.original_price && <div className="text-xs line-through text-[#6F685C]">{formatKES(v.original_price)}</div>}</div>
                       </button>
                     ))}
                   </div>
@@ -369,7 +369,7 @@ export default function ProductDetailPage(){
               ) : (
                 <div className="mt-4 p-3 bg-[#F4F0E8] rounded-xl border border-[#E4DED2]">
                   <div className="text-xs font-semibold text-[#12161F]">Single configuration</div>
-                  <div className="text-xs text-[#12161F]/60 mt-1">{product.processor} • {product.ram} • {product.storage} • {product.graphics} — no variants to select.</div>
+                  <div className="text-xs text-[#12161F]/80 mt-1">{product.processor} • {product.ram} • {product.storage} • {product.graphics} — no variants to select.</div>
                 </div>
               )}
               {/* Quantity selector — prevent > stock, show availability */}
@@ -380,12 +380,12 @@ export default function ProductDetailPage(){
                   <input type="number" value={qty} min={1} max={selectedStock||99} onChange={e=> { const v=Math.max(1, Math.min(Number(e.target.value)||1, selectedStock||99)); setQty(v); if(v> (selectedStock||0)) showToast(`Only ${selectedStock} available`) }} className="w-12 text-center text-sm outline-none" aria-label="Quantity" />
                   <button onClick={()=> setQty(q=> Math.min(q+1, selectedStock||99))} disabled={qty>=selectedStock} className="w-7 h-7 grid place-items-center rounded-full hover:bg-[#F4F0E8] disabled:opacity-40" aria-label="Increase quantity"><Plus size={14}/></button>
                 </div>
-                <span className={`text-xs ${qty>selectedStock?'text-red-600':'text-[#12161F]/50'}`}>{selectedStock} available {qty>selectedStock && '• exceeds stock'}</span>
+                <span className={`text-xs ${qty>selectedStock?'text-red-600':'text-[#12161F]/72'}`}>{selectedStock} available {qty>selectedStock && '• exceeds stock'}</span>
               </div>
               {qty>selectedStock && <p className="text-xs text-red-600 mt-1">Quantity exceeds available stock — reduce to proceed.</p>}
               {/* Add to Cart (primary) and Buy Now (secondary) — reuse Section 01/02 cart */}
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <button onClick={addToCart} disabled={isOutOfStock || isUnavailable || (variants.length>0 && !selectedVariant) || adding || qty>selectedStock} className={`rounded-full py-3 text-sm font-medium flex items-center justify-center gap-2 ${isOutOfStock || isUnavailable || (variants.length>0 && !selectedVariant) || qty>selectedStock ? 'bg-[#E4DED2] text-[#12161F]/40 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`} aria-label="Add to Cart">
+                <button onClick={addToCart} disabled={isOutOfStock || isUnavailable || (variants.length>0 && !selectedVariant) || adding || qty>selectedStock} className={`rounded-full py-3 text-sm font-medium flex items-center justify-center gap-2 ${isOutOfStock || isUnavailable || (variants.length>0 && !selectedVariant) || qty>selectedStock ? 'bg-[#E4DED2] text-[#12161F]/65 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`} aria-label="Add to Cart">
                   <ShoppingCart size={16}/> {adding?'Adding...':'Add to Cart'}
                 </button>
                 <button onClick={async()=>{
@@ -413,7 +413,7 @@ export default function ProductDetailPage(){
                     // Also navigate to shop cart anchor if needed
                   }catch(e){ console.error(e); alert('Failed to initiate checkout') }
                   finally{ setAdding(false) }
-                }} disabled={isOutOfStock || isUnavailable || (variants.length>0 && !selectedVariant) || qty>selectedStock} className={`rounded-full py-3 text-sm font-medium border ${isOutOfStock || qty>selectedStock ?'bg-white border-[#E4DED2] text-[#12161F]/40 cursor-not-allowed':'bg-white border-[#1C2536] text-[#1C2536] hover:bg-[#F4F0E8]'}`}>Buy Now</button>
+                }} disabled={isOutOfStock || isUnavailable || (variants.length>0 && !selectedVariant) || qty>selectedStock} className={`rounded-full py-3 text-sm font-medium border ${isOutOfStock || qty>selectedStock ?'bg-white border-[#E4DED2] text-[#12161F]/65 cursor-not-allowed':'bg-white border-[#1C2536] text-[#1C2536] hover:bg-[#F4F0E8]'}`}>Buy Now</button>
               </div>
               <div className="mt-2 grid grid-cols-3 gap-1.5">
                 <button onClick={toggleWishlist} className={`rounded-full py-2 text-xs font-medium border flex items-center justify-center gap-1.5 ${wishlist.includes(product.id)?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2] text-[#12161F] hover:border-[#A9A296]'}`}><Heart size={12} className={wishlist.includes(product.id)?'fill-[#1C2536]':''}/> Wishlist</button>
@@ -429,9 +429,9 @@ export default function ProductDetailPage(){
               {isOutOfStock && <p className="text-xs text-red-600 mt-2">This configuration is out of stock and cannot be purchased. Please enquire for restock or alternatives.</p>}
               {/* Delivery, collection and warranty summary — from product/settings, not invented */}
               <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
-                <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><Truck size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Delivery</div><div className="text-[#12161F]/60">Methods & charges at checkout</div><div className="text-[11px] text-[#A9A296]">Calculated from basket</div></div>
-                <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><Package size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Collection</div><div className="text-[#12161F]/60">{(product as any).collection_location || 'Westlands, Nairobi'} • Free</div></div>
-                <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><ShieldCheck size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Warranty</div><div className="text-[#12161F]/60">{selectedVariant?.warranty_months || product.warranty_months} months • Actual</div></div>
+                <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><Truck size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Delivery</div><div className="text-[#12161F]/80">Methods & charges at checkout</div><div className="text-[11px] text-[#6F685C]">Calculated from basket</div></div>
+                <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><Package size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Collection</div><div className="text-[#12161F]/80">{(product as any).collection_location || 'Westlands, Nairobi'} • Free</div></div>
+                <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><ShieldCheck size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Warranty</div><div className="text-[#12161F]/80">{selectedVariant?.warranty_months || product.warranty_months} months • Actual</div></div>
               </div>
               <div className="mt-2 text-xs text-center"><a href="/returns" className="text-[#1C2536] hover:underline">View returns & exchange policy</a> • All warranty durations from product records</div>
             </div>
@@ -441,30 +441,30 @@ export default function ProductDetailPage(){
         {/* Product overview */}
         <div className="mt-6 bg-white rounded-2xl border border-[#E4DED2] p-5">
           <h2 className="font-semibold text-sm text-[#12161F]">Product overview</h2>
-          <p className="text-sm text-[#12161F]/70 leading-relaxed mt-2">{product.description}</p>
+          <p className="text-sm text-[#12161F]/88 leading-relaxed mt-2">{product.description}</p>
         </div>
 
         {/* Technical specifications */}
         <div className="mt-4 bg-white rounded-2xl border border-[#E4DED2] p-5">
           <h2 className="font-semibold text-sm text-[#12161F]">Technical specifications</h2>
           <div className="mt-3 grid sm:grid-cols-2 gap-2 text-sm">
-            {product.processor && <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/60">Processor</span><span className="font-medium">{selectedVariant?.processor || product.processor}</span></div>}
-            {product.ram && <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/60">RAM</span><span className="font-medium">{selectedVariant?.ram || product.ram}</span></div>}
-            {product.storage && <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/60">Storage</span><span className="font-medium">{selectedVariant?.storage || product.storage}</span></div>}
-            {product.graphics && <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/60">Graphics</span><span className="font-medium">{selectedVariant?.graphics || product.graphics}</span></div>}
-            <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/60">Brand</span><span className="font-medium">{product.brand}</span></div>
-            <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/60">Category</span><span className="font-medium">{product.category}</span></div>
-            <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/60">SKU</span><span className="font-mono text-xs">{selectedSku}</span></div>
-            <div className="flex justify-between py-2"><span className="text-[#12161F]/60">Warranty</span><span className="font-medium">{product.warranty_months} months</span></div>
+            {product.processor && <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/80">Processor</span><span className="font-medium">{selectedVariant?.processor || product.processor}</span></div>}
+            {product.ram && <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/80">RAM</span><span className="font-medium">{selectedVariant?.ram || product.ram}</span></div>}
+            {product.storage && <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/80">Storage</span><span className="font-medium">{selectedVariant?.storage || product.storage}</span></div>}
+            {product.graphics && <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/80">Graphics</span><span className="font-medium">{selectedVariant?.graphics || product.graphics}</span></div>}
+            <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/80">Brand</span><span className="font-medium">{product.brand}</span></div>
+            <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/80">Category</span><span className="font-medium">{product.category}</span></div>
+            <div className="flex justify-between border-b border-[#E4DED2]/60 py-2"><span className="text-[#12161F]/80">SKU</span><span className="font-mono text-xs">{selectedSku}</span></div>
+            <div className="flex justify-between py-2"><span className="text-[#12161F]/80">Warranty</span><span className="font-medium">{product.warranty_months} months</span></div>
           </div>
         </div>
 
         {/* Product condition and inspection — transparent, only recorded data */}
         <div className="mt-4 bg-white rounded-2xl border border-[#E4DED2] p-5">
           <h2 className="font-semibold text-sm text-[#12161F]">Condition & inspection</h2>
-          <div className="mt-2 text-sm text-[#12161F]/70 leading-relaxed">
+          <div className="mt-2 text-sm text-[#12161F]/88 leading-relaxed">
             <p><span className="font-medium text-[#12161F]">{displayCondition}{conditionGrade?` • ${conditionGrade}`:''}</span> — {(product as any).condition_description || (displayCondition==='Ex-UK' ? 'Ex-UK unit, professionally inspected, tested and cleaned. Photos show the actual unit where available.' : displayCondition==='Refurbished' ? 'Refurbished, certified and tested with warranty.' : 'Brand new, sealed with manufacturer warranty.')}</p>
-            {displayCondition.includes('Ex-UK') && <p className="mt-2 text-xs text-[#A9A296]">Grade indicates cosmetic condition; functionality fully tested. For Ex-UK transparency is critical — actual photos of the specific unit are shown where available, not generic manufacturer images.</p>}
+            {displayCondition.includes('Ex-UK') && <p className="mt-2 text-xs text-[#6F685C]">Grade indicates cosmetic condition; functionality fully tested. For Ex-UK transparency is critical — actual photos of the specific unit are shown where available, not generic manufacturer images.</p>}
           </div>
           {/* Inspection attributes — only where recorded, never invented */}
           <div className="mt-4">
@@ -483,28 +483,28 @@ export default function ProductDetailPage(){
                   {k:'Known defects', v: inspection.defects},
                 ].filter(a=> a.v !== null && a.v !== undefined && String(a.v).trim()!=='' ).map(a=> (
                   <div key={a.k} className="flex justify-between border-b border-[#E4DED2]/60 py-2">
-                    <span className="text-[#12161F]/60">{a.k}</span>
+                    <span className="text-[#12161F]/80">{a.k}</span>
                     <span className={`font-medium px-2 py-0.5 rounded-full text-xs border ${
                       String(a.v).toLowerCase().includes('pass') ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                       String(a.v).toLowerCase().includes('needs') ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                      String(a.v).toLowerCase().includes('not applicable') ? 'bg-[#F4F0E8] text-[#12161F]/60 border-[#E4DED2]' :
+                      String(a.v).toLowerCase().includes('not applicable') ? 'bg-[#F4F0E8] text-[#12161F]/80 border-[#E4DED2]' :
                       'bg-zinc-50 text-zinc-600 border-zinc-200'
                     }`}>{String(a.v)}</span>
                   </div>
                 ))}
-                {Object.values(inspection).filter(v=> v!==null && String(v).trim()!=='').length===0 && <p className="text-xs text-[#A9A296]">No detailed inspection recorded for this unit.</p>}
+                {Object.values(inspection).filter(v=> v!==null && String(v).trim()!=='').length===0 && <p className="text-xs text-[#6F685C]">No detailed inspection recorded for this unit.</p>}
               </div>
             ) : (
-              <p className="text-xs text-[#12161F]/60 mt-2">{displayCondition==='Brand New' ? 'New-product condition: sealed, manufacturer warranty as listed.' : displayCondition==='Ex-UK' ? 'Ex-UK inspection recorded where available — battery health and test results shown only when measured.' : 'Inspection summary shown where recorded.'}</p>
+              <p className="text-xs text-[#12161F]/80 mt-2">{displayCondition==='Brand New' ? 'New-product condition: sealed, manufacturer warranty as listed.' : displayCondition==='Ex-UK' ? 'Ex-UK inspection recorded where available — battery health and test results shown only when measured.' : 'Inspection summary shown where recorded.'}</p>
             )}
-            <p className="text-xs text-[#A9A296] mt-2">We never invent battery health percentages or claim all tests passed — only recorded results are shown.</p>
+            <p className="text-xs text-[#6F685C] mt-2">We never invent battery health percentages or claim all tests passed — only recorded results are shown.</p>
           </div>
         </div>
 
         {/* Warranty and returns */}
         <div className="mt-4 bg-white rounded-2xl border border-[#E4DED2] p-5">
           <h2 className="font-semibold text-sm text-[#12161F]">Warranty & returns</h2>
-          <ul className="mt-2 space-y-1.5 text-sm text-[#12161F]/70 list-disc list-inside">
+          <ul className="mt-2 space-y-1.5 text-sm text-[#12161F]/88 list-disc list-inside">
             <li>{product.warranty_months} months warranty — hardware defects covered, physical damage excluded.</li>
             <li>7-day return for defects, 24h reporting window.</li>
             <li>Delivery and collection options as above.</li>
@@ -515,9 +515,9 @@ export default function ProductDetailPage(){
         <div className="mt-4 bg-white rounded-2xl border border-[#E4DED2] p-5">
           <h2 className="font-semibold text-sm text-[#12161F]">FAQs</h2>
           <div className="mt-3 space-y-3 text-sm">
-            <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">Is this price inclusive of VAT?</summary><p className="text-[#12161F]/60 mt-2">Yes, KES prices are inclusive. Bulk quotations may show ex-VAT where indicated.</p></details>
-            <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">Do you deliver countrywide?</summary><p className="text-[#12161F]/60 mt-2">Yes, delivery KES 1,500, 1-3 days; collection free at Westlands.</p></details>
-            <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">What does {displayCondition} mean?</summary><p className="text-[#12161F]/60 mt-2">See Condition & inspection above. Actual unit photos are used for Ex-UK where available.</p></details>
+            <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">Is this price inclusive of VAT?</summary><p className="text-[#12161F]/80 mt-2">Yes, KES prices are inclusive. Bulk quotations may show ex-VAT where indicated.</p></details>
+            <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">Do you deliver countrywide?</summary><p className="text-[#12161F]/80 mt-2">Yes, delivery KES 1,500, 1-3 days; collection free at Westlands.</p></details>
+            <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">What does {displayCondition} mean?</summary><p className="text-[#12161F]/80 mt-2">See Condition & inspection above. Actual unit photos are used for Ex-UK where available.</p></details>
           </div>
         </div>
 
@@ -528,7 +528,7 @@ export default function ProductDetailPage(){
             <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
               {accessories.map((a:any)=>(
                 <Link key={a.id} to={`/product/${slugify(a.name+`-${a.id}`)}`} className="border border-[#E4DED2] rounded-xl p-2 hover:border-[#A9A296] transition">
-                  <img src={a.image} alt={a.name} className="w-full h-24 object-contain bg-[#F4F0E8] rounded-lg p-1" />
+                  <img src={a.image} alt={a.name} loading="lazy" decoding="async" className="w-full h-24 object-contain bg-[#F4F0E8] rounded-lg p-1" />
                   <div className="text-xs font-medium mt-1 line-clamp-2">{a.name}</div><div className="text-xs font-semibold">{formatKES(a.price)}</div>
                 </Link>
               ))}
@@ -543,7 +543,7 @@ export default function ProductDetailPage(){
             <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
               {similar.map((s:any)=>(
                 <Link key={s.id} to={`/product/${slugify(s.name+`-${s.id}`)}`} className="border border-[#E4DED2] rounded-xl p-2 hover:border-[#A9A296] transition">
-                  <img src={s.image} alt={s.name} className="w-full h-24 object-contain bg-[#F4F0E8] rounded-lg p-1" />
+                  <img src={s.image} alt={s.name} loading="lazy" decoding="async" className="w-full h-24 object-contain bg-[#F4F0E8] rounded-lg p-1" />
                   <div className="text-xs font-medium mt-1 line-clamp-2">{s.name}</div><div className="text-xs font-semibold">{formatKES(s.price)}</div>
                 </Link>
               ))}
@@ -558,7 +558,7 @@ export default function ProductDetailPage(){
             <div className="mt-3 flex gap-3 overflow-auto pb-1">
               {recent.filter(r=> r.id!==product.id).slice(0,6).map((r:any)=>(
                 <Link key={r.id} to={`/product/${slugify(r.name+`-${r.id}`)}`} className="shrink-0 w-32 border border-[#E4DED2] rounded-xl p-2 hover:border-[#A9A296]">
-                  <img src={r.image} alt={r.name} className="w-full h-20 object-contain bg-[#F4F0E8] rounded-lg p-1" />
+                  <img src={r.image} alt={r.name} loading="lazy" decoding="async" className="w-full h-20 object-contain bg-[#F4F0E8] rounded-lg p-1" />
                   <div className="text-xs font-medium line-clamp-2 mt-1">{r.name}</div>
                 </Link>
               ))}
@@ -572,7 +572,7 @@ export default function ProductDetailPage(){
         <div className="fixed inset-0 z-50 bg-[#12161F]/90 backdrop-blur-sm flex items-center justify-center p-4" onClick={()=>setLightbox(false)}>
           <button onClick={()=>setLightbox(false)} className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white grid place-items-center" aria-label="Close"><X size={18}/></button>
           <button onClick={(e)=>{ e.stopPropagation(); setSelectedImg(i=> Math.max(0,i-1))}} className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white grid place-items-center hidden sm:grid" aria-label="Previous"><ChevronLeft size={20}/></button>
-          <img src={images[selectedImg]} alt={product.name} className="max-w-[90vw] max-h-[80vh] object-contain rounded-xl bg-white p-2" onClick={e=> e.stopPropagation()} />
+          <img src={images[selectedImg]} alt={product.name} loading="lazy" decoding="async" className="max-w-[90vw] max-h-[80vh] object-contain rounded-xl bg-white p-2" onClick={e=> e.stopPropagation()} />
           <button onClick={(e)=>{ e.stopPropagation(); setSelectedImg(i=> Math.min(images.length-1,i+1))}} className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white grid place-items-center hidden sm:grid" aria-label="Next"><ChevronRight size={20}/></button>
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur border border-[#E4DED2] px-3 py-1 rounded-full text-xs">{selectedImg+1} / {images.length}</div>
         </div>

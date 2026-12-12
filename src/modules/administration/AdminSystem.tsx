@@ -23,6 +23,7 @@ const ALL_MODULES = [
   { key:'products', label:'Product Management', icon: Package, perm:'products:read' },
   { key:'inventory', label:'Inventory Management', icon: Boxes, perm:'inventory:read' },
   { key:'orders', label:'Order Management', icon: ShoppingCart, perm:'orders:read' },
+  { key:'enquiries', label:'Web Design Enquiries', icon: Mail, perm:'store:read' },
   { key:'customers', label:'Customer Management', icon: UsersRound, perm:'customers:read' },
   { key:'categories', label:'Categories & Brands', icon: Tag, perm:'categories:read' },
   { key:'collections', label:'Collections', icon: Layers, perm:'products:write' },
@@ -147,7 +148,7 @@ function CollectionsManager(){
         {cols.map((c:any)=>(
           <div key={c.id} className="bg-white rounded-2xl border border-zinc-200 p-4">
             <div className="flex items-center gap-3">
-              {c.cover_image_path ? <img src={c.cover_image_path} alt="" className="w-12 h-12 rounded-xl object-cover border" /> : <div className="w-12 h-12 rounded-xl bg-zinc-100 border grid place-items-center"><Layers size={16} className="text-zinc-400"/></div>}
+              {c.cover_image_path ? <img src={c.cover_image_path} alt="" loading="lazy" decoding="async" className="w-12 h-12 rounded-xl object-cover border" /> : <div className="w-12 h-12 rounded-xl bg-zinc-100 border grid place-items-center"><Layers size={16} className="text-zinc-400"/></div>}
               <div className="flex-1">
                 {editing?.id===c.id ? (
                   <div className="flex gap-2">
@@ -172,7 +173,7 @@ function CollectionsManager(){
                 <div className="space-y-2 max-h-[240px] overflow-auto">
                   {colProducts.map((cp:any)=>(
                     <div key={cp.id} className="flex items-center gap-2 border rounded-xl p-2">
-                      <img src={cp.products?.image} alt="" className="w-10 h-10 rounded-lg object-cover border" />
+                      <img src={cp.products?.image} alt="" loading="lazy" decoding="async" className="w-10 h-10 rounded-lg object-cover border" />
                       <div className="flex-1"><div className="text-xs font-medium line-clamp-1">{cp.products?.name}</div><div className="text-xs text-zinc-500">{cp.products?.brand} • {cp.products?.price ? `KES ${cp.products.price}`:''}</div></div>
                       <button onClick={()=>reorder(cp.id, -1)} className="text-xs border px-2 py-1 rounded-full">Up</button>
                       <button onClick={()=>reorder(cp.id, 1)} className="text-xs border px-2 py-1 rounded-full">Down</button>
@@ -242,7 +243,7 @@ function ImageField({ value, onChange, label = 'Product image' }:{ value:string;
       </div>
       <div className="mt-3 flex gap-3 items-start">
         <div className="w-16 h-16 rounded-xl border border-zinc-200 bg-zinc-50 grid place-items-center overflow-hidden shrink-0">
-          {value ? <img src={value} alt="" className="w-full h-full object-cover" /> : <ImageIcon size={18} className="text-zinc-300" />}
+          {value ? <img src={value} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" /> : <ImageIcon size={18} className="text-zinc-300" />}
         </div>
         <div className="flex-1 min-w-0">
           {mode==='url'
@@ -391,7 +392,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
                 <tr key={p.id} className="border-t hover:bg-zinc-50">
                   <td className="p-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-9 h-9 rounded-lg border border-zinc-200 bg-zinc-50 overflow-hidden shrink-0">{p.image && <img src={p.image} alt="" className="w-full h-full object-cover" />}</div>
+                      <div className="w-9 h-9 rounded-lg border border-zinc-200 bg-zinc-50 overflow-hidden shrink-0">{p.image && <img src={p.image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />}</div>
                       <div className="min-w-0"><div className="font-bold line-clamp-1">{p.name}</div><div className="text-xs text-zinc-500">{p.brand} - {(p.subcategories||[]).join(', ') || p.category}</div></div>
                     </div>
                   </td>
@@ -510,7 +511,7 @@ function ProjectsManager({ canWrite }:{ canWrite:boolean }){
         {loading && <div className="text-sm text-zinc-500">Loading...</div>}
         {list.map((p:any)=> (
           <div key={p.id} className="bg-white rounded-2xl border border-zinc-200 p-3 flex gap-3">
-            <div className="w-20 h-20 rounded-xl border border-zinc-200 bg-zinc-50 overflow-hidden shrink-0">{p.image && <img src={p.image} alt="" className="w-full h-full object-cover" />}</div>
+            <div className="w-20 h-20 rounded-xl border border-zinc-200 bg-zinc-50 overflow-hidden shrink-0">{p.image && <img src={p.image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />}</div>
             <div className="min-w-0 flex-1">
               <div className="font-bold text-sm line-clamp-1">{p.title}</div>
               <div className="text-xs text-zinc-500">{p.category} - {p.client} {p.completed_at ? `- ${String(p.completed_at).slice(0,10)}` : ''}</div>
@@ -523,6 +524,71 @@ function ProjectsManager({ canWrite }:{ canWrite:boolean }){
           </div>
         ))}
         {!loading && list.length===0 && <div className="text-sm text-zinc-500">No work items yet. They will appear on the home page.</div>}
+      </div>
+    </div>
+  )
+}
+
+/** Read-only list of web design enquiries sent from /web-design/request. */
+function WebDesignEnquiries(){
+  const [rows,setRows]=useState<any[]>([])
+  const [loading,setLoading]=useState(true)
+  const [err,setErr]=useState<string|null>(null)
+  const [open,setOpen]=useState<string|null>(null)
+  const fetchAll=async()=>{
+    setLoading(true); setErr(null)
+    try{
+      const token=(await supabase.auth.getSession()).data.session?.access_token
+      const r=await fetch('/api/web-design-enquiry',{ headers: token ? { Authorization:`Bearer ${token}` } as any : {} as any })
+      let j:any=null
+      try{ j=await r.json() }catch{ j=null }
+      if(!r.ok) throw new Error(j?.error||`HTTP ${r.status}`)
+      setRows(Array.isArray(j)?j:[])
+    }catch(e:any){
+      setErr(e?.message||'Could not load enquiries')
+    }finally{
+      setLoading(false)
+    }
+  }
+  useEffect(()=>{ fetchAll() },[])
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        <h1 className="text-xl font-black">Web Design Enquiries</h1>
+        <span className="text-xs bg-white border border-zinc-200 px-2.5 py-1 rounded-full font-bold">{rows.length} total</span>
+        <button onClick={fetchAll} className="ml-auto inline-flex items-center gap-1.5 border border-zinc-200 bg-white px-3 py-1.5 rounded-full text-xs font-bold"><RefreshCw size={12}/> Refresh</button>
+      </div>
+      {err && <div className="mb-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs flex gap-2"><AlertTriangle size={14} className="shrink-0"/><span>{err}</span></div>}
+      {loading && <div className="text-sm text-zinc-500">Loading enquiries...</div>}
+      {!loading && !err && rows.length===0 && <div className="bg-white border border-zinc-200 rounded-2xl p-8 text-center text-sm text-zinc-500">No web design enquiries yet. New requests from the Web Design page appear here.</div>}
+      <div className="space-y-2">
+        {rows.map((q:any)=>{
+          const id = q.id || q.reference
+          const isOpen = open===id
+          return (
+            <div key={id} className="bg-white border border-zinc-200 rounded-2xl">
+              <button onClick={()=> setOpen(isOpen?null:id)} className="w-full text-left p-4 flex flex-wrap items-center gap-3">
+                <span className="font-mono text-xs font-bold">{q.reference}</span>
+                <span className="text-xs text-zinc-500">{q.created_at ? new Date(q.created_at).toLocaleString() : ''}</span>
+                <span className="font-bold text-sm">{q.full_name}</span>
+                <span className="text-xs text-zinc-500">{q.business_name}</span>
+                <span className="text-xs bg-[#12161F] text-white px-2 py-0.5 rounded-full font-bold">{q.project_type}</span>
+                <span className="ml-auto text-xs font-bold text-emerald-700">{q.status}</span>
+              </button>
+              {isOpen && (
+                <div className="border-t border-zinc-100 p-4 grid sm:grid-cols-2 gap-4 text-xs">
+                  <div><div className="text-zinc-500 font-bold">CONTACT</div><a href={`mailto:${q.email}`} className="block underline">{q.email}</a><a href={`tel:${q.phone}`} className="block">{q.phone}</a><div>{q.preferred_contact_method||'-'}</div></div>
+                  <div><div className="text-zinc-500 font-bold">PROJECT</div><div>{q.industry}</div><div>Budget: {q.budget_description||'-'}</div><div>Timeline: {q.timeline_preference||'-'}</div><div>Existing site: {q.existing_website_url||'-'}</div></div>
+                  <div className="sm:col-span-2"><div className="text-zinc-500 font-bold">BUSINESS</div><div>{q.business_description}</div></div>
+                  <div className="sm:col-span-2"><div className="text-zinc-500 font-bold">AUDIENCE</div><div>{q.target_audience}</div></div>
+                  <div><div className="text-zinc-500 font-bold">OBJECTIVES</div><div>{(q.project_objectives||[]).join(', ')||'-'}</div></div>
+                  <div><div className="text-zinc-500 font-bold">FEATURES</div><div>{(q.required_features||[]).join(', ')||'-'}</div></div>
+                  {(q.additional_requirements||q.additional_comments) && <div className="sm:col-span-2"><div className="text-zinc-500 font-bold">NOTES</div><div>{q.additional_requirements} {q.additional_comments}</div></div>}
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
@@ -541,7 +607,7 @@ export default function AdminSystem(){
   const [error,setError]=useState<string|null>(null)
   const [msg,setMsg]=useState<string|null>(null)
   const [showPass,setShowPass]=useState(false)
-  const [active,setActive]=useState('overview')
+  const [active,setActive]=useState(()=> (typeof window!=='undefined' && window.location.pathname.includes('web-design-enquiries')) ? 'enquiries' : 'overview')
   const [sessionInfo,setSessionInfo]=useState<any>(null)
 
   // data for modules
@@ -575,27 +641,34 @@ export default function AdminSystem(){
 
   const checkSession = async () => {
     setLoading(true); setError(null)
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session) { setLoading(false); return }
-    setUser(session.user)
-    setSessionInfo(session)
-    // check email verified
-    if (!session.user.email_confirmed_at) {
-      setError('Email not verified. Please verify via the link sent to your email.'); setLoading(false); return
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) return
+      setUser(session.user)
+      setSessionInfo(session)
+      // check email verified
+      if (!session.user.email_confirmed_at) {
+        setError('Email not verified. Please verify via the link sent to your email.'); return
+      }
+      // call server check
+      const token = session.access_token
+      const r = await fetch('/api/admin-check', { headers:{ Authorization:`Bearer ${token}` } })
+      let j:any = {}
+      try { j = await r.json() } catch { j = { error:'The admin API did not answer with JSON.' } }
+      if (!r.ok) {
+        setError(j.error || 'Access denied'); if (j.code==='suspended') await supabase.auth.signOut()
+        return
+      }
+      // Email and password only. No second factor is required.
+      setMembership(j.membership)
+      setPermissions(j.permissions || [])
+      setRoles([]) // will fetch later
+    } catch (e:any) {
+      // A failed request used to leave the page on the spinner for ever.
+      setError(e?.message || 'Could not reach the admin API. Check the connection and try again.')
+    } finally {
+      setLoading(false)
     }
-    // call server check
-    const token = session.access_token
-    const r = await fetch('/api/admin-check', { headers:{ Authorization:`Bearer ${token}` } })
-    const j = await r.json()
-    if (!r.ok) {
-      setError(j.error || 'Access denied'); if (j.code==='suspended') await supabase.auth.signOut()
-      setLoading(false); return
-    }
-    // Email and password only. No second factor is required.
-    setMembership(j.membership)
-    setPermissions(j.permissions)
-    setRoles([]) // will fetch later
-    setLoading(false)
   }
 
   useEffect(()=>{
@@ -674,9 +747,14 @@ export default function AdminSystem(){
     // check membership after login via server
     const token = data.session?.access_token
     if (token) {
-      const r = await fetch('/api/admin-check', { headers:{ Authorization:`Bearer ${token}` } })
-      const j = await r.json()
-      if (!r.ok) { setError(j.error); await supabase.auth.signOut(); return }
+      try {
+        const r = await fetch('/api/admin-check', { headers:{ Authorization:`Bearer ${token}` } })
+        let j:any = {}
+        try { j = await r.json() } catch { j = { error:'The admin API did not answer with JSON.' } }
+        if (!r.ok) { setError(j.error || 'Access denied'); await supabase.auth.signOut(); return }
+      } catch {
+        setError('Could not reach the admin API. Check the connection and try again.'); return
+      }
       await checkSession()
     }
   }
@@ -685,6 +763,12 @@ export default function AdminSystem(){
     if (!email) return setError('Enter email')
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/admin' })
     if (error) setError(error.message); else setMsg('Recovery email sent if account exists')
+  }
+  const resendVerification = async ()=>{
+    if (!user?.email) return
+    setError(null); setMsg(null)
+    const { error } = await supabase.auth.resend({ type: 'signup', email: user.email })
+    if (error) setError(error.message); else setMsg('Verification email sent. Check your inbox and spam.')
   }
   const handleLogout = async ()=>{
     await supabase.auth.signOut(); setUser(null); setMembership(null); setPermissions([]); setAuthMode('login')
@@ -738,7 +822,7 @@ export default function AdminSystem(){
           <div className="bg-white rounded-[24px] overflow-hidden shadow-2xl">
             <div className="bg-[#12161F] text-white p-6 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white text-[#12161F] grid place-items-center"><ShieldCheck size={20}/></div>
-              <div><div className="font-black tracking-widest text-sm">SCORPTEC ADMIN</div><div className="text-xs text-white/60">Email Sign In - Owner Controlled</div></div>
+              <div><div className="font-black tracking-widest text-sm">SCORPTEC ADMIN</div><div className="text-xs text-white/82">Email Sign In - Owner Controlled</div></div>
               <Link to="/" className="ml-auto text-xs font-bold border border-white/20 rounded-full px-3 py-1.5 hover:bg-white/10">Store</Link>
             </div>
             <div className="p-6">
@@ -749,8 +833,6 @@ export default function AdminSystem(){
                 <form onSubmit={handleLogin} className="space-y-3 mt-5">
                   <div><label className="text-[11px] font-black tracking-widest text-zinc-500">EMAIL</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#12161F]" placeholder="you@scorptec.shop"/></div>
                   <div><label className="text-[11px] font-black tracking-widest text-zinc-500">PASSWORD</label><div className="mt-1 flex items-center gap-2 border border-zinc-200 rounded-full px-4 py-3 focus-within:border-[#12161F]"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPass?'text':'password'} required className="flex-1 outline-none text-sm" placeholder="--------"/><button type="button" onClick={()=>setShowPass(!showPass)} className="text-zinc-400">{showPass?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></div>
-                  {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs flex gap-2"><AlertTriangle size={14} className="shrink-0 mt-0.5"/>{error}</div>}
-                  {msg && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3 text-xs flex gap-2"><Check size={14}/> {msg}</div>}
                   <button type="submit" className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black hover:bg-black transition">Sign In</button>
                   <button type="button" onClick={()=>setAuthMode('recover')} className="w-full text-xs font-bold text-zinc-600 hover:text-zinc-900">Forgot password? Secure recovery</button>
                   <div className="text-[11px] text-zinc-400 text-center leading-relaxed">Customer accounts do not exist. This identity system is admin-only. Accounts are provisioned by an owner — public sign-up is disabled.</div>
@@ -765,20 +847,34 @@ export default function AdminSystem(){
                   <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Your admin email" className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm"/>
                   <button onClick={handleRecover} className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black">Send Recovery Link</button>
                   <button onClick={()=>setAuthMode('login')} className="w-full border border-zinc-200 rounded-full py-3 text-sm font-bold">Back to Sign In</button>
-                  {error && <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{error}</div>}
-                  {msg && <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-700">{msg}</div>}
                 </div>
                 </>
               )}
-              {user && membership && (authMode==='login') && (
-                <div className="text-center py-8">
+              {/* Signed in, but no admin membership (or the access check failed).
+                  Without this panel the card stayed empty and the page looked dead. */}
+              {user && !membership && (
+                <div className="text-center py-6">
                   <div className="w-12 h-12 bg-amber-50 border border-amber-200 rounded-full grid place-items-center mx-auto text-amber-700"><Lock size={20}/></div>
-                  <p className="font-black mt-3">Completing verification...</p><p className="text-xs text-zinc-500">Checking your access level</p>
+                  <h2 className="font-black mt-3">No admin access</h2>
+                  <p className="text-xs text-zinc-600 mt-1">Signed in as <span className="font-bold">{user.email}</span>. This account has no admin membership, or the access check did not finish.</p>
+                  {error && <div className="mt-3 bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-left text-red-700 flex gap-2"><AlertTriangle size={14} className="shrink-0 mt-0.5"/><span>{error}</span></div>}
+                  {!user.email_confirmed_at && (
+                    <button onClick={resendVerification} className="mt-3 w-full border border-zinc-300 rounded-full py-3 text-sm font-bold hover:bg-[#F7F5F1]">Resend verification email</button>
+                  )}
+                  <button onClick={handleLogout} className="mt-3 w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black hover:bg-black transition">Sign Out</button>
+                </div>
+              )}
+
+              {/* Shared alerts for the sign-in / recovery screens */}
+              {!user && (error||msg) && (
+                <div className="mt-3 space-y-2">
+                  {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs flex gap-2"><AlertTriangle size={14} className="shrink-0 mt-0.5"/><span>{error}</span></div>}
+                  {msg && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3 text-xs flex gap-2"><Check size={14}/> <span>{msg}</span></div>}
                 </div>
               )}
             </div>
           </div>
-          <div className="text-center text-[11px] text-white/60 mt-4">Rate-limited • Append-only audit • Owner accounts protected • Service role never exposed</div>
+          <div className="text-center text-[11px] text-white/82 mt-4">Rate-limited • Append-only audit • Owner accounts protected • Service role never exposed</div>
         </div>
       </div>
     )
@@ -793,16 +889,16 @@ export default function AdminSystem(){
       <aside className="hidden lg:flex w-[260px] shrink-0 bg-[#12161F] text-white flex-col sticky top-0 h-screen">
         <div className="p-4 border-b border-white/10 flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-white text-[#12161F] grid place-items-center font-black text-xs">S</div>
-          <div><div className="font-black text-xs tracking-widest">SCORPTEC</div><div className="text-[11px] text-white/60">Admin - {membership?.admin_roles?.name}{membership?.is_owner && <span className="ml-1 bg-amber-400 text-black px-1.5 py-0.5 rounded-full font-black">OWNER</span>}</div></div>
+          <div><div className="font-black text-xs tracking-widest">SCORPTEC</div><div className="text-[11px] text-white/82">Admin - {membership?.admin_roles?.name}{membership?.is_owner && <span className="ml-1 bg-amber-400 text-black px-1.5 py-0.5 rounded-full font-black">OWNER</span>}</div></div>
         </div>
         <nav className="flex-1 overflow-auto p-2 space-y-1">
           {filteredModules.map(m=>(
-            <button key={m.key} onClick={()=>setActive(m.key)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition ${active===m.key?'bg-white text-[#12161F]':'text-white/70 hover:bg-white/10 hover:text-white'}`}><m.icon size={14}/> {m.label}</button>
+            <button key={m.key} onClick={()=>setActive(m.key)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition ${active===m.key?'bg-white text-[#12161F]':'text-white/88 hover:bg-white/10 hover:text-white'}`}><m.icon size={14}/> {m.label}</button>
           ))}
         </nav>
         <div className="p-3 border-t border-white/10">
           <div className="bg-white/10 rounded-xl p-3">
-            <div className="text-xs font-bold">{membership?.email}</div><div className="text-[11px] text-white/60">{membership?.is_owner?'Owner - Full access': roles.find(r=>r.id===membership?.role_id)?.name} - Last login {membership?.last_login_at? new Date(membership.last_login_at).toLocaleString(): '—'}</div>
+            <div className="text-xs font-bold">{membership?.email}</div><div className="text-[11px] text-white/82">{membership?.is_owner?'Owner - Full access': roles.find(r=>r.id===membership?.role_id)?.name} - Last login {membership?.last_login_at? new Date(membership.last_login_at).toLocaleString(): '—'}</div>
             <div className="flex gap-1.5 mt-2">
               <span className="text-[10px] bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><ShieldCheck size={10}/> Email sign in</span>
               <span className="text-[10px] bg-white text-[#12161F] px-2 py-0.5 rounded-full font-bold">{sessionInfo ? Math.round((new Date(sessionInfo.expires_at).getTime()-Date.now())/60000)+'m left' : 'Session'}</span>
@@ -817,7 +913,7 @@ export default function AdminSystem(){
         {/* Mobile header */}
         <div className="lg:hidden bg-[#12161F] text-white p-3 flex items-center gap-2 sticky top-0 z-20">
           <div className="w-8 h-8 rounded-xl bg-white text-[#12161F] grid place-items-center font-black text-xs">S</div>
-          <div><div className="font-black text-xs tracking-widest">SCORPTEC ADMIN</div><div className="text-[11px] text-white/60">{membership?.email}</div></div>
+          <div><div className="font-black text-xs tracking-widest">SCORPTEC ADMIN</div><div className="text-[11px] text-white/82">{membership?.email}</div></div>
           <button onClick={handleLogout} className="ml-auto border border-white/20 rounded-full px-3 py-1.5 text-xs font-bold">Sign Out</button>
         </div>
         <div className="lg:hidden bg-white border-b border-zinc-200 p-2 flex gap-1 overflow-auto">
@@ -894,7 +990,7 @@ export default function AdminSystem(){
             <div className="mt-4 grid gap-3">
               {products.slice(0,6).map((p:any)=>(
                 <div key={p.id} className="bg-white rounded-2xl border border-zinc-200 p-4 flex items-center gap-3">
-                  <img src={p.image} alt="" className="w-12 h-12 rounded-xl object-cover border"/>
+                  <img src={p.image} alt="" loading="lazy" decoding="async" className="w-12 h-12 rounded-xl object-cover border"/>
                   <div className="flex-1"><div className="font-bold text-sm">{p.name}</div><div className="text-xs text-zinc-500">SKU sim - {p.brand} - Stock {p.stock} - Available {p.stock - (p.reserved_stock||0)}</div></div>
                   <div className="text-right"><div className="font-black text-sm">{formatKES(p.price)}</div><div className="text-xs text-zinc-500">{p.availability}</div></div>
                 </div>
@@ -1236,6 +1332,8 @@ export default function AdminSystem(){
             <CollectionsManager />
             </>
           )}
+
+          {active==='enquiries' && <WebDesignEnquiries />}
 
           {active==='audit' && (
             <>

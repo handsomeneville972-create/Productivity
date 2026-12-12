@@ -1,4 +1,5 @@
 ﻿import supabase from '../lib/db-client.js';
+import { requireAdmin } from '../lib/auth.js';
 import crypto from 'crypto';
 
 function normalizeKEPhone(input) {
@@ -44,9 +45,28 @@ function isValidEmail(value) {
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', process.env.APP_ORIGIN || '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(204).end();
+
+  // Admin list: the dashboard reads the enquiries created by the public form.
+  if (req.method === 'GET') {
+    const session = await requireAdmin(req, res, 'store:read');
+    if (!session) return;
+    try {
+      const { data, error } = await supabase
+        .from('web_design_enquiries')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return res.status(200).json(data || []);
+    } catch (err) {
+      console.error('web-design-enquiry list error', err);
+      return res.status(500).json({ error: 'Could not load enquiries' });
+    }
+  }
+
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0];

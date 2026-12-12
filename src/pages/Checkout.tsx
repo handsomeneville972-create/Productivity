@@ -158,18 +158,18 @@ export default function Checkout(){
         <div className="bg-white rounded-2xl border border-[#E4DED2] max-w-[600px] w-full p-6 text-center">
           <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 grid place-items-center mx-auto text-emerald-700"><Check size={24}/></div>
           <h1 className="font-semibold text-xl mt-3">Order confirmed</h1>
-          <p className="text-sm text-[#12161F]/60 mt-1">Thank you, {order.customer_name}. Your order is received.</p>
+          <p className="text-sm text-[#12161F]/80 mt-1">Thank you, {order.customer_name}. Your order is received.</p>
           <div className="mt-4 bg-[#F4F0E8] rounded-xl p-4 border border-[#E4DED2] text-left">
-            <div className="text-xs text-[#12161F]/60">Tracking code</div><div className="font-mono font-bold text-lg">{order.tracking_code}</div>
-            <div className="text-xs text-[#12161F]/60 mt-2">Total: <span className="font-semibold text-[#12161F]">{formatKES(Number(order.total))}</span> • {order.delivery_method} • {order.payment_status}</div>
-            <div className="text-xs text-[#12161F]/60">We have emailed your order confirmation. Payment is confirmed manually after verification, then you will receive dispatch updates. Check spam.</div>
+            <div className="text-xs text-[#12161F]/80">Tracking code</div><div className="font-mono font-bold text-lg">{order.tracking_code}</div>
+            <div className="text-xs text-[#12161F]/80 mt-2">Total: <span className="font-semibold text-[#12161F]">{formatKES(Number(order.total))}</span> • {order.delivery_method} • {order.payment_status}</div>
+            <div className="text-xs text-[#12161F]/80">We have emailed your order confirmation. Payment is confirmed manually after verification, then you will receive dispatch updates. Check spam.</div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 justify-center">
             <Link to="/shop" className="bg-[#1C2536] text-white px-5 py-2 rounded-full text-sm">Continue shopping</Link>
             <button onClick={()=>{ navigator.clipboard.writeText(order.tracking_code); alert('Tracking code copied') }} className="border border-[#E4DED2] px-5 py-2 rounded-full text-sm">Copy tracking code</button>
-            <Link to="/" onClick={()=>{ localStorage.removeItem('last_order'); setOrder(null)}} className="text-sm text-[#12161F]/60 underline">Done</Link>
+            <Link to="/" onClick={()=>{ localStorage.removeItem('last_order'); setOrder(null)}} className="text-sm text-[#12161F]/80 underline">Done</Link>
           </div>
-          <p className="text-xs text-[#A9A296] mt-3">Refresh safe — order recovered from session. Guest tracking available at any time.</p>
+          <p className="text-xs text-[#6F685C] mt-3">Refresh safe — order recovered from session. Guest tracking available at any time.</p>
         </div>
       </div>
     )
@@ -185,7 +185,7 @@ export default function Checkout(){
             <span className="hidden sm:block font-black tracking-[0.16em] text-[13px] text-[#12161F]">SCORPTEC</span>
           </Link>
           <div className="ml-auto flex items-center gap-2 text-xs">
-            <span className="hidden sm:inline-flex items-center gap-1 text-[#12161F]/60"><ShieldCheck size={12}/> Secure guest checkout</span>
+            <span className="hidden sm:inline-flex items-center gap-1 text-[#12161F]/80"><ShieldCheck size={12}/> Secure guest checkout</span>
             <Link to="/shop" className="inline-flex items-center gap-1 border border-[#E4DED2] px-3 py-1.5 rounded-full text-xs"><ArrowLeft size={12}/> Continue shopping</Link>
           </div>
         </div>
@@ -194,7 +194,7 @@ export default function Checkout(){
         {/* Left: form — single page */}
         <form onSubmit={handlePay} noValidate className="bg-white rounded-2xl border border-[#E4DED2] p-5 space-y-6">
           <h1 className="font-semibold text-lg">Guest checkout — no registration required</h1>
-          <p className="text-xs text-[#12161F]/60">Single-page checkout. Secure, trustworthy. All fields required unless marked optional.</p>
+          <p className="text-xs text-[#12161F]/80">Single-page checkout. Secure, trustworthy. All fields required unless marked optional.</p>
           {errors.form && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-sm" role="alert">{errors.form}</div>}
           {/* Contact info */}
           <div>
@@ -203,7 +203,7 @@ export default function Checkout(){
               <label className="text-xs font-medium">Full name *<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} onBlur={()=>setTouched({...touched,name:true})} className={`mt-1 w-full border rounded-xl px-3 py-2.5 text-sm ${touched.name && errors.name ? 'border-red-300' : 'border-[#E4DED2]'}`} placeholder="Jane Doe" autoComplete="name" />{touched.name && errors.name && <span className="text-xs text-red-600">{errors.name}</span>}</label>
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="text-xs font-medium">Email *<input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} onBlur={()=>setTouched({...touched,email:true})} className={`mt-1 w-full border rounded-xl px-3 py-2.5 text-sm ${touched.email && errors.email ? 'border-red-300' : 'border-[#E4DED2]'}`} placeholder="jane@example.com" autoComplete="email" />{touched.email && errors.email && <span className="text-xs text-red-600">{errors.email}</span>}</label>
-                <label className="text-xs font-medium">Kenyan phone *<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} onBlur={()=>setTouched({...touched,phone:true})} className={`mt-1 w-full border rounded-xl px-3 py-2.5 text-sm ${touched.phone && errors.phone ? 'border-red-300' : 'border-[#E4DED2]'}`} placeholder="0712 345 678" autoComplete="tel" />{touched.phone && errors.phone && <span className="text-xs text-red-600">{errors.phone}</span>}<span className="text-xs text-[#A9A296]">Normalized to +254 on submit</span></label>
+                <label className="text-xs font-medium">Kenyan phone *<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} onBlur={()=>setTouched({...touched,phone:true})} className={`mt-1 w-full border rounded-xl px-3 py-2.5 text-sm ${touched.phone && errors.phone ? 'border-red-300' : 'border-[#E4DED2]'}`} placeholder="0712 345 678" autoComplete="tel" />{touched.phone && errors.phone && <span className="text-xs text-red-600">{errors.phone}</span>}<span className="text-xs text-[#6F685C]">Normalized to +254 on submit</span></label>
               </div>
             </div>
           </div>
@@ -211,8 +211,8 @@ export default function Checkout(){
           <div>
             <h2 className="font-medium text-sm flex items-center gap-2"><Truck size={14}/> Delivery or collection</h2>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" onClick={()=>setForm({...form,delivery:'delivery'})} className={`border rounded-xl p-3 text-left ${form.delivery==='delivery'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Truck size={14}/> Delivery</div><div className="text-xs text-[#12161F]/60">Countrywide — fee by city</div></button>
-              <button type="button" onClick={()=>setForm({...form,delivery:'collection'})} className={`border rounded-xl p-3 text-left ${form.delivery==='collection'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Package size={14}/> Collection</div><div className="text-xs text-[#12161F]/60">Free — Westlands, Nairobi</div></button>
+              <button type="button" onClick={()=>setForm({...form,delivery:'delivery'})} className={`border rounded-xl p-3 text-left ${form.delivery==='delivery'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Truck size={14}/> Delivery</div><div className="text-xs text-[#12161F]/80">Countrywide — fee by city</div></button>
+              <button type="button" onClick={()=>setForm({...form,delivery:'collection'})} className={`border rounded-xl p-3 text-left ${form.delivery==='collection'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Package size={14}/> Collection</div><div className="text-xs text-[#12161F]/80">Free — Westlands, Nairobi</div></button>
             </div>
             {form.delivery==='delivery' ? (
               <div className="mt-3 grid gap-3">
@@ -226,7 +226,7 @@ export default function Checkout(){
               </div>
             ) : (
               <div className="mt-3 bg-[#F4F0E8] border border-[#E4DED2] rounded-xl p-3 text-sm">
-                <div className="font-medium flex items-center gap-2"><MapPin size={14}/> Physical collection — Westlands, Nairobi</div><div className="text-xs text-[#12161F]/60">Free. Bring tracking code and ID. Warranty card issued on collection.</div>
+                <div className="font-medium flex items-center gap-2"><MapPin size={14}/> Physical collection — Westlands, Nairobi</div><div className="text-xs text-[#12161F]/80">Free. Bring tracking code and ID. Warranty card issued on collection.</div>
               </div>
             )}
           </div>
@@ -240,10 +240,10 @@ export default function Checkout(){
                 const priceIssue = live ? live.price !== it.price : false
                 return (
                   <div key={it.id} className="p-3 flex gap-3">
-                    <img src={it.image} alt={it.name} className="w-16 h-16 rounded-xl object-cover border border-[#E4DED2] bg-[#F4F0E8]" />
+                    <img src={it.image} alt={it.name} loading="lazy" decoding="async" className="w-16 h-16 rounded-xl object-cover border border-[#E4DED2] bg-[#F4F0E8]" />
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium line-clamp-2">{it.name}</div>
-                      <div className="text-xs text-[#12161F]/60">{it.brand} • Qty {it.qty} • {formatKES(it.price)} each</div>
+                      <div className="text-xs text-[#12161F]/80">{it.brand} • Qty {it.qty} • {formatKES(it.price)} each</div>
                       {stockIssue && <div className="text-xs text-red-600">Insufficient quantity — only {live.stock} left</div>}
                       {priceIssue && <div className="text-xs text-amber-600">Price changed — was {formatKES(it.price)}, now {formatKES(live.price)}</div>}
                     </div>
@@ -253,10 +253,10 @@ export default function Checkout(){
               })}
             </div>
             <div className="mt-3 space-y-1 text-sm">
-              <div className="flex justify-between"><span className="text-[#12161F]/60">Subtotal</span><span>{formatKES(subtotal)}</span></div>
-              <div className="flex justify-between"><span className="text-[#12161F]/60">Delivery ({form.delivery==='collection'?'Collection':'Delivery to '+form.city})</span><span>{formatKES(deliveryFee)}</span></div>
+              <div className="flex justify-between"><span className="text-[#12161F]/80">Subtotal</span><span>{formatKES(subtotal)}</span></div>
+              <div className="flex justify-between"><span className="text-[#12161F]/80">Delivery ({form.delivery==='collection'?'Collection':'Delivery to '+form.city})</span><span>{formatKES(deliveryFee)}</span></div>
               <div className="flex justify-between font-semibold border-t border-[#E4DED2] pt-2"><span>Total</span><span>{formatKES(total)}</span></div>
-              <p className="text-xs text-[#A9A296]">Totals never silently changed — any price/stock change is shown above and requires confirmation.</p>
+              <p className="text-xs text-[#6F685C]">Totals never silently changed — any price/stock change is shown above and requires confirmation.</p>
             </div>
           </div>
           {/* Payment handoff */}
@@ -280,7 +280,7 @@ export default function Checkout(){
             <button type="button" onClick={handleCartToQuote} className="flex-1 border border-[#E4DED2] bg-white rounded-full py-2 text-xs">Cart → Quotation handoff</button>
             <Link to="/shop" className="flex-1 border border-[#E4DED2] bg-white rounded-full py-2 text-xs text-center">Continue shopping</Link>
           </div>
-          <p className="text-xs text-[#A9A296] text-center">Abandoned checkout is safe — cart persists. Duplicate submission protected via idempotency. Refresh during checkout recovers via session.</p>
+          <p className="text-xs text-[#6F685C] text-center">Abandoned checkout is safe — cart persists. Duplicate submission protected via idempotency. Refresh during checkout recovers via session.</p>
         </form>
         {/* Right: mini cart + summary */}
         <div className="space-y-4">
@@ -289,12 +289,12 @@ export default function Checkout(){
             <div className="mt-3 space-y-2 max-h-[40vh] overflow-auto">
               {(isDirect ? [direct] : cart).map((it:any)=>(
                 <div key={it.id} className="flex gap-2 border border-[#E4DED2] rounded-xl p-2">
-                  <img src={it.image} alt={it.name} className="w-12 h-12 rounded-lg object-cover" />
-                  <div className="flex-1 min-w-0"><div className="text-xs font-medium line-clamp-1">{it.name}</div><div className="text-xs text-[#12161F]/60">Qty {it.qty}</div></div>
+                  <img src={it.image} alt={it.name} loading="lazy" decoding="async" className="w-12 h-12 rounded-lg object-cover" />
+                  <div className="flex-1 min-w-0"><div className="text-xs font-medium line-clamp-1">{it.name}</div><div className="text-xs text-[#12161F]/80">Qty {it.qty}</div></div>
                   <div className="text-xs font-semibold">{formatKES((it.price||0)*(it.qty||1))}</div>
                 </div>
               ))}
-              {empty && <div className="text-sm text-[#12161F]/60 text-center py-8" role="status">Empty cart — add products to checkout. <Link to="/shop" className="text-[#1C2536] underline">Browse shop</Link></div>}
+              {empty && <div className="text-sm text-[#12161F]/80 text-center py-8" role="status">Empty cart — add products to checkout. <Link to="/shop" className="text-[#1C2536] underline">Browse shop</Link></div>}
             </div>
             <div className="mt-3 border-t border-[#E4DED2] pt-3 space-y-1 text-sm">
               <div className="flex justify-between"><span>Subtotal</span><span>{formatKES(subtotal)}</span></div>
@@ -304,11 +304,11 @@ export default function Checkout(){
           </div>
           <div className="bg-white rounded-2xl border border-[#E4DED2] p-4">
             <h4 className="font-medium text-sm">Guest order tracking</h4>
-            <p className="text-xs text-[#12161F]/60 mt-1">No login required. Use tracking code from confirmation.</p>
+            <p className="text-xs text-[#12161F]/80 mt-1">No login required. Use tracking code from confirmation.</p>
             <Link to="/" onClick={()=>{ setTimeout(()=>{ const el=document.getElementById('tracking-trigger'); if(el) (el as HTMLElement).click()},300)}} className="mt-2 inline-flex border border-[#E4DED2] px-3 py-1.5 rounded-full text-xs">Track order</Link>
           </div>
           <div className="bg-white rounded-2xl border border-[#E4DED2] p-4">
-            <h4 className="font-medium text-sm">Need help?</h4><p className="text-xs text-[#12161F]/60">WhatsApp +254 721 113 717 • Westlands collection • Warranty as listed</p>
+            <h4 className="font-medium text-sm">Need help?</h4><p className="text-xs text-[#12161F]/80">WhatsApp +254 721 113 717 • Westlands collection • Warranty as listed</p>
           </div>
         </div>
       </div>

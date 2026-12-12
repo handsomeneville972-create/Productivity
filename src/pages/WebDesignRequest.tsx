@@ -127,7 +127,7 @@ export default function WebDesignRequest(){
   return (
     <div className="min-h-screen bg-[#F4F0E8]">
       <div className="max-w-[800px] mx-auto px-4 lg:px-6 py-6">
-        <Link to="/web-design" className="inline-flex items-center gap-2 text-sm text-[#12161F]/60 hover:text-[#12161F]"><ArrowLeft size={14}/> Back to Web Design</Link>
+        <Link to="/web-design" className="inline-flex items-center gap-2 text-sm text-[#12161F]/80 hover:text-[#12161F]"><ArrowLeft size={14}/> Back to Web Design</Link>
         <div className="mt-4 bg-white rounded-2xl border border-[#E4DED2] p-4 flex items-center gap-3">
           <div className="flex-1 h-1.5 bg-[#E4DED2] rounded-full overflow-hidden flex">
             {[1,2,3,4,5].map(n=> <div key={n} className={`flex-1 ${n<=step?'bg-[#1C2536]':''} transition`} />)}
@@ -183,7 +183,7 @@ export default function WebDesignRequest(){
           {step===3 && (
             <div>
               <h2 className="font-medium">What should your website do?</h2>
-              <p className="text-xs text-[#12161F]/60">Selections are requirements to assess, not promises.</p>
+              <p className="text-xs text-[#12161F]/80">Selections are requirements to assess, not promises.</p>
               <div className="mt-3 grid sm:grid-cols-2 gap-1.5">
                 {featuresList.map(f=>(
                   <label key={f} className={`border rounded-xl px-3 py-2 text-xs flex items-center gap-2 cursor-pointer ${form.features.includes(f)?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}>
@@ -199,9 +199,9 @@ export default function WebDesignRequest(){
           {step===4 && (
             <div>
               <h2 className="font-medium">Let&apos;s understand the project scope.</h2>
-              <p className="text-xs text-[#12161F]/60">Budget is informational, not a price. Timeline is a preference, not a commitment.</p>
+              <p className="text-xs text-[#12161F]/80">Budget is informational, not a price. Timeline is a preference, not a commitment.</p>
               <div className="mt-3 space-y-3">
-                <label className="text-xs font-medium">Budget description (KES, optional) <span className="text-[#A9A296]">— or Not sure yet</span><textarea value={form.budgetDescription} onChange={e=> setForm({...form, budgetDescription:e.target.value})} className="w-full border border-[#E4DED2] rounded-xl px-3 py-2 text-sm" placeholder="e.g. 150,000 — 300,000" /></label>
+                <label className="text-xs font-medium">Budget description (KES, optional) <span className="text-[#6F685C]">— or Not sure yet</span><textarea value={form.budgetDescription} onChange={e=> setForm({...form, budgetDescription:e.target.value})} className="w-full border border-[#E4DED2] rounded-xl px-3 py-2 text-sm" placeholder="e.g. 150,000 — 300,000" /></label>
                 <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={form.budgetNotSure} onChange={e=> setForm({...form, budgetNotSure:e.target.checked, budgetDescription:e.target.checked?'Not sure yet':form.budgetDescription})} /> Not sure yet</label>
                 <div>
                   <div className="text-xs font-medium">Timeline preference</div>
@@ -228,7 +228,7 @@ export default function WebDesignRequest(){
                 <div>
                   <div className="text-xs font-medium">Attach files (optional, up to 3, 5MB each)</div>
                   <input type="file" multiple accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp" onChange={e=> setFiles(Array.from(e.target.files||[]).slice(0,3))} className="mt-1 text-sm" />
-                  <div className="text-xs text-[#A9A296]">Allowed: PDF, DOC, TXT, PNG, JPG, WEBP. Max 3 files, 5MB each, 10MB total.</div>
+                  <div className="text-xs text-[#6F685C]">Allowed: PDF, DOC, TXT, PNG, JPG, WEBP. Max 3 files, 5MB each, 10MB total.</div>
                   {files.map(f=> <div key={f.name} className="text-xs flex items-center gap-2 mt-1">{f.name} — {(f.size/1024/1024).toFixed(2)}MB <button onClick={()=> setFiles(files.filter(x=>x!==f))} className="text-red-600"><X size={12}/></button></div>)}
                 </div>
               </div>

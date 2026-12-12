@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from 'reac
 import {
   Search, ShoppingCart, Heart, GitCompare, Menu, X, SlidersHorizontal,
   Star, ShieldCheck, Truck, Package, Award, Monitor, Smartphone,
-  Wrench, Cpu, HardDrive, Layers, Globe, Palette, Code2, Settings,
+  Wrench, Cpu, HardDrive, Laptop, Layers, Globe, Palette, Code2, Settings,
   MessageCircle, FileText, Eye, Plus, Minus, ChevronDown, ArrowRight,
   Check, Phone, Mail, MapPin, Facebook, Instagram, Twitter, Youtube,
   Music2, MessagesSquare,
@@ -403,7 +403,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               {label:'IT Services', href:'#itservices'},
               {label:'Our Work', href:'#ourwork'},
             ].map(item=>(
-              <a key={item.label} href={item.href} onClick={()=>setActiveNav(item.label)} className={`relative px-3.5 py-2 text-[13px] font-medium transition ${activeNav===item.label ? 'text-[#1C2536]' : 'text-[#12161F]/70 hover:text-[#12161F]'}`}>
+              <a key={item.label} href={item.href} onClick={()=>setActiveNav(item.label)} className={`relative px-3.5 py-2 text-[13px] font-medium transition ${activeNav===item.label ? 'text-[#1C2536]' : 'text-[#12161F]/88 hover:text-[#12161F]'}`}>
                 {item.label}
                 {activeNav===item.label && <span className="absolute left-3 right-3 -bottom-1 h-0.5 bg-[#1C2536] rounded-full" />}
               </a>
@@ -450,35 +450,27 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       </header>
 
       {/* HERO — primary value proposition */}
-      <section className="relative isolate overflow-hidden border-b border-[#E4DED2] bg-[#12161F]">
-        <img
-          src="/img/hero-main.jpg"
-          alt="Laptop and desktop workstation supplied by SCORPTEC"
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          loading="eager"
-          fetchPriority="high"
-        />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1220]/95 via-[#0B1220]/80 to-[#0B1220]/40" />
+      <section className="relative isolate overflow-hidden border-b border-[#E4DED2] bg-[#12161F] min-h-[420px] sm:min-h-[460px] lg:min-h-[520px]">
+        <HeroSlideshow />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1220]/88 via-[#0B1220]/62 to-[#0B1220]/15" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[#0B1220]/35" />
         <div className="relative max-w-[1440px] mx-auto px-4 lg:px-6 py-12 sm:py-16 lg:py-24">
           <h1 className="max-w-[720px] text-[30px] leading-[1.05] sm:text-[40px] lg:text-[46px] font-black tracking-[-0.03em] text-white">
             Want to build it &amp; grow strong?<br />
-            <span className="relative inline-block">
-              <span className="relative z-10 text-[#F8920E]">Get the device for it!</span>
-              <span aria-hidden className="absolute left-0 right-0 bottom-1 h-2.5 bg-[#F8920E]/25" />
-            </span>
+            <span className="text-[#4ADE80]">Get the device for it!</span>
           </h1>
-          <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-white/75">
+          <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]">
             Laptops, desktops, components and repair work — checked by technicians, priced in KES and in stock today. Compare the specs before you spend.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button onClick={()=>document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#12161F] transition hover:bg-[#F4F0E8]">Shop the catalogue <ArrowRight size={16}/></button>
             <a href="tel:+254721113717" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-white/60 hover:bg-white/10"><Phone size={15} className="text-[#F8920E]"/> Talk to a technician</a>
           </div>
-          <dl className="mt-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5 max-w-[580px]">
+          <dl className="mt-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5 max-w-[580px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
             {[{v:'5,200+',k:'Devices supplied'},{v:'4.8/5',k:'Customer rating'},{v:'90-day',k:'Repair warranty'},{v:'1-3 days',k:'Countrywide delivery'}].map(s=>(
               <div key={s.k}>
                 <dt className="text-lg font-black leading-none text-white">{s.v}</dt>
-                <dd className="mt-1.5 label-mono text-[10px] text-white/50">{s.k}</dd>
+                <dd className="mt-1.5 label-mono text-[10px] text-white/72">{s.k}</dd>
               </div>
             ))}
           </dl>
@@ -490,8 +482,8 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-4 lg:py-5">
           <div className="relative flex flex-col lg:flex-row gap-3 items-stretch">
             <div className="flex-1 relative flex items-stretch bg-[#F4F0E8] rounded-full p-1.5 border border-[#E4DED2] focus-within:bg-white focus-within:border-[#1C2536] focus-within:shadow-sm transition">
-              <div className="hidden sm:flex items-center gap-2 pl-4 pr-3 text-[#12161F]/60">
-                <Search size={16} className="text-[#A9A296]" />
+              <div className="hidden sm:flex items-center gap-2 pl-4 pr-3 text-[#12161F]/80">
+                <Search size={16} className="text-[#6F685C]" />
               </div>
               <input
                 value={search}
@@ -507,12 +499,12 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                 }}
                 placeholder="Search laptops, desktops, printers, RAM, SSDs..."
                 aria-label="Search marketplace"
-                className="flex-1 bg-transparent px-2 sm:px-3 py-2.5 text-sm outline-none placeholder:text-[#A9A296] text-[#12161F]"
+                className="flex-1 bg-transparent px-2 sm:px-3 py-2.5 text-sm outline-none placeholder:text-[#6F685C] text-[#12161F]"
               />
               <button onClick={()=>{ setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})}} className="bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F] px-6 lg:px-7 rounded-full text-sm font-semibold flex items-center gap-2 transition shadow-sm shrink-0">Search <Search size={14}/></button>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <Link to="/computer-finder" className="hidden lg:inline-flex items-center justify-center gap-2 bg-[#1C2536] text-white px-4 py-3 rounded-full text-xs font-semibold hover:bg-[#0B1220] transition"><Sparkles size={14}/> Computer Finder</Link>
+              <Link to="/computer-finder" className="hidden lg:inline-flex items-center justify-center gap-2 bg-[#1C2536] text-white px-4 py-3 rounded-full text-xs font-semibold hover:bg-[#0B1220] transition"><Laptop size={14}/> Computer Finder</Link>
               <button onClick={()=>setShowFinder(true)} className="hidden lg:inline-flex items-center justify-center gap-2 bg-white border border-[#E4DED2] text-[#12161F] px-4 py-3 rounded-full text-xs font-semibold hover:border-[#A9A296] hover:bg-[#F4F0E8] transition">Quick Finder</button>
               <Link to="/components/glossary" className="hidden lg:inline-flex items-center justify-center gap-2 bg-white border border-[#E4DED2] text-[#12161F] px-4 py-3 rounded-full text-xs font-semibold hover:border-[#A9A296] hover:bg-[#F4F0E8] transition"><BookOpen size={14} className="text-[#1C2536]"/> Glossary</Link>
               <button onClick={()=>setShowEducation(true)} className="hidden lg:inline-flex items-center justify-center gap-2 bg-white border border-[#E4DED2] text-[#12161F] px-4 py-3 rounded-full text-xs font-semibold hover:border-[#A9A296] hover:bg-[#F4F0E8] transition"><Info size={14}/> Learn</button>
@@ -523,32 +515,32 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               <div className="absolute left-0 right-0 lg:right-[320px] top-[56px] z-30 bg-white rounded-2xl border border-[#E4DED2] shadow-lg overflow-hidden">
                 <div className="max-h-[380px] overflow-auto">
                   {searchLoading ? (
-                    <div className="p-4 flex items-center gap-3 text-sm text-[#12161F]/60"><div className="w-4 h-4 border-2 border-[#E4DED2] border-t-[#1C2536] rounded-full animate-spin"/> Searching catalogue...</div>
+                    <div className="p-4 flex items-center gap-3 text-sm text-[#12161F]/80"><div className="w-4 h-4 border-2 border-[#E4DED2] border-t-[#1C2536] rounded-full animate-spin"/> Searching catalogue...</div>
                   ) : suggestions.length>0 ? (
                     <ul role="listbox" className="divide-y divide-[#E4DED2]/60">
                       {suggestions.map((s, idx)=>(
                         <li key={s.id} role="option" aria-selected={idx===suggestionIdx} onMouseDown={e=>{ e.preventDefault(); setSearch(s.name); setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})}} className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer transition ${idx===suggestionIdx ? 'bg-[#F4F0E8]' : 'hover:bg-[#F4F0E8]/70'}`}>
-                          <img src={s.image} alt="" className="w-10 h-10 rounded-lg object-cover bg-[#F4F0E8] border border-[#E4DED2] shrink-0" />
+                          <img src={s.image} alt="" loading="lazy" decoding="async" className="w-10 h-10 rounded-lg object-cover bg-[#F4F0E8] border border-[#E4DED2] shrink-0" />
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium text-[#12161F] truncate">{s.name}</div>
-                            <div className="text-xs text-[#A9A296] truncate">{s.brand} • {s.category} • {s.processor} • {s.ram} • {s.storage}</div>
+                            <div className="text-xs text-[#6F685C] truncate">{s.brand} • {s.category} • {s.processor} • {s.ram} • {s.storage}</div>
                           </div>
                           <div className="text-right shrink-0">
                             <div className="text-sm font-semibold text-[#12161F]">{formatKES(s.price)}</div>
-                            <div className="text-xs text-[#A9A296]">{s.category}</div>
+                            <div className="text-xs text-[#6F685C]">{s.category}</div>
                           </div>
                         </li>
                       ))}
                     </ul>
                   ) : (
                     <div className="p-8 text-center">
-                      <Search size={20} className="mx-auto text-[#A9A296]"/>
+                      <Search size={20} className="mx-auto text-[#6F685C]"/>
                       <div className="text-sm font-medium text-[#12161F] mt-2">No results for “{search}”</div>
-                      <div className="text-xs text-[#A9A296] mt-1">Try HP EliteBook 840 G8, Core i7 16GB RAM, Dell Latitude 5420, 1TB SSD, Ex-UK laptop</div>
+                      <div className="text-xs text-[#6F685C] mt-1">Try HP EliteBook 840 G8, Core i7 16GB RAM, Dell Latitude 5420, 1TB SSD, Ex-UK laptop</div>
                     </div>
                   )}
                 </div>
-                <div className="border-t border-[#E4DED2] bg-[#F4F0E8] px-3 py-2 flex items-center justify-between text-xs text-[#12161F]/60">
+                <div className="border-t border-[#E4DED2] bg-[#F4F0E8] px-3 py-2 flex items-center justify-between text-xs text-[#12161F]/80">
                   <span>{suggestions.length>0 ? `${suggestions.length} matches in complete catalogue` : 'Complete catalogue search — brands, models, SKUs, specs'}</span>
                   <span className="hidden sm:inline">↑↓ navigate • Enter select • Esc close</span>
                 </div>
@@ -560,7 +552,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             {["HP EliteBook 840 G8","Core i7 16GB RAM","Dell Latitude 5420","1TB SSD","Ex-UK laptop","RTX 4070"].map(t=>(
               <button key={t} onClick={()=>{ setSearch(t); setShowSuggestions(true) }} className="px-3 py-1.5 rounded-full bg-[#F4F0E8] border border-[#E4DED2] text-[#12161F]/80 hover:border-[#A9A296] hover:text-[#12161F] hover:bg-white transition text-xs">{t}</button>
             ))}
-            <span className="ml-auto hidden lg:flex items-center gap-3 text-xs text-[#12161F]/60">
+            <span className="ml-auto hidden lg:flex items-center gap-3 text-xs text-[#12161F]/80">
               <span className="flex items-center gap-1.5"><Truck size={12} className="text-[#1C2536]"/> Countrywide delivery</span>
               <span className="flex items-center gap-1.5"><ShieldCheck size={12} className="text-[#1C2536]"/> Warranty included</span>
               <span className="flex items-center gap-1.5"><Award size={12} className="text-[#1C2536]"/> Pay with Paystack (KES)</span>
@@ -579,18 +571,18 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               const count = cat.label==='All' ? products.length : groupCounts[cat.label] || 0;
               return (
                 <button key={cat.label} onClick={()=>{ setSelectedCat(cat.label); setSelectedSubs([]); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }} className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition shrink-0 ${active ? 'bg-[#1C2536] text-white border-[#1C2536] shadow-sm' : 'bg-white text-[#12161F]/80 border-[#E4DED2] hover:border-[#A9A296] hover:bg-[#F4F0E8] hover:text-[#12161F]'}`}>
-                  <ActiveIcon size={13} className={active? 'text-white' : 'text-[#A9A296]'} /> {cat.label}
-                  <span className={`ml-0.5 tabular-nums ${active? 'text-white/60' : 'text-[#A9A296]'}`}>{count}</span>
+                  <ActiveIcon size={13} className={active? 'text-white' : 'text-[#6F685C]'} /> {cat.label}
+                  <span className={`ml-0.5 tabular-nums ${active? 'text-white/82' : 'text-[#6F685C]'}`}>{count}</span>
                 </button>
               )
             })}
           </div>
           {groupOf(selectedCat) && (
             <div className="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible scrollbar-none pb-2.5 -mx-1 px-1 border-t border-[#E4DED2]/60 pt-2">
-              <button onClick={()=>setSelectedSubs([])} aria-pressed={selectedSubs.length===0} className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] border transition shrink-0 ${selectedSubs.length===0 ? 'bg-[#F4F0E8] border-[#1C2536] text-[#12161F] font-medium' : 'bg-white border-[#E4DED2] text-[#12161F]/70 hover:border-[#A9A296]'}`}>All products <span className="tabular-nums text-[#A9A296]">{groupCounts[selectedCat] || 0}</span></button>
+              <button onClick={()=>setSelectedSubs([])} aria-pressed={selectedSubs.length===0} className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] border transition shrink-0 ${selectedSubs.length===0 ? 'bg-[#F4F0E8] border-[#1C2536] text-[#12161F] font-medium' : 'bg-white border-[#E4DED2] text-[#12161F]/88 hover:border-[#A9A296]'}`}>All products <span className="tabular-nums text-[#6F685C]">{groupCounts[selectedCat] || 0}</span></button>
               {groupOf(selectedCat)!.subs.map(s=> (
-                <button key={s.slug} onClick={()=>toggleArray(selectedSubs,setSelectedSubs,s.name)} aria-pressed={selectedSubs.includes(s.name)} className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] border transition shrink-0 ${selectedSubs.includes(s.name) ? 'bg-[#F8920E] border-[#F8920E] text-[#12161F] font-medium' : 'bg-white border-[#E4DED2] text-[#12161F]/70 hover:border-[#A9A296] hover:bg-[#F4F0E8]'}`}>
-                  {s.name} <span className={selectedSubs.includes(s.name) ? 'text-[#12161F]/60' : 'text-[#A9A296]'}>{subCounts[s.name] || 0}</span>
+                <button key={s.slug} onClick={()=>toggleArray(selectedSubs,setSelectedSubs,s.name)} aria-pressed={selectedSubs.includes(s.name)} className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] border transition shrink-0 ${selectedSubs.includes(s.name) ? 'bg-[#F8920E] border-[#F8920E] text-[#12161F] font-medium' : 'bg-white border-[#E4DED2] text-[#12161F]/88 hover:border-[#A9A296] hover:bg-[#F4F0E8]'}`}>
+                  {s.name} <span className={selectedSubs.includes(s.name) ? 'text-[#12161F]/80' : 'text-[#6F685C]'}>{subCounts[s.name] || 0}</span>
                 </button>
               ))}
             </div>
@@ -602,17 +594,17 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       <section id="marketplace" className="max-w-[1440px] mx-auto px-4 lg:px-6 py-6">
         <div className="mb-4">
           {/* Breadcrumbs — for /shop and /shop/[category] */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#12161F]/60 mb-3">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#12161F]/80 mb-3">
             <Link to="/" className="hover:text-[#12161F] hover:underline">Home</Link>
-            <span className="text-[#A9A296]">/</span>
+            <span className="text-[#6F685C]">/</span>
             <Link to="/shop" className="hover:text-[#12161F] hover:underline">Shop</Link>
-            {initialCategory && initialCategory!=="All" && <><span className="text-[#A9A296]">/</span><span className="text-[#12161F] font-medium">{initialCategory}</span></>}
-            {!initialCategory && selectedCat!=="All" && <><span className="text-[#A9A296]">/</span><span className="text-[#12161F] font-medium">{selectedCat}</span></>}
+            {initialCategory && initialCategory!=="All" && <><span className="text-[#6F685C]">/</span><span className="text-[#12161F] font-medium">{initialCategory}</span></>}
+            {!initialCategory && selectedCat!=="All" && <><span className="text-[#6F685C]">/</span><span className="text-[#12161F] font-medium">{selectedCat}</span></>}
           </nav>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
               <h2 className="text-[24px] lg:text-[28px] font-black tracking-[-0.02em] text-[#12161F]">Shop computers &amp; technology</h2>
-              <p className="text-sm text-[#12161F]/60 mt-1">Explore reliable technology for work, business and everyday life.</p>
+              <p className="text-sm text-[#12161F]/80 mt-1">Explore reliable technology for work, business and everyday life.</p>
               {/* Category description — from actual catalogue data */}
               {(() => {
                 const catDesc: Record<string,string> = {
@@ -626,15 +618,15 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   "Software & Mobile Tech": "Software, antivirus, phones, tablets, power banks and gaming gear."
                 };
                 const desc = initialCategory && initialCategory!=="All" ? catDesc[initialCategory] : selectedCat!=="All" ? catDesc[selectedCat] : "Browse the full catalogue — every price and stock level is live.";
-                return desc ? <p className="text-xs text-[#12161F]/50 mt-1 max-w-xl">{desc}</p> : null
+                return desc ? <p className="text-xs text-[#12161F]/72 mt-1 max-w-xl">{desc}</p> : null
               })()}
             </div>
             <div className="flex items-center gap-2">
               <div className="hidden md:flex items-center gap-1 bg-white rounded-full p-1 border border-[#E4DED2]">
-                <button onClick={()=>setCatalogueMode('featured')} className={`px-4 py-1.5 rounded-full text-xs font-medium transition ${catalogueMode==='featured'?'bg-[#1C2536] text-white shadow-sm':'text-[#12161F]/70 hover:text-[#12161F]'}`}>Featured Products</button>
-                <button onClick={()=>setCatalogueMode('all')} className={`px-4 py-1.5 rounded-full text-xs font-medium transition ${catalogueMode==='all'?'bg-[#1C2536] text-white shadow-sm':'text-[#12161F]/70 hover:text-[#12161F]'}`}>All Products</button>
+                <button onClick={()=>setCatalogueMode('featured')} className={`px-4 py-1.5 rounded-full text-xs font-medium transition ${catalogueMode==='featured'?'bg-[#1C2536] text-white shadow-sm':'text-[#12161F]/88 hover:text-[#12161F]'}`}>Featured Products</button>
+                <button onClick={()=>setCatalogueMode('all')} className={`px-4 py-1.5 rounded-full text-xs font-medium transition ${catalogueMode==='all'?'bg-[#1C2536] text-white shadow-sm':'text-[#12161F]/88 hover:text-[#12161F]'}`}>All Products</button>
               </div>
-              <span className="hidden lg:inline-flex px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F]/70">{displayProducts.length} products</span>
+              <span className="hidden lg:inline-flex px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F]/88">{displayProducts.length} products</span>
             </div>
           </div>
           {/* Relevant collection navigation — subcategory */}
@@ -658,9 +650,9 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           )}
           {/* Catalogue controls: count, sorting, active filter chips */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[#12161F]/60"><span className="font-semibold text-[#12161F]">{displayProducts.length}</span> available • {products.filter(p=>p.stock>0).length} in stock • Live inventory</span>
+            <span className="text-xs text-[#12161F]/80"><span className="font-semibold text-[#12161F]">{displayProducts.length}</span> available • {products.filter(p=>p.stock>0).length} in stock • Live inventory</span>
             <div className="ml-auto flex items-center gap-2">
-              <span className="text-xs text-[#12161F]/60 hidden sm:inline">Sort:</span>
+              <span className="text-xs text-[#12161F]/80 hidden sm:inline">Sort:</span>
               <select value={sortBy} onChange={e=>setSortBy(e.target.value)} className="bg-white border border-[#E4DED2] rounded-full px-3 py-1.5 text-xs font-medium text-[#12161F] outline-none">
                 <option value="featured">Featured</option>
                 <option value="newest">Newest arrivals</option>
@@ -673,11 +665,11 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           {(fBrands.length>0 || fCond.length>0 || fProc.length>0 || fRam.length>0 || fStor.length>0 || fGfx.length>0 || fAvail.length>0 || selectedCat!=="All" || selectedSubs.length>0 || search) && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               {selectedCat!=="All" && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C2536] text-white text-xs">Category: {selectedCat} <button onClick={()=>{setSelectedCat("All"); setSelectedSubs([])}} className="ml-1 hover:text-white/80"><X size={12}/></button></span>}
-              {selectedSubs.map(sn=> <span key={sn} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#1C2536] text-xs text-[#12161F]">{sn} <button onClick={()=>toggleArray(selectedSubs,setSelectedSubs,sn)} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>)}
-              {search && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">Search: “{search}” <button onClick={()=>setSearch("")} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>}
-              {fBrands.map(b=> <span key={b} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{b} <button onClick={()=>toggleArray(fBrands,setFBrands,b)} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>)}
-              {fCond.map(c=> <span key={c} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{c} <button onClick={()=>toggleArray(fCond,setFCond,c)} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>)}
-              {fAvail.map(a=> <span key={a} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{a} <button onClick={()=>toggleArray(fAvail,setFAvail,a)} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>)}
+              {selectedSubs.map(sn=> <span key={sn} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#1C2536] text-xs text-[#12161F]">{sn} <button onClick={()=>toggleArray(selectedSubs,setSelectedSubs,sn)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
+              {search && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">Search: “{search}” <button onClick={()=>setSearch("")} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>}
+              {fBrands.map(b=> <span key={b} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{b} <button onClick={()=>toggleArray(fBrands,setFBrands,b)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
+              {fCond.map(c=> <span key={c} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{c} <button onClick={()=>toggleArray(fCond,setFCond,c)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
+              {fAvail.map(a=> <span key={a} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{a} <button onClick={()=>toggleArray(fAvail,setFAvail,a)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
               <button onClick={()=>{setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("")}} className="text-xs font-medium text-[#1C2536] hover:underline ml-1">Clear All</button>
             </div>
           )}
@@ -687,7 +679,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <aside className="hidden lg:block w-[260px] shrink-0">
             <div className="bg-white rounded-2xl border border-[#E4DED2] overflow-hidden sticky top-[120px]">
               <div className="px-4 py-3 border-b border-[#E4DED2] flex items-center justify-between bg-[#F4F0E8]/50">
-                <h3 className="font-semibold text-xs tracking-wide text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={13} className="text-[#A9A296]"/> Filters</h3>
+                <h3 className="font-semibold text-xs tracking-wide text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={13} className="text-[#6F685C]"/> Filters</h3>
                 <button onClick={()=>{
                   setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setPriceMin(0); setPriceMax(500000)
                 }} className="text-xs font-medium text-[#1C2536] hover:text-[#0B1220] hover:underline">Clear all</button>
@@ -707,11 +699,11 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <h4 className="text-xs font-semibold tracking-wide text-[#12161F] mb-2">Price (KES)</h4>
                   <div className="flex items-center gap-2">
                     <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} className="w-full border border-[#E4DED2] rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#1C2536] focus:bg-white bg-[#F4F0E8]" placeholder="Min" />
-                    <span className="text-[#A9A296]">—</span>
+                    <span className="text-[#6F685C]">—</span>
                     <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} className="w-full border border-[#E4DED2] rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#1C2536] focus:bg-white bg-[#F4F0E8]" placeholder="Max" />
                   </div>
                   <input type="range" min={0} max={500000} step={5000} value={priceMax} onChange={e=>setPriceMax(Number(e.target.value))} className="w-full mt-3 accent-[#1C2536]" />
-                  <div className="flex justify-between text-xs text-[#12161F]/60 mt-1"><span>{formatKES(priceMin)}</span><span>{formatKES(priceMax)}</span></div>
+                  <div className="flex justify-between text-xs text-[#12161F]/80 mt-1"><span>{formatKES(priceMin)}</span><span>{formatKES(priceMax)}</span></div>
                 </div>
                 <CategoryFilter selected={selectedCat} subs={selectedSubs} groupCounts={groupCounts} subCounts={subCounts} onGroup={g=>{ setSelectedCat(g); setSelectedSubs([]) }} onSub={s=>toggleArray(selectedSubs,setSelectedSubs,s)} />
                 <FilterGroup title="Condition" options={CONDITIONS} selected={fCond} onToggle={v=>toggleArray(fCond,setFCond,v)} />
@@ -725,12 +717,12 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   </>
                 )}
                 {(selectedCat==="Printers" || selectedCat==="Photocopiers") && (
-                  <div className="text-xs text-[#12161F]/50 bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2]">Printer filters: Brand, Condition, Price, Availability — RAM/Processor not applicable.</div>
+                  <div className="text-xs text-[#12161F]/72 bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2]">Printer filters: Brand, Condition, Price, Availability — RAM/Processor not applicable.</div>
                 )}
                 <FilterGroup title="Availability" options={AVAIL} selected={fAvail} onToggle={v=>toggleArray(fAvail,setFAvail,v)} />
                 <div className="bg-[#12161F] rounded-xl p-4 text-white">
-                  <h4 className="font-semibold text-xs flex items-center gap-2"><ClipboardList size={13} className="text-[#A9A296]"/> Bulk procurement</h4>
-                  <p className="text-xs text-white/60 mt-1.5 leading-relaxed">Volume pricing for 5+ units. Add to quotation and send via WhatsApp or email.</p>
+                  <h4 className="font-semibold text-xs flex items-center gap-2"><ClipboardList size={13} className="text-[#6F685C]"/> Bulk procurement</h4>
+                  <p className="text-xs text-white/82 mt-1.5 leading-relaxed">Volume pricing for 5+ units. Add to quotation and send via WhatsApp or email.</p>
                   <button onClick={()=>setShowQuote(true)} className="mt-3 w-full bg-white text-[#12161F] rounded-full py-2 text-xs font-semibold hover:bg-[#F4F0E8] transition">Request Bulk Quotation</button>
                 </div>
               </div>
@@ -743,16 +735,16 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             <div className="bg-white rounded-2xl border border-[#E4DED2] p-3 flex flex-wrap items-center gap-3 mb-4">
               <div className="flex items-center gap-2">
                 <button onClick={()=>setShowFilters(true)} className="lg:hidden inline-flex items-center gap-2 border border-[#E4DED2] bg-white px-3.5 py-2 rounded-full text-xs font-medium text-[#12161F] hover:border-[#A9A296]"><SlidersHorizontal size={14}/> Filters { (fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length)>0 && <span className="bg-[#1C2536] text-white text-[10px] px-1.5 py-0.5 rounded-full">{fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length}</span>}</button>
-                <span className="text-xs text-[#12161F]/60 hidden sm:inline"><span className="font-semibold text-[#12161F]">{displayProducts.length}</span> products • Live inventory</span>
-                <span className="text-xs text-[#12161F]/60 sm:hidden font-medium">{displayProducts.length} items</span>
+                <span className="text-xs text-[#12161F]/80 hidden sm:inline"><span className="font-semibold text-[#12161F]">{displayProducts.length}</span> products • Live inventory</span>
+                <span className="text-xs text-[#12161F]/80 sm:hidden font-medium">{displayProducts.length} items</span>
               </div>
               <div className="flex items-center gap-2 ml-auto">
                 <div className="hidden md:flex items-center gap-1 bg-[#F4F0E8] rounded-full p-1 border border-[#E4DED2]">
-                  <button onClick={()=>setViewMode('grid')} aria-label="Grid view" className={`p-1.5 rounded-full transition ${viewMode==='grid'?'bg-white shadow-sm text-[#12161F] border border-[#E4DED2]':'text-[#A9A296] hover:text-[#12161F]'}`}><Layout size={14}/></button>
-                  <button onClick={()=>setViewMode('list')} aria-label="List view" className={`p-1.5 rounded-full transition ${viewMode==='list'?'bg-white shadow-sm text-[#12161F] border border-[#E4DED2]':'text-[#A9A296] hover:text-[#12161F]'}`}><Layers size={14}/></button>
+                  <button onClick={()=>setViewMode('grid')} aria-label="Grid view" className={`p-1.5 rounded-full transition ${viewMode==='grid'?'bg-white shadow-sm text-[#12161F] border border-[#E4DED2]':'text-[#6F685C] hover:text-[#12161F]'}`}><Layout size={14}/></button>
+                  <button onClick={()=>setViewMode('list')} aria-label="List view" className={`p-1.5 rounded-full transition ${viewMode==='list'?'bg-white shadow-sm text-[#12161F] border border-[#E4DED2]':'text-[#6F685C] hover:text-[#12161F]'}`}><Layers size={14}/></button>
                 </div>
-                <div className="hidden sm:flex items-center gap-2 text-xs text-[#12161F]/60">
-                  <span className="text-[#A9A296]">View:</span>
+                <div className="hidden sm:flex items-center gap-2 text-xs text-[#12161F]/80">
+                  <span className="text-[#6F685C]">View:</span>
                   <span className={`px-2 py-1 rounded-full border text-xs ${catalogueMode==='featured'?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2]'}`}>Featured</span>
                   <span className={`px-2 py-1 rounded-full border text-xs ${catalogueMode==='all'?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2]'}`}>All</span>
                 </div>
@@ -765,8 +757,8 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                 <div className="flex items-center gap-2.5 mb-3">
                   <span className="bg-[#1C2536] text-white text-[10px] font-semibold tracking-widest px-2.5 py-1 rounded-full">FEATURED</span>
                   <h2 className="font-semibold text-sm text-[#12161F]">Featured Products</h2>
-                  <span className="text-xs text-[#12161F]/50 hidden sm:inline">— curated, high-availability</span>
-                  <span className="ml-auto text-xs text-[#12161F]/50">{featured.length>0 ? `${featured.length} featured` : 'No featured — showing all'}</span>
+                  <span className="text-xs text-[#12161F]/72 hidden sm:inline">— curated, high-availability</span>
+                  <span className="ml-auto text-xs text-[#12161F]/72">{featured.length>0 ? `${featured.length} featured` : 'No featured — showing all'}</span>
                 </div>
                 {featured.length>0 ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
@@ -776,7 +768,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   </div>
                 ) : (
                   <div className="bg-white rounded-2xl border border-[#E4DED2] p-6 text-center">
-                    <p className="text-sm text-[#12161F]/70">No featured products selected — showing complete catalogue below.</p>
+                    <p className="text-sm text-[#12161F]/88">No featured products selected — showing complete catalogue below.</p>
                   </div>
                 )}
               </div>
@@ -785,14 +777,14 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             {/* All products — dense catalogue (5/4/3/2) */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h2 className="font-semibold text-sm text-[#12161F]">{catalogueMode==='featured' && featured.length>0 ? 'All Products' : 'Catalogue'} {selectedCat!=="All" && <span className="text-[#12161F]/50 font-normal">/ {selectedCat}</span>}{selectedSubs.length>0 && <span className="text-[#12161F]/50 font-normal"> / {selectedSubs.join(', ')}</span>}</h2>
-                <span className="text-xs text-[#12161F]/50">{displayProducts.length} results • {sortBy==='featured'?'Featured': sortBy==='newest'?'Newest': sortBy==='price-asc'?'Low to High':'High to Low'} • Paystack • Guest checkout</span>
+                <h2 className="font-semibold text-sm text-[#12161F]">{catalogueMode==='featured' && featured.length>0 ? 'All Products' : 'Catalogue'} {selectedCat!=="All" && <span className="text-[#12161F]/72 font-normal">/ {selectedCat}</span>}{selectedSubs.length>0 && <span className="text-[#12161F]/72 font-normal"> / {selectedSubs.join(', ')}</span>}</h2>
+                <span className="text-xs text-[#12161F]/72">{displayProducts.length} results • {sortBy==='featured'?'Featured': sortBy==='newest'?'Newest': sortBy==='price-asc'?'Low to High':'High to Low'} • Paystack • Guest checkout</span>
               </div>
               {fetchError ? (
                 <div className="bg-white rounded-2xl border border-red-200 p-8 text-center" role="alert">
                   <AlertTriangle className="mx-auto text-red-400 mb-3" size={28}/>
                   <p className="font-medium text-[#12161F]">Failed to load catalogue</p>
-                  <p className="text-sm text-[#12161F]/60 mt-1">{fetchError}</p>
+                  <p className="text-sm text-[#12161F]/80 mt-1">{fetchError}</p>
                   <button onClick={fetchProducts} className="mt-4 bg-[#1C2536] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#0B1220] transition">Retry</button>
                 </div>
               ) : loading ? (
@@ -801,14 +793,14 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                 </div>
               ) : displayProducts.length===0 ? (
                 <div className="bg-white rounded-2xl border border-[#E4DED2] p-10 text-center" role="status">
-                  <Search className="mx-auto text-[#A9A296] mb-3" size={28}/>
+                  <Search className="mx-auto text-[#6F685C] mb-3" size={28}/>
                   <p className="font-medium text-[#12161F]">No products match your filters</p>
-                  <p className="text-sm text-[#12161F]/60 mt-1">Try adjusting filters, clear selected chips, or search with different specs.</p>
+                  <p className="text-sm text-[#12161F]/80 mt-1">Try adjusting filters, clear selected chips, or search with different specs.</p>
                   <div className="flex flex-wrap gap-2 justify-center mt-4">
                     <button onClick={()=>{setSearch(""); setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setSelectedCat("All"); setPriceMin(0); setPriceMax(500000)}} className="bg-[#12161F] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#12161F] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Clear Filters</button>
                     <button onClick={()=>setCatalogueMode('all')} className="bg-white border border-[#E4DED2] text-[#12161F] px-6 py-2.5 rounded-full text-xs font-medium hover:border-[#A9A296] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">View All Products</button>
                   </div>
-                  {products.length===0 && <p className="text-xs text-[#A9A296] mt-3">Catalogue is currently empty — check back soon or contact support.</p>}
+                  {products.length===0 && <p className="text-xs text-[#6F685C] mt-3">Catalogue is currently empty — check back soon or contact support.</p>}
                 </div>
               ) : (
                 <>
@@ -819,12 +811,12 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   </div>
                   {paginatedProducts.length < displayProducts.length && (
                     <div className="mt-6 flex flex-col items-center gap-3">
-                      <p className="text-xs text-[#12161F]/60">Showing {paginatedProducts.length} of {displayProducts.length} products</p>
+                      <p className="text-xs text-[#12161F]/80">Showing {paginatedProducts.length} of {displayProducts.length} products</p>
                       <button onClick={()=>setPage(p=>p+1)} className="bg-white border border-[#E4DED2] text-[#12161F] px-6 py-2.5 rounded-full text-sm font-medium hover:border-[#A9A296] hover:bg-[#F4F0E8] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Load more</button>
                     </div>
                   )}
                   {paginatedProducts.length===displayProducts.length && displayProducts.length>pageSize && (
-                    <p className="text-xs text-[#12161F]/50 text-center mt-4">All {displayProducts.length} products loaded</p>
+                    <p className="text-xs text-[#12161F]/72 text-center mt-4">All {displayProducts.length} products loaded</p>
                   )}
                 </>
               )}
@@ -835,14 +827,14 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                           <div className="mt-8">
                             <div className="flex items-center justify-between mb-3">
                               <h2 className="font-semibold text-sm text-[#12161F] flex items-center gap-2"><span className="w-1 h-4 bg-[#1C2536] rounded-full"></span> Curated Collections</h2>
-                              <span className="text-xs text-[#12161F]/50">Chosen by our team</span>
+                              <span className="text-xs text-[#12161F]/72">Chosen by our team</span>
                             </div>
                             <div className="space-y-6">
                               {collections.filter(c=> c.is_active && collectionMap[c.id]?.length>0).sort((a,b)=> a.display_order - b.display_order).slice(0,4).map(col=> (
                                 <div key={col.id} className="bg-white rounded-2xl border border-[#E4DED2] p-3">
                                   <div className="flex items-center gap-2 mb-3">
-                                    {col.cover_image_path ? <img src={col.cover_image_path} alt="" className="w-8 h-8 rounded-lg object-cover border border-[#E4DED2]" onError={e=> (e.target as HTMLImageElement).style.display='none'} /> : <div className="w-8 h-8 rounded-lg bg-[#F4F0E8] border border-[#E4DED2] grid place-items-center"><Layers size={14} className="text-[#A9A296]"/></div>}
-                                    <div><div className="font-semibold text-sm text-[#12161F]">{col.name}</div><div className="text-xs text-[#12161F]/50 line-clamp-1">{col.description}</div></div>
+                                    {col.cover_image_path ? <img src={col.cover_image_path} alt="" loading="lazy" decoding="async" className="w-8 h-8 rounded-lg object-cover border border-[#E4DED2]" onError={e=> (e.target as HTMLImageElement).style.display='none'} /> : <div className="w-8 h-8 rounded-lg bg-[#F4F0E8] border border-[#E4DED2] grid place-items-center"><Layers size={14} className="text-[#6F685C]"/></div>}
+                                    <div><div className="font-semibold text-sm text-[#12161F]">{col.name}</div><div className="text-xs text-[#12161F]/72 line-clamp-1">{col.description}</div></div>
                                     <span className="ml-auto text-xs bg-[#F4F0E8] border border-[#E4DED2] px-2 py-1 rounded-full">{collectionMap[col.id]?.length} products</span>
                                   </div>
                                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -853,15 +845,15 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                                 </div>
                               ))}
                               {collections.filter(c=> c.is_active && collectionMap[c.id]?.length>0).length===0 && (
-                                <div className="bg-white rounded-2xl border border-[#E4DED2] p-6 text-center text-sm text-[#12161F]/60">No published collections with products yet — administrators can create them in the dashboard.</div>
+                                <div className="bg-white rounded-2xl border border-[#E4DED2] p-6 text-center text-sm text-[#12161F]/80">No published collections with products yet — administrators can create them in the dashboard.</div>
                               )}
                             </div>
                           </div>
                         )}
                         {collections.length===0 && (
                           <div className="mt-8 bg-white rounded-2xl border border-[#E4DED2] p-4 flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[#F4F0E8] border border-[#E4DED2] grid place-items-center"><Layers size={14} className="text-[#A9A296]"/></div>
-                            <div><div className="font-medium text-sm text-[#12161F]">Curated Collections</div><div className="text-xs text-[#12161F]/50">New collections will appear here soon</div></div>
+                            <div className="w-8 h-8 rounded-lg bg-[#F4F0E8] border border-[#E4DED2] grid place-items-center"><Layers size={14} className="text-[#6F685C]"/></div>
+                            <div><div className="font-medium text-sm text-[#12161F]">Curated Collections</div><div className="text-xs text-[#12161F]/72">New collections will appear here soon</div></div>
                           </div>
                         )}
                                                 {/* 5. Trending brand logo marquee — slow leftward loop with soft edges */}
@@ -897,7 +889,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             <div>
               <div className="flex items-center gap-3">
                 <span className="h-px w-8 bg-[#F8920E]" />
-                <span className="label-mono text-white/50">Web Design Services</span>
+                <span className="label-mono text-white/72">Web Design Services</span>
               </div>
               <h2 className="mt-5 font-serif text-[32px] sm:text-[42px] lg:text-[50px] leading-[1.06] tracking-[-0.01em] text-white">
                 Your business deserves a<br className="hidden sm:block" />
@@ -912,7 +904,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 pt-10 lg:pt-12 items-center">
             {/* Copy and services */}
             <div>
-              <p className="text-[15px] leading-relaxed text-white/70 max-w-xl">
+              <p className="text-[15px] leading-relaxed text-white/88 max-w-xl">
                 From a first business site to a full online store, every project starts with your requirements. Scope, content and integrations are written down before work begins.
               </p>
 
@@ -950,11 +942,11 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                     <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
                     <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
                     <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
-                    <span className="ml-3 flex h-5 flex-1 items-center rounded-full border border-[#E4DED2] bg-white px-2 font-mono text-[9px] text-[#A9A296]">scorptec.shop</span>
+                    <span className="ml-3 flex h-5 flex-1 items-center rounded-full border border-[#E4DED2] bg-white px-2 font-mono text-[9px] text-[#6F685C]">scorptec.shop</span>
                   </div>
                   <div className="p-4 sm:p-5">
                     <div className="flex items-center justify-between">
-                      <span className="label-mono text-[9px] text-[#12161F]/50">SCORPTEC</span>
+                      <span className="label-mono text-[9px] text-[#12161F]/72">SCORPTEC</span>
                       <div className="flex gap-3">
                         <span className="h-1 w-6 rounded-full bg-[#12161F]/15" />
                         <span className="h-1 w-6 rounded-full bg-[#12161F]/15" />
@@ -1011,9 +1003,9 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-white/45">
-            <span>Website questions? WhatsApp <a href={waLink(STUDIO_CONTACT, 'Hello SCORPTEC, I would like to ask about a website project.')} target="_blank" rel="noopener noreferrer" className="text-white/70 underline hover:text-white">{STUDIO_CONTACT.whatsappDisplay}</a></span>
+            <span>Website questions? WhatsApp <a href={waLink(STUDIO_CONTACT, 'Hello SCORPTEC, I would like to ask about a website project.')} target="_blank" rel="noopener noreferrer" className="text-white/88 underline hover:text-white">{STUDIO_CONTACT.whatsappDisplay}</a></span>
             <span className="hidden sm:inline text-white/20">·</span>
-            <a href={`mailto:${STUDIO_CONTACT.email}`} className="text-white/70 underline hover:text-white">{STUDIO_CONTACT.email}</a>
+            <a href={`mailto:${STUDIO_CONTACT.email}`} className="text-white/88 underline hover:text-white">{STUDIO_CONTACT.email}</a>
           </div>
         </div>
       </section>
@@ -1041,20 +1033,20 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   'Search setup, share images and visitor analytics',
                 ].map((line,i)=> (
                   <li key={line} className="flex items-baseline gap-4 py-3.5">
-                    <span className="label-mono text-[#A9A296]">0{i+1}</span>
+                    <span className="label-mono text-[#6F685C]">0{i+1}</span>
                     <span className="text-sm leading-relaxed text-[#12161F]/80">{line}</span>
                   </li>
                 ))}
               </ul>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button onClick={()=>setShowEnquiry("portfolio")} className="inline-flex items-center gap-2 rounded-full bg-[#F8920E] px-6 py-3 text-sm font-semibold text-[#12161F] transition hover:bg-[#E07F05]">Request a portfolio <ArrowRight size={16}/></button>
-                <a href="#ourwork" className="inline-flex items-center gap-2 rounded-full border border-[#12161F]/15 px-5 py-3 text-sm font-medium text-[#12161F]/70 transition hover:border-[#12161F]/40 hover:text-[#12161F]">See our work</a>
+                <a href="#ourwork" className="inline-flex items-center gap-2 rounded-full border border-[#12161F]/15 px-5 py-3 text-sm font-medium text-[#12161F]/88 transition hover:border-[#12161F]/40 hover:text-[#12161F]">See our work</a>
               </div>
-              <div className="mt-7 flex items-start gap-2 text-[12px] leading-relaxed text-[#12161F]/50">
+              <div className="mt-7 flex items-start gap-2 text-[12px] leading-relaxed text-[#12161F]/72">
                 <Info size={12} className="mt-1 shrink-0"/> Each portfolio includes your own domain, search setup and one year of support.
               </div>
-              <div className="mt-3 text-[12px] leading-relaxed text-[#12161F]/50">
-                Portfolio questions? WhatsApp <a href={waLink(STUDIO_CONTACT, 'Hello SCORPTEC, I would like to ask about portfolio design.')} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#12161F]/70 underline hover:text-[#12161F]">{STUDIO_CONTACT.whatsappDisplay}</a> or email <a href={`mailto:${STUDIO_CONTACT.email}`} className="font-semibold text-[#12161F]/70 underline hover:text-[#12161F]">{STUDIO_CONTACT.email}</a>.
+              <div className="mt-3 text-[12px] leading-relaxed text-[#12161F]/72">
+                Portfolio questions? WhatsApp <a href={waLink(STUDIO_CONTACT, 'Hello SCORPTEC, I would like to ask about portfolio design.')} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#12161F]/88 underline hover:text-[#12161F]">{STUDIO_CONTACT.whatsappDisplay}</a> or email <a href={`mailto:${STUDIO_CONTACT.email}`} className="font-semibold text-[#12161F]/88 underline hover:text-[#12161F]">{STUDIO_CONTACT.email}</a>.
               </div>
             </div>
 
@@ -1062,7 +1054,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             <div className="lg:col-span-7">
               <div className="flex items-center justify-between pb-3 border-b border-[#E4DED2]">
                 <span className="label-mono text-[#5A6068]">Selected layouts</span>
-                <span className="label-mono text-[#A9A296]">06 examples</span>
+                <span className="label-mono text-[#6F685C]">06 examples</span>
               </div>
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                 {[
@@ -1080,7 +1072,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#0B1220]/85 via-[#0B1220]/35 to-transparent" />
                     <figcaption className="absolute inset-x-0 bottom-0 p-4">
                       <div className="font-serif text-[17px] leading-tight text-white">{card.name}</div>
-                      <div className="mt-1 label-mono text-[10px] text-white/60">{card.role}</div>
+                      <div className="mt-1 label-mono text-[10px] text-white/82">{card.role}</div>
                       <span className="mt-2 block h-px w-0 bg-[#F8920E] transition-all duration-500 ease-out group-hover:w-10" />
                     </figcaption>
                     <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-[#12161F] opacity-0 translate-y-1 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100"><Eye size={10}/> Preview</span>
@@ -1123,7 +1115,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             ].map((s)=> (
               <div key={s.title} className="group flex flex-col bg-white p-5 transition-colors duration-300 hover:bg-[#F7F5F1]">
                 <div className="flex items-start gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#12161F]/10 text-[#12161F]/50 transition-colors duration-300 group-hover:border-[#F8920E]/40 group-hover:bg-[#F8920E]/10 group-hover:text-[#B86A05]">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#12161F]/10 text-[#12161F]/72 transition-colors duration-300 group-hover:border-[#F8920E]/40 group-hover:bg-[#F8920E]/10 group-hover:text-[#B86A05]">
                     <s.icon size={15} />
                   </span>
                   <h3 className="pt-1 text-[14px] font-semibold leading-tight text-[#12161F]">{s.title}</h3>
@@ -1144,7 +1136,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[#E4DED2] pt-5 text-[12px] text-[#12161F]/55">
             <span className="inline-flex items-center gap-2"><ShieldCheck size={14} className="text-[#12161F]/35"/> Warranty-backed — every repair comes with a job sheet</span>
             <span className="inline-flex items-center gap-2"><Truck size={14} className="text-[#12161F]/35"/> Pickup and return countrywide</span>
-            <a href={`tel:+${STORE_CONTACT.whatsapp}`} className="inline-flex items-center gap-2 font-semibold text-[#12161F]/70 transition hover:text-[#12161F]"><Phone size={14}/> {STORE_CONTACT.whatsappDisplay}</a>
+            <a href={`tel:+${STORE_CONTACT.whatsapp}`} className="inline-flex items-center gap-2 font-semibold text-[#12161F]/88 transition hover:text-[#12161F]"><Phone size={14}/> {STORE_CONTACT.whatsappDisplay}</a>
           </div>
         </div>
       </section>
@@ -1175,7 +1167,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               {id:6,title:"Retail POS & Inventory System Rollout",category:"Installations",description:"20-store rollout: POS, barcode, receipt printers and staff training.",image:"https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=80",client:"Naivas",completed_at:"2024",tags:["pos","training"]},
             ] as any).slice(0,6).map((pr:Project)=>(
               <div key={pr.id} className="rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-50 group hover:shadow-lg transition">
-                <div className="h-44 overflow-hidden bg-white"><img src={pr.image} alt={pr.title} className="w-full h-full object-cover group-hover:scale-[1.02] transition" /></div>
+                <div className="h-44 overflow-hidden bg-white"><img src={pr.image} alt={pr.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-[1.02] transition" /></div>
                 <div className="p-4 bg-white">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-black tracking-widest px-2 py-1 rounded-full bg-[#12161F] text-white">{pr.category.toUpperCase()}</span>
@@ -1197,7 +1189,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             ].map(s=>(
               <div key={s.k} className="bg-[#12161F] text-white rounded-2xl p-4 text-center">
                 <div className="font-black text-lg leading-none">{s.v}</div>
-                <div className="text-[11px] text-white/60 mt-1">{s.k}</div>
+                <div className="text-[11px] text-white/82 mt-1">{s.k}</div>
               </div>
             ))}
           </div>
@@ -1205,22 +1197,34 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       </section>
 
       {/* 10. FOOTER */}
-      <footer className="bg-[#0C1017] text-zinc-300">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-10">
+      <footer className="relative isolate overflow-hidden bg-[#0C1017] text-zinc-300">
+        <img
+          src="/img/footer-focus.webp"
+          alt=""
+          aria-hidden
+          width={736}
+          height={460}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_72%] opacity-45"
+        />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0C1017]/90 via-[#0C1017]/80 to-[#0C1017]/95" />
+        <div className="relative max-w-[1440px] mx-auto px-4 lg:px-6 py-10">
           <div className="grid lg:grid-cols-5 gap-8">
             <div className="lg:col-span-2">
               <div className="flex items-center gap-3">
                 <img src="/scorptec-logo.png" alt="SCORPTEC" className="h-7 w-auto brightness-0 invert" />
                 <span className="font-black tracking-[0.2em] text-white text-sm">SCORPTEC</span>
               </div>
-              <p className="text-xs leading-relaxed text-white/60 mt-3 max-w-md">Marketplace-first platform for computers, components and IT services in Kenya. Guest checkout, Paystack KES, bulk quotations, live inventory, delivery & collection, warranty.</p>
+              <p className="text-xs leading-relaxed text-white/82 mt-3 max-w-md">Marketplace-first platform for computers, components and IT services in Kenya. Guest checkout, Paystack KES, bulk quotations, live inventory, delivery & collection, warranty.</p>
+              <p className="text-[11px] leading-relaxed text-white/65 mt-2">SCORPTEC is an association of C. Levi Company.</p>
               <div className="flex flex-wrap gap-2 mt-4 text-[11px]">
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><MapPin size={12}/> Westlands, Nairobi</span>
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><Phone size={12}/> +254 721 113 717</span>
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><Mail size={12}/> info@scorptec.shop</span>
               </div>
               <div className="mt-4">
-                <div className="label-mono text-[10px] text-white/40">Follow us</div>
+                <div className="label-mono text-[10px] text-white/65">Follow us</div>
                 <div className="flex flex-wrap gap-2 mt-2">
                   {[
                     {name:'Facebook', href:'https://www.facebook.com/profile.php?id=61597143843436', icon:Facebook},
@@ -1238,7 +1242,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
             <div>
               <h4 className="font-black text-xs tracking-widest text-white">MARKETPLACE</h4>
-              <ul className="mt-3 space-y-2 text-xs text-white/70">
+              <ul className="mt-3 space-y-2 text-xs text-white/88">
                 <li><a href="#marketplace" className="hover:text-white">All products</a></li>
                 <li><Link to="/computer-finder" className="hover:text-white">Computer Finder (4-step)</Link></li>
                 <li><Link to="/components/glossary" className="hover:text-white">Hardware Glossary</Link></li>
@@ -1254,7 +1258,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
             <div>
               <h4 className="font-black text-xs tracking-widest text-white">SERVICES</h4>
-              <ul className="mt-3 space-y-2 text-xs text-white/70">
+              <ul className="mt-3 space-y-2 text-xs text-white/88">
                 <li><a href="#webdesign" className="hover:text-white">Web Design & SEO</a></li>
                 <li><a href="#portfolio" className="hover:text-white">Portfolio Design</a></li>
                 <li><a href="#itservices" className="hover:text-white">Computer Repairs</a></li>
@@ -1265,7 +1269,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
             <div>
               <h4 className="font-black text-xs tracking-widest text-white">SUPPORT</h4>
-              <ul className="mt-3 space-y-2 text-xs text-white/70">
+              <ul className="mt-3 space-y-2 text-xs text-white/88">
                 <li className="flex gap-2"><Truck size={12} className="mt-0.5"/> Delivery & Physical Collection</li>
                 <li className="flex gap-2"><ShieldCheck size={12} className="mt-0.5"/> Warranty Management</li>
                 <li className="flex gap-2"><Award size={12} className="mt-0.5"/> Paystack • KES payments</li>
@@ -1275,7 +1279,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               </ul>
             </div>
           </div>
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/50">
+          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/72">
             <span>© {new Date().getFullYear()} SCORPTEC. All rights reserved. • SEO • Social links • No customer login — guest checkout only.</span>
             <span className="flex items-center gap-2">Built marketplace-first • Paystack secured • <span className="bg-white text-[#0C1017] px-2 py-1 rounded-full font-black">KES</span></span>
           </div>
@@ -1288,7 +1292,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <div className="flex-1 bg-[#12161F]/50 backdrop-blur-sm" onClick={()=>setShowFilters(false)} />
           <div className="w-[88%] max-w-[360px] bg-white h-[100dvh] flex flex-col shadow-xl">
             <div className="sticky top-0 bg-white border-b border-[#E4DED2] p-4 flex items-center justify-between shrink-0">
-              <h3 className="font-semibold text-sm text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={16} className="text-[#A9A296]"/> Filters {(fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length)>0 && <span className="bg-[#1C2536] text-white text-xs px-2 py-0.5 rounded-full">{fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length}</span>}</h3>
+              <h3 className="font-semibold text-sm text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={16} className="text-[#6F685C]"/> Filters {(fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length)>0 && <span className="bg-[#1C2536] text-white text-xs px-2 py-0.5 rounded-full">{fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length}</span>}</h3>
               <button onClick={()=>setShowFilters(false)} aria-label="Close" className="w-8 h-8 grid place-items-center rounded-full border border-[#E4DED2] hover:bg-[#F4F0E8]"><X size={16} className="text-[#12161F]"/></button>
             </div>
             <div className="flex-1 overflow-auto p-4 space-y-5">
@@ -1309,7 +1313,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} placeholder="Max" className="flex-1 w-0 min-w-0 border border-[#E4DED2] rounded-xl px-3 py-3 text-sm bg-[#F4F0E8] focus:bg-white focus:border-[#1C2536] outline-none min-h-[44px]" />
                 </div>
                 <input type="range" min={0} max={500000} step={5000} value={priceMax} onChange={e=>setPriceMax(Number(e.target.value))} className="w-full accent-[#1C2536]" />
-                <div className="flex justify-between text-xs text-[#12161F]/60"><span>{formatKES(priceMin)}</span><span>{formatKES(priceMax)}</span></div>
+                <div className="flex justify-between text-xs text-[#12161F]/80"><span>{formatKES(priceMin)}</span><span>{formatKES(priceMax)}</span></div>
               </div>
               <CategoryFilter selected={selectedCat} subs={selectedSubs} groupCounts={groupCounts} subCounts={subCounts} onGroup={g=>{ setSelectedCat(g); setSelectedSubs([]) }} onSub={s=>toggleArray(selectedSubs,setSelectedSubs,s)} />
               <FilterGroup title="Condition" options={CONDITIONS} selected={fCond} onToggle={v=>toggleArray(fCond,setFCond,v)} />
@@ -1359,7 +1363,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <img src={it.image} alt={it.name} loading="lazy" className="w-20 h-20 object-cover rounded-xl bg-[#F4F0E8] border border-[#E4DED2]" />
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-medium leading-tight line-clamp-2 text-[#12161F]">{it.name}</div>
-                    <div className="text-xs text-[#12161F]/50">{it.brand} • {it.ram} • {it.storage}</div>
+                    <div className="text-xs text-[#12161F]/72">{it.brand} • {it.ram} • {it.storage}</div>
                     <div className="font-semibold text-sm mt-1 text-[#12161F]">{formatKES(it.price)} {priceChanged && live && <span className="text-xs text-amber-600 font-normal"> (now {formatKES(live.price)})</span>}</div>
                     {stockChanged && live && <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-full px-2 py-0.5 mt-1 inline-flex">Stock changed: only {live.stock} left</div>}
                     {live && live.stock===0 && <div className="text-xs text-red-600 mt-1">Out of stock — remove or reduce quantity</div>}
@@ -1384,7 +1388,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               <div className="border-t border-zinc-200 p-4 space-y-3 bg-white">
                 <div className="flex justify-between text-sm"><span className="text-zinc-600">Subtotal</span><span className="font-black">{formatKES(cartTotal)}</span></div>
                 <Link to="/checkout" onClick={()=>setShowCart(false)} className="w-full bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F] rounded-full py-3 text-sm font-medium flex items-center justify-center gap-2"><CreditCard size={16}/> Proceed to single-page checkout</Link>
-                <div className="text-center text-xs text-[#A9A296]">Or quick checkout below — guest, no registration</div>
+                <div className="text-center text-xs text-[#6F685C]">Or quick checkout below — guest, no registration</div>
                 <CheckoutForm onSubmit={handleCheckout} total={cartTotal} />
               </div>
             )}
@@ -1402,7 +1406,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               {wishlist.length===0 ? <p className="text-center text-sm text-zinc-500 py-16">No items yet. Tap ♡ on any product.</p> :
                 products.filter(p=>wishlist.includes(p.id)).map(p=>(
                   <div key={p.id} className="flex gap-3 border border-zinc-200 rounded-2xl p-3">
-                    <img src={p.image} alt={p.name} className="w-16 h-16 object-cover rounded-xl" />
+                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-16 h-16 object-cover rounded-xl" />
                     <div className="flex-1">
                       <div className="text-xs font-bold line-clamp-2">{p.name}</div>
                       <div className="text-xs font-black mt-1">{formatKES(p.price)}</div>
@@ -1429,14 +1433,14 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             <div className="p-4">
               <div className="mb-6">
                 <h4 className="font-semibold text-sm mb-2">Interactive Component Comparisons</h4>
-                <p className="text-xs text-[#12161F]/60 mb-3">Select configurations to see differences side-by-side with visual bars. More RAM = greater capacity, not guaranteed faster performance. More storage = more space, not necessarily higher speed.</p>
+                <p className="text-xs text-[#12161F]/80 mb-3">Select configurations to see differences side-by-side with visual bars. More RAM = greater capacity, not guaranteed faster performance. More storage = more space, not necessarily higher speed.</p>
                 <ComparisonEngine />
               </div>
               {compare.length===0 ? <p className="text-center py-12 text-sm text-zinc-500">Select up to 3 products to compare specs side-by-side.</p> :
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {products.filter(p=>compare.includes(p.id)).map(p=>(
                     <div key={p.id} className="border border-zinc-200 rounded-2xl overflow-hidden">
-                      <img src={p.image} alt={p.name} className="w-full h-40 object-cover bg-zinc-50" />
+                      <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-40 object-cover bg-zinc-50" />
                       <div className="p-4">
                         <div className="text-xs font-black line-clamp-2 min-h-[32px]">{p.name}</div>
                         <div className="font-black mt-1">{formatKES(p.price)}</div>
@@ -1469,43 +1473,43 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <div className="absolute inset-0 bg-[#12161F]/60 backdrop-blur-sm" onClick={()=>setSelectedProduct(null)} />
           <div className="relative bg-white rounded-2xl max-w-[880px] w-full max-h-[92vh] overflow-auto shadow-xl border border-[#E4DED2]" ref={el=>{ if(el){ const onKey=(e:KeyboardEvent)=>{ if(e.key==='Escape') setSelectedProduct(null)}; el.addEventListener('keydown', onKey as any); setTimeout(()=> (el.querySelector('button') as HTMLElement)?.focus(), 50); return ()=> el.removeEventListener('keydown', onKey as any)} }}>
             <div className="sticky top-0 bg-white border-b border-[#E4DED2] p-3 flex items-center justify-between z-10">
-              <span className="text-xs font-semibold tracking-wide text-[#12161F]">Quick View • <span className="text-[#A9A296] font-normal">{selectedProduct.category}</span></span>
+              <span className="text-xs font-semibold tracking-wide text-[#12161F]">Quick View • <span className="text-[#6F685C] font-normal">{selectedProduct.category}</span></span>
               <button onClick={()=>setSelectedProduct(null)} aria-label="Close" className="w-8 h-8 grid place-items-center rounded-full border border-[#E4DED2] hover:bg-[#F4F0E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]"><X size={16}/></button>
             </div>
             <div className="grid md:grid-cols-2 gap-5 p-5">
               <div>
                 <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F4F0E8] border border-[#E4DED2] p-3 flex items-center justify-center">
-                  <img src={selectedProduct.image} alt={selectedProduct.name} className="w-full h-full object-contain" onError={e=>{ (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80' }} />
+                  <img src={selectedProduct.image} alt={selectedProduct.name} loading="lazy" decoding="async" className="w-full h-full object-contain" onError={e=>{ (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80' }} />
                 </div>
                 <div className="flex gap-2 mt-3 overflow-auto pb-1">
-                  {[selectedProduct.image, (selectedProduct as any).secondary_image, (selectedProduct as any).images?.[1]].filter(Boolean).slice(0,4).map((img,i)=><img key={i} src={img as string} alt="" className="w-16 h-16 object-contain rounded-xl border border-[#E4DED2] bg-white p-1 shrink-0" />)}
+                  {[selectedProduct.image, (selectedProduct as any).secondary_image, (selectedProduct as any).images?.[1]].filter(Boolean).slice(0,4).map((img,i)=><img key={i} src={img as string} alt="" loading="lazy" decoding="async" className="w-16 h-16 object-contain rounded-xl border border-[#E4DED2] bg-white p-1 shrink-0" />)}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {selectedProduct.stock>0 ? <span className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">{selectedProduct.stock>5?`${selectedProduct.stock} in stock`:`Only ${selectedProduct.stock} left`} • Live</span> : <span className="text-xs bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full">Out of stock — enquiry only</span>}
                   <span className={`text-xs px-2.5 py-1 rounded-full border font-medium ${selectedProduct.condition==='Brand New' || selectedProduct.condition==='New' ? 'bg-[#12161F] text-white border-[#12161F]' : selectedProduct.condition.includes('Ex-UK') ? 'bg-[#F4F0E8] text-[#12161F] border-[#E4DED2]' : 'bg-[#1C2536] text-white border-[#1C2536]'}`}>{selectedProduct.condition}{selectedProduct.condition.includes('Ex-UK') && (selectedProduct as any).condition_grade ? ` • Grade ${(selectedProduct as any).condition_grade}` : selectedProduct.condition==='Ex-UK Grade A' ? ' • Grade A' : ''}</span>
-                  {(selectedProduct as any).condition_description && <span className="text-xs text-[#12161F]/60">{(selectedProduct as any).condition_description}</span>}
+                  {(selectedProduct as any).condition_description && <span className="text-xs text-[#12161F]/80">{(selectedProduct as any).condition_description}</span>}
                 </div>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="bg-[#12161F] text-white text-[10px] font-semibold tracking-wide px-2 py-1 rounded-full">{selectedProduct.brand}</span>
-                  <span className={`text-[10px] font-medium px-2 py-1 rounded-full border ${selectedProduct.is_featured?'bg-[#1C2536] text-white border-[#1C2536]':'bg-white text-[#12161F]/60 border-[#E4DED2]'}`}>{selectedProduct.is_featured?'Featured':'Catalogue'}</span>
+                  <span className={`text-[10px] font-medium px-2 py-1 rounded-full border ${selectedProduct.is_featured?'bg-[#1C2536] text-white border-[#1C2536]':'bg-white text-[#12161F]/80 border-[#E4DED2]'}`}>{selectedProduct.is_featured?'Featured':'Catalogue'}</span>
                   <span className={`text-xs px-2 py-1 rounded-full border ${selectedProduct.stock>0?'bg-[#F4F0E8] text-[#12161F] border-[#E4DED2]':'bg-red-50 text-red-700 border-red-200'}`}>{selectedProduct.availability}</span>
                 </div>
                 <h3 className="font-semibold text-lg leading-tight mt-2 text-[#12161F]">{selectedProduct.name}</h3>
                 <div className="flex items-center gap-1.5 mt-1.5">
                   <div className="flex">{Array.from({length:5}).map((_,i)=><Star key={i} size={11} className={i < Math.round(selectedProduct.rating)?"fill-[#12161F] text-[#12161F]":"text-[#E4DED2]"}/>)}</div>
                   <span className="text-xs font-medium">{selectedProduct.rating.toFixed(1)}</span>
-                  <span className="text-xs text-[#A9A296]">• SKU {(selectedProduct as any).sku || `SCP-${String(selectedProduct.id).padStart(5,'0')}`}</span>
+                  <span className="text-xs text-[#6F685C]">• SKU {(selectedProduct as any).sku || `SCP-${String(selectedProduct.id).padStart(5,'0')}`}</span>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2 flex-wrap">
                   <span className="font-semibold text-xl text-[#12161F]">{formatKES(selectedProduct.price)}</span>
-                  {selectedProduct.original_price && <span className="text-sm line-through text-[#A9A296]">{formatKES(selectedProduct.original_price)}</span>}
+                  {selectedProduct.original_price && <span className="text-sm line-through text-[#6F685C]">{formatKES(selectedProduct.original_price)}</span>}
                   {selectedProduct.original_price && <span className="text-xs bg-[#1C2536] text-white px-2 py-1 rounded-full">{Math.round(((selectedProduct.original_price - selectedProduct.price)/selectedProduct.original_price)*100)}% off</span>}
                 </div>
                 <div className="mt-3 p-2.5 bg-[#F4F0E8] rounded-xl border border-[#E4DED2]">
                   <div className="text-xs font-semibold text-[#12161F] mb-1">Specifications</div>
-                  <div className="text-xs text-[#12161F]/70 leading-relaxed">{
+                  <div className="text-xs text-[#12161F]/88 leading-relaxed">{
                     selectedProduct.category==='Printers' ? `${selectedProduct.processor?.includes('Laser')?'Laser': selectedProduct.processor} • ${selectedProduct.graphics || 'Monochrome'} • Multifunction • ${selectedProduct.storage || 'USB/WiFi'}`
                     : selectedProduct.category==='Photocopiers' ? `${selectedProduct.processor} • ${selectedProduct.graphics || 'Colour'} • ${selectedProduct.storage || 'A3'} • ${selectedProduct.ram || 'Duplex'}`
                     : selectedProduct.category==='Components' ? `${selectedProduct.storage} • ${selectedProduct.ram} • ${selectedProduct.graphics} • ${selectedProduct.processor}`
@@ -1513,7 +1517,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                     : selectedProduct.category==='Networking' ? `${selectedProduct.processor} • ${selectedProduct.storage || '1Gbps'} • ${selectedProduct.graphics || 'Dual-band'}`
                     : `${selectedProduct.processor} • ${selectedProduct.ram} • ${selectedProduct.storage} • ${selectedProduct.graphics}`
                   }</div>
-                  <div className="text-xs text-[#12161F]/50 mt-1">Warranty: {selectedProduct.warranty_months} months • Condition: {(selectedProduct as any).condition_description || selectedProduct.condition}</div>
+                  <div className="text-xs text-[#12161F]/72 mt-1">Warranty: {selectedProduct.warranty_months} months • Condition: {(selectedProduct as any).condition_description || selectedProduct.condition}</div>
                 </div>
                 {/* Variant handling */}
                 {(selectedProduct as any).variants && (
@@ -1533,7 +1537,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                     <input id="qv-qty" type="number" min={1} max={selectedProduct.stock} defaultValue={1} className="w-12 text-center text-sm outline-none" />
                     <button onClick={()=>{ const el=document.getElementById('qv-qty') as HTMLInputElement; if(el && Number(el.value)<selectedProduct.stock) el.value=String(Number(el.value)+1)}} className="w-7 h-7 grid place-items-center rounded-full hover:bg-[#F4F0E8]"><Plus size={12}/></button>
                   </div>
-                  <span className="text-xs text-[#12161F]/50">{selectedProduct.stock} available</span>
+                  <span className="text-xs text-[#12161F]/72">{selectedProduct.stock} available</span>
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   <button onClick={async()=>{
@@ -1550,7 +1554,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                       for(let i=0;i<qty;i++) addToCart(live);
                       setSelectedProduct(null);
                     }catch{ for(let i=0;i<qty;i++) addToCart(selectedProduct); setSelectedProduct(null); }
-                  }} disabled={selectedProduct.stock<=0 || selectedProduct.availability==='Out of stock'} className={`col-span-2 rounded-full py-2.5 text-sm font-medium flex items-center justify-center gap-2 ${selectedProduct.stock<=0 || selectedProduct.availability==='Out of stock' ? 'bg-[#E4DED2] text-[#12161F]/40 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`}><ShoppingCart size={14}/> {selectedProduct.stock<=0?'Out of stock':'Add to Cart'}</button>
+                  }} disabled={selectedProduct.stock<=0 || selectedProduct.availability==='Out of stock'} className={`col-span-2 rounded-full py-2.5 text-sm font-medium flex items-center justify-center gap-2 ${selectedProduct.stock<=0 || selectedProduct.availability==='Out of stock' ? 'bg-[#E4DED2] text-[#12161F]/65 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`}><ShoppingCart size={14}/> {selectedProduct.stock<=0?'Out of stock':'Add to Cart'}</button>
                   <button onClick={()=>setSelectedProduct(null)} className="bg-white border border-[#E4DED2] hover:bg-[#F4F0E8] text-[#12161F] rounded-full py-2.5 text-sm font-medium">Close</button>
                 </div>
                 <button onClick={()=>{ setSelectedProduct(null); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }} className="mt-2 w-full bg-[#F4F0E8] hover:bg-white border border-[#E4DED2] text-[#12161F] rounded-full py-2 text-sm font-medium">View Full Details</button>
@@ -1584,7 +1588,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <div className="space-y-2">
                     {products.filter(p=>quoteItems.includes(p.id)).map(p=>(
                       <div key={p.id} className="flex gap-3 border border-zinc-200 rounded-2xl p-3">
-                        <img src={p.image} alt={p.name} className="w-16 h-16 object-cover rounded-xl" />
+                        <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-16 h-16 object-cover rounded-xl" />
                         <div className="flex-1">
                           <div className="text-xs font-bold line-clamp-2">{p.name}</div>
                           <div className="text-[11px] text-zinc-500">{p.brand} • {p.condition} • Stock: {p.stock}</div>
@@ -1696,7 +1700,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                     {finderRecommendations.length===0 ? <p className="text-sm text-zinc-500">No exact match — try relaxing budget.</p> :
                       finderRecommendations.map(p=>(
                         <div key={p.id} className="flex gap-3 border border-zinc-200 rounded-2xl p-3">
-                          <img src={p.image} alt={p.name} className="w-20 h-20 object-cover rounded-xl" />
+                          <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-20 h-20 object-cover rounded-xl" />
                           <div className="flex-1">
                             <div className="text-sm font-black leading-tight">{p.name}</div>
                             <div className="text-xs text-zinc-500">{p.processor} • {p.ram} • {p.graphics}</div>
@@ -1728,7 +1732,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                 {id:6,title:"Warranty & returns: what’s covered",category:"Support",excerpt:"Understand your SCORPTEC warranty end-to-end.",content:"...",image:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=80",read_time:"2 min"},
               ] as any).map((a:Article)=>(
                 <div key={a.id} className="border border-zinc-200 rounded-2xl overflow-hidden">
-                  <img src={a.image} alt={a.title} className="w-full h-32 object-cover" />
+                  <img src={a.image} alt={a.title} loading="lazy" decoding="async" className="w-full h-32 object-cover" />
                   <div className="p-4">
                     <span className="text-[10px] font-black tracking-widest bg-zinc-900 text-white px-2 py-1 rounded-full">{a.category.toUpperCase()}</span>
                     <h4 className="font-black text-sm leading-tight mt-2">{a.title}</h4>
@@ -1790,19 +1794,19 @@ function CategoryFilter({selected, subs, groupCounts, subCounts, onGroup, onSub}
               <div className="flex items-center gap-1">
                 <button onClick={()=>onGroup(active?"All":g.name)} aria-pressed={active} className={`flex-1 min-w-0 flex items-center gap-1.5 text-left text-xs rounded-lg px-2 py-1.5 transition ${active? 'bg-[#1C2536] text-white' : 'text-[#12161F]/80 hover:bg-[#F4F0E8] hover:text-[#12161F]'}`}>
                   <span className="truncate">{g.name}</span>
-                  <span className={`ml-auto tabular-nums text-[10px] ${active? 'text-white/60':'text-[#A9A296]'}`}>{groupCounts[g.name]||0}</span>
+                  <span className={`ml-auto tabular-nums text-[10px] ${active? 'text-white/82':'text-[#6F685C]'}`}>{groupCounts[g.name]||0}</span>
                 </button>
-                <button onClick={()=>setOpenOverride(isOpen? null : g.name)} aria-label={isOpen? `Hide ${g.name}` : `Show ${g.name}`} aria-expanded={isOpen} className="w-6 h-6 grid place-items-center rounded-md text-[#A9A296] hover:bg-[#F4F0E8] shrink-0">
+                <button onClick={()=>setOpenOverride(isOpen? null : g.name)} aria-label={isOpen? `Hide ${g.name}` : `Show ${g.name}`} aria-expanded={isOpen} className="w-6 h-6 grid place-items-center rounded-md text-[#6F685C] hover:bg-[#F4F0E8] shrink-0">
                   <ChevronDown size={12} className={isOpen? 'rotate-180 transition-transform':'transition-transform'} />
                 </button>
               </div>
               {isOpen && (
                 <div className="mt-1 ml-2 pl-2 border-l border-[#E4DED2] space-y-0.5">
                   {g.subs.map(s=>(
-                    <label key={s.slug} className="flex items-center gap-2 text-[11px] cursor-pointer rounded-md px-1.5 py-1 text-[#12161F]/75 hover:bg-[#F4F0E8]">
+                    <label key={s.slug} className="flex items-center gap-2 text-[11px] cursor-pointer rounded-md px-1.5 py-1 text-[#12161F]/90 hover:bg-[#F4F0E8]">
                       <input type="checkbox" checked={subs.includes(s.name)} onChange={()=>onSub(s.name)} className="rounded-[3px] border-[#A9A296] text-[#1C2536] focus:ring-[#1C2536] focus:ring-1 w-3 h-3" />
                       <span className="flex-1 leading-tight">{s.name}</span>
-                      <span className="tabular-nums text-[#A9A296]">{subCounts[s.name]||0}</span>
+                      <span className="tabular-nums text-[#6F685C]">{subCounts[s.name]||0}</span>
                     </label>
                   ))}
                 </div>
@@ -1821,12 +1825,12 @@ function FilterGroup({title,options,selected,onToggle}:{title:string; options:st
     <div className="border-b border-[#E4DED2]/60 pb-4 last:border-0 last:pb-0">
       <button onClick={()=>setOpen(!open)} className="w-full flex items-center justify-between py-1 text-left">
         <h4 className="text-xs font-semibold tracking-wide text-[#12161F]">{title}</h4>
-        <span className="flex items-center gap-1.5 text-xs text-[#12161F]/50"><span className="text-[11px]">{selected.length>0 && `(${selected.length})`}</span><ChevronDown size={12} className={`transition ${open?'rotate-180':''}`} /></span>
+        <span className="flex items-center gap-1.5 text-xs text-[#12161F]/72"><span className="text-[11px]">{selected.length>0 && `(${selected.length})`}</span><ChevronDown size={12} className={`transition ${open?'rotate-180':''}`} /></span>
       </button>
       {open && (
         <div className="mt-2 space-y-1.5 max-h-40 overflow-auto pr-1">
           {options.map(o=>(
-            <label key={o} className="flex items-center gap-2 text-xs cursor-pointer text-[#12161F]/75 hover:text-[#12161F]">
+            <label key={o} className="flex items-center gap-2 text-xs cursor-pointer text-[#12161F]/90 hover:text-[#12161F]">
               <input type="checkbox" checked={selected.includes(o)} onChange={()=>onToggle(o)} className="rounded-[4px] border-[#A9A296] text-[#1C2536] focus:ring-[#1C2536] focus:ring-1 w-3.5 h-3.5" /> {o}
             </label>
           ))}
@@ -1844,9 +1848,9 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="text-left font-medium text-[15px] leading-tight line-clamp-2 hover:text-[#1C2536] text-[#12161F] block">{p.name}</Link>
-            <button onClick={()=>onWish(p.id)} className={`p-1.5 rounded-full border shrink-0 transition ${wishlist.includes(p.id)?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2] text-[#A9A296] hover:border-[#A9A296] hover:text-[#12161F]'}`}><Heart size={13} className={wishlist.includes(p.id)?"fill-[#1C2536]":""}/></button>
+            <button onClick={()=>onWish(p.id)} className={`p-1.5 rounded-full border shrink-0 transition ${wishlist.includes(p.id)?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2] text-[#6F685C] hover:border-[#A9A296] hover:text-[#12161F]'}`}><Heart size={13} className={wishlist.includes(p.id)?"fill-[#1C2536]":""}/></button>
           </div>
-          <div className="text-xs text-[#12161F]/50 mt-0.5 truncate">{
+          <div className="text-xs text-[#12161F]/72 mt-0.5 truncate">{
             p.category==='Printers' ? `${p.processor?.includes('Laser')?'Laser':'Inkjet'} • ${p.graphics?.includes('Mono')?'Monochrome':'Colour'} • Multifunction` : p.category==='Photocopiers' ? `${p.graphics?.includes('Color')?'Colour':'Mono'} • ${p.storage || 'A3'} • Duplex` : p.category==='Components' ? `${p.storage || p.processor} • ${p.ram} • ${p.graphics}` : p.category==='Accessories' ? `${p.brand} • ${p.warranty_months}m warranty` : p.category==='Networking' ? `${p.processor} • ${p.storage}` : `${p.brand} • ${p.processor} • ${p.ram} • ${p.storage}`
           }</div>
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -1860,12 +1864,12 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
                   ? `From ${formatKES(Math.min(...(p as any).variants.map((v:any)=>v.price)))}`
                   : <>{formatKES(p.price)} {discount>0 && <span className="ml-1.5 text-xs bg-[#1C2536] text-white px-1.5 py-0.5 rounded-full font-medium">-{discount}%</span>}</>
               }</div>
-              {(p as any).variants && (p as any).variants.length>1 ? <div className="text-xs text-[#A9A296]">Configuration affects price</div> : p.original_price && <div className="text-xs line-through text-[#A9A296]">{formatKES(p.original_price)}</div>}
+              {(p as any).variants && (p as any).variants.length>1 ? <div className="text-xs text-[#6F685C]">Configuration affects price</div> : p.original_price && <div className="text-xs line-through text-[#6F685C]">{formatKES(p.original_price)}</div>}
             </div>
             <div className="flex items-center gap-1.5">
-              <button onClick={()=>onCompare(p.id)} className={`w-8 h-8 rounded-full border grid place-items-center transition ${compare.includes(p.id)?'bg-[#12161F] text-white border-[#12161F]':'bg-white border-[#E4DED2] text-[#A9A296] hover:border-[#A9A296] hover:text-[#12161F]'}`}><GitCompare size={13}/></button>
+              <button onClick={()=>onCompare(p.id)} className={`w-8 h-8 rounded-full border grid place-items-center transition ${compare.includes(p.id)?'bg-[#12161F] text-white border-[#12161F]':'bg-white border-[#E4DED2] text-[#6F685C] hover:border-[#A9A296] hover:text-[#12161F]'}`}><GitCompare size={13}/></button>
               <button onClick={()=>onWhats(p)} className="w-8 h-8 rounded-full bg-white border border-[#E4DED2] text-[#1C2536] grid place-items-center hover:bg-[#F4F0E8] transition"><MessageCircle size={13}/></button>
-              <button onClick={()=>{ if((p as any).variants) onView(p); else onAdd(p) }} disabled={p.stock<=0 || p.availability==='Out of stock'} className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition ${p.stock<=0 || p.availability==='Out of stock' ? 'bg-[#E4DED2] text-[#12161F]/40 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`}>{p.stock<=0 || p.availability==='Out of stock' ? 'Out of stock' : (p as any).variants ? 'Configure' : 'Add'}</button>
+              <button onClick={()=>{ if((p as any).variants) onView(p); else onAdd(p) }} disabled={p.stock<=0 || p.availability==='Out of stock'} className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition ${p.stock<=0 || p.availability==='Out of stock' ? 'bg-[#E4DED2] text-[#12161F]/65 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`}>{p.stock<=0 || p.availability==='Out of stock' ? 'Out of stock' : (p as any).variants ? 'Configure' : 'Add'}</button>
             </div>
           </div>
         </div>
@@ -1887,8 +1891,8 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
           {discount>0 && <span className="bg-[#1C2536] text-white text-[10px] font-semibold px-2 py-1 rounded-full">-{discount}%</span>}
         </div>
         <div className="absolute top-3 right-3 flex gap-1">
-          <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onWish(p.id)}} className={`w-7 h-7 rounded-full grid place-items-center border shadow-sm transition ${wishlist.includes(p.id)?'bg-white border-[#1C2536] text-[#1C2536]':'bg-white/95 backdrop-blur border-[#E4DED2] text-[#A9A296] hover:text-[#1C2536] hover:border-[#A9A296]'}`}><Heart size={12} className={wishlist.includes(p.id)?"fill-[#1C2536]":""}/></button>
-          <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onCompare(p.id)}} className={`w-7 h-7 rounded-full grid place-items-center border shadow-sm transition ${compare.includes(p.id)?'bg-[#12161F] text-white border-[#12161F]':'bg-white/95 backdrop-blur border-[#E4DED2] text-[#A9A296] hover:text-[#12161F] hover:border-[#A9A296]'}`}><GitCompare size={11}/></button>
+          <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onWish(p.id)}} className={`w-7 h-7 rounded-full grid place-items-center border shadow-sm transition ${wishlist.includes(p.id)?'bg-white border-[#1C2536] text-[#1C2536]':'bg-white/95 backdrop-blur border-[#E4DED2] text-[#6F685C] hover:text-[#1C2536] hover:border-[#A9A296]'}`}><Heart size={12} className={wishlist.includes(p.id)?"fill-[#1C2536]":""}/></button>
+          <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onCompare(p.id)}} className={`w-7 h-7 rounded-full grid place-items-center border shadow-sm transition ${compare.includes(p.id)?'bg-[#12161F] text-white border-[#12161F]':'bg-white/95 backdrop-blur border-[#E4DED2] text-[#6F685C] hover:text-[#12161F] hover:border-[#A9A296]'}`}><GitCompare size={11}/></button>
         </div>
         <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center">
           <span className={`text-[10px] font-medium px-2 py-1 rounded-full border backdrop-blur bg-white/95 ${p.stock>5?'text-[#12161F] border-[#E4DED2]': p.stock>0?'text-amber-700 border-amber-200 bg-amber-50/95':'text-red-700 border-red-200 bg-red-50/95'}`}>{p.stock>0? (p.stock>5?`${p.stock} in stock`:`Only ${p.stock} left`) :'Out of stock'}</span>
@@ -1896,9 +1900,9 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
         </div>
       </Link>
       <div className="p-4 flex flex-col flex-1">
-        <div className="text-[10px] font-medium tracking-wide text-[#A9A296]">{p.brand} • {p.category.toUpperCase()}</div>
+        <div className="text-[10px] font-medium tracking-wide text-[#6F685C]">{p.brand} • {p.category.toUpperCase()}</div>
         <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="text-left font-medium text-[15.5px] leading-tight line-clamp-2 mt-1.5 hover:text-[#1C2536] text-[#12161F] min-h-[40px] block">{p.name}</Link>
-        <div className="text-xs text-[#12161F]/50 line-clamp-1 mt-1">{
+        <div className="text-xs text-[#12161F]/72 line-clamp-1 mt-1">{
           p.category==='Printers' ? `${p.processor?.includes('Laser')?'Laser': p.processor?.includes('Inkjet')?'Inkjet':'Laser'} • ${p.graphics?.includes('Mono')? 'Monochrome' : p.graphics?.includes('Color')?'Colour':'Monochrome'} • ${p.storage?.includes('Multi')? 'Multifunction' : 'Multifunction'} • ${p.ram?.includes('WiFi')?'WiFi':'USB'}`
           : p.category==='Photocopiers' ? `${p.processor?.includes('A3')?'A3':'A4'} • ${p.graphics?.includes('Color')?'Colour':'Mono'} • ${p.storage?.includes('Duplex')?'Duplex':'Multifunction'} • ${p.ram || '30ppm'}`
           : p.category==='Components' ? `${p.storage?.split(' ')[0] || p.processor} • ${p.ram} • ${p.graphics} • ${p.storage?.includes('NVMe')?'NVMe':'SATA'}`
@@ -1909,7 +1913,7 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
         <div className="flex items-center gap-1 mt-2">
           <div className="flex">{Array.from({length:5}).map((_,i)=><Star key={i} size={10} className={i<Math.round(p.rating)?"fill-[#12161F] text-[#12161F]":"text-[#E4DED2]"}/>)}</div>
           <span className="text-xs font-medium text-[#12161F]">{p.rating.toFixed(1)}</span>
-          <span className="text-xs text-[#A9A296]">• {p.availability}</span>
+          <span className="text-xs text-[#6F685C]">• {p.availability}</span>
         </div>
         <div className="mt-3 pt-3 border-t border-[#E4DED2]/60">
           <div className="flex items-baseline gap-2 flex-wrap">
@@ -1918,11 +1922,11 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
                 ? `From ${formatKES(Math.min(...(p as any).variants.map((v:any)=>v.price)))}`
                 : formatKES(p.price)
             }</span>
-            {(p as any).variants && (p as any).variants.length>1 && <span className="text-xs text-[#A9A296]">— configuration affects price</span>}
-            {discount>0 && !(p as any).variants && <span className="text-xs line-through text-[#A9A296]">{formatKES(p.original_price!)}</span>}
+            {(p as any).variants && (p as any).variants.length>1 && <span className="text-xs text-[#6F685C]">— configuration affects price</span>}
+            {discount>0 && !(p as any).variants && <span className="text-xs line-through text-[#6F685C]">{formatKES(p.original_price!)}</span>}
             {discount>0 && !(p as any).variants && <span className="text-[10px] font-medium bg-[#1C2536] text-white px-1.5 py-0.5 rounded-full">Save {formatKES((p.original_price! - p.price))}</span>}
           </div>
-          <div className="text-xs text-[#12161F]/50 flex items-center gap-1.5 mt-1 flex-wrap">
+          <div className="text-xs text-[#12161F]/72 flex items-center gap-1.5 mt-1 flex-wrap">
             <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>{p.warranty_months}m warranty</span>
             <span className="text-[#E4DED2]">•</span>
             <span className="font-mono text-[11px]">{(p as any).sku || `SCP-${String(p.id).padStart(5,'0')}`}</span>
@@ -1930,10 +1934,10 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
           </div>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-1.5">
-          <button onClick={()=>{ if((p as any).variants && (p as any).variants.length>0){ onView(p); } else { onAdd(p) } }} disabled={p.stock<=0 || p.availability==='Out of stock'} className={`col-span-2 rounded-full py-2 text-xs font-medium transition flex items-center justify-center gap-1.5 ${p.stock<=0 || p.availability==='Out of stock' ? 'bg-[#E4DED2] text-[#12161F]/40 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`}><ShoppingCart size={12}/> {p.stock<=0 || p.availability==='Out of stock' ? 'Out of stock' : (p as any).variants ? 'Configure' : 'Add to bag'}</button>
+          <button onClick={()=>{ if((p as any).variants && (p as any).variants.length>0){ onView(p); } else { onAdd(p) } }} disabled={p.stock<=0 || p.availability==='Out of stock'} className={`col-span-2 rounded-full py-2 text-xs font-medium transition flex items-center justify-center gap-1.5 ${p.stock<=0 || p.availability==='Out of stock' ? 'bg-[#E4DED2] text-[#12161F]/65 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`}><ShoppingCart size={12}/> {p.stock<=0 || p.availability==='Out of stock' ? 'Out of stock' : (p as any).variants ? 'Configure' : 'Add to bag'}</button>
           <button onClick={()=>onWhats(p)} aria-label={`Enquire about ${p.name} on WhatsApp`} className="bg-white border border-[#E4DED2] hover:border-[#A9A296] hover:bg-[#F4F0E8] text-[#1C2536] rounded-full py-2 flex items-center justify-center transition"><MessageCircle size={13}/></button>
         </div>
-        <button onClick={()=>onQuote(p.id)} className={`mt-1.5 w-full rounded-full py-1.5 text-xs font-medium border flex items-center justify-center gap-1 transition ${quoteItems.includes(p.id)?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2] text-[#12161F]/70 hover:border-[#A9A296] hover:text-[#12161F] hover:bg-[#F4F0E8]'}`}>{quoteItems.includes(p.id)? <><Check size={11}/> In quote</> : <><ClipboardList size={11}/> Add to quote</>}</button>
+        <button onClick={()=>onQuote(p.id)} className={`mt-1.5 w-full rounded-full py-1.5 text-xs font-medium border flex items-center justify-center gap-1 transition ${quoteItems.includes(p.id)?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2] text-[#12161F]/88 hover:border-[#A9A296] hover:text-[#12161F] hover:bg-[#F4F0E8]'}`}>{quoteItems.includes(p.id)? <><Check size={11}/> In quote</> : <><ClipboardList size={11}/> Add to quote</>}</button>
       </div>
     </div>
   )
@@ -2080,6 +2084,41 @@ function BrandMark({ name, slug }: { name: string; slug: string }){
 }
 
 // ROOT - AdminSystem is the production admin (MFA, RBAC, staff, audit).
+const HERO_SLIDES = [
+  { src: '/img/hero/slide-1.webp', w: 626, h: 352 },
+  { src: '/img/hero/slide-2.webp', w: 736, h: 414 },
+  { src: '/img/hero/slide-3.webp', w: 735, h: 475 },
+  { src: '/img/hero/slide-4.webp', w: 736, h: 414 },
+  { src: '/img/hero/slide-5.webp', w: 735, h: 413 },
+]
+
+/** Hero photo slideshow — 4 second switch, first image eager, the rest lazy. */
+function HeroSlideshow(){
+  const [index, setIndex] = useState(0)
+  useEffect(()=>{
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(()=> setIndex(i => (i + 1) % HERO_SLIDES.length), 4000)
+    return ()=> window.clearInterval(id)
+  }, [])
+  return (
+    <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#0B1220]">
+      {HERO_SLIDES.map((slide, i)=>(
+        <img
+          key={slide.src}
+          src={slide.src}
+          alt=""
+          width={slide.w}
+          height={slide.h}
+          loading={i===0 ? 'eager' : 'lazy'}
+          fetchPriority={i===0 ? 'high' : 'low'}
+          decoding="async"
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${i===index ? 'opacity-100' : 'opacity-0'}`}
+        />
+      ))}
+    </div>
+  )
+}
+
 export default function App(){
   return (
     <BrowserRouter>
