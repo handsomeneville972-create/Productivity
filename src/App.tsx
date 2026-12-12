@@ -114,6 +114,8 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
   const [showFinder,setShowFinder]=useState(false)
   const [showEducation,setShowEducation]=useState(false)
   const [showEnquiry,setShowEnquiry]=useState<null|"web"|"portfolio"|"it">(null)
+  const [enquiryService,setEnquiryService]=useState<string|null>(null)
+  const openEnquiry=(type:"web"|"portfolio"|"it", service?:string)=>{ setEnquiryService(service||null); setShowEnquiry(type) }
   const [selectedProduct,setSelectedProduct]=useState<Product|null>(null)
   const [priceMin,setPriceMin]=useState(0)
   const [priceMax,setPriceMax]=useState(500000)
@@ -374,9 +376,11 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
   }
 
   const submitEnquiry=async(data:any)=>{
-    await fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data, type: showEnquiry, created_at:new Date().toISOString()})})
+    const message = enquiryService ? `Service: ${enquiryService}\n\n${data.message||''}` : data.message
+    await fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data, message, type: showEnquiry, created_at:new Date().toISOString()})})
     showToast("Request sent! We will contact you within 2 hours.")
     setShowEnquiry(null)
+    setEnquiryService(null)
   }
 
   return (
@@ -1120,7 +1124,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
             <div className="max-w-md lg:text-right">
               <p className="text-[15px] leading-relaxed text-[#12161F]/65">On-site and workshop support for homes, small teams and institutions. Genuine parts, a written job sheet and warranty on every repair.</p>
-              <button onClick={()=>setShowEnquiry("it")} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#12161F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B1220]"><Phone size={15}/> Book a technician</button>
+              <button onClick={()=>openEnquiry("it")} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#12161F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B1220]"><Phone size={15}/> Book a technician</button>
             </div>
           </div>
 
@@ -1132,18 +1136,23 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               {icon:Cpu,title:"Hardware upgrades",desc:"RAM, SSD, GPU, CPU and network upgrades to extend device life.", points:["Compatibility checks","Cloning and migration","Performance testing"]},
               {icon:HardDrive,title:"Hardware replacement",desc:"OEM and OEM-equivalent replacements sourced with warranty.", points:["Screens and batteries","Motherboards","Adapters and keyboards"]},
               {icon:Database,title:"Software installation and support",desc:"OS, drivers, productivity suites, antivirus and line-of-business apps.", points:["Licensed installs","Backup and restore","Training and handover"]},
-            ].map((s,i)=> (
-              <div key={s.title} className="group bg-white p-6 transition-colors duration-300 hover:bg-[#F7F5F1]">
-                <div className="flex items-center justify-between">
-                  <span className="label-mono text-[10px] text-[#A9A296]">{String(i+1).padStart(2,'0')}</span>
-                  <s.icon size={18} className="text-[#12161F]/35 transition-colors duration-300 group-hover:text-[#F8920E]" />
+            ].map((s)=> (
+              <div key={s.title} className="group flex flex-col bg-white p-5 transition-colors duration-300 hover:bg-[#F7F5F1]">
+                <div className="flex items-start gap-3">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#12161F]/10 text-[#12161F]/50 transition-colors duration-300 group-hover:border-[#F8920E]/40 group-hover:bg-[#F8920E]/10 group-hover:text-[#B86A05]">
+                    <s.icon size={15} />
+                  </span>
+                  <h3 className="pt-1 text-[14px] font-semibold leading-tight text-[#12161F]">{s.title}</h3>
                 </div>
-                <h3 className="mt-4 font-serif text-[19px] leading-snug text-[#12161F]">{s.title}</h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#12161F]/60">{s.desc}</p>
-                <ul className="mt-4 space-y-1.5">
-                  {s.points.map(pt=> <li key={pt} className="flex gap-2 text-[12px] text-[#12161F]/70"><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#F8920E]" />{pt}</li>)}
+                <p className="mt-2.5 text-[12px] leading-relaxed text-[#12161F]/55">{s.desc}</p>
+                <ul className="mt-3 space-y-1">
+                  {s.points.map(pt=> <li key={pt} className="flex gap-1.5 text-[11.5px] leading-snug text-[#12161F]/65"><span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-[#F8920E]" />{pt}</li>)}
                 </ul>
-                <button onClick={()=>setShowEnquiry("it")} className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#12161F] opacity-70 transition duration-300 group-hover:opacity-100">Request this service <ArrowRight size={12} /></button>
+                <div className="mt-auto pt-4">
+                  <button onClick={()=>openEnquiry("it", s.title)} className="flex w-full items-center justify-between gap-2 rounded-full border border-[#12161F]/15 px-4 py-2 text-[12px] font-semibold text-[#12161F] transition duration-300 group-hover:border-[#12161F] group-hover:bg-[#12161F] group-hover:text-white">
+                    Book this service <ArrowRight size={13} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -1753,8 +1762,8 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       {showEnquiry && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-[24px] max-w-[480px] w-full">
-            <div className="p-4 border-b flex items-center justify-between"><h3 className="font-black text-sm">{showEnquiry==="web"?"Request Web Design & SEO":showEnquiry==="it"?"Request IT Service":"Request Portfolio Design"}</h3><button onClick={()=>setShowEnquiry(null)} className="p-2 hover:bg-zinc-100 rounded-full"><X size={18}/></button></div>
-            <EnquiryForm type={showEnquiry} onSubmit={submitEnquiry} />
+            <div className="p-4 border-b flex items-center justify-between"><h3 className="font-black text-sm">{showEnquiry==="web"?"Request Web Design & SEO":showEnquiry==="it"?(enquiryService || "Request IT Service"):"Request Portfolio Design"}</h3><button onClick={()=>{setShowEnquiry(null);setEnquiryService(null)}} className="p-2 hover:bg-zinc-100 rounded-full"><X size={18}/></button></div>
+            <EnquiryForm type={showEnquiry} service={enquiryService} onSubmit={submitEnquiry} />
           </div>
         </div>
       )}
@@ -2020,17 +2029,20 @@ function QuoteForm({onGenerate,onWhats,onEmail}:{onGenerate:()=>void; onWhats:()
     </div>
   )
 }
-function EnquiryForm({type,onSubmit}:{type:string; onSubmit:(d:any)=>void}){
+function EnquiryForm({type,service,onSubmit}:{type:string; service?:string|null; onSubmit:(d:any)=>void}){
   const [f,setF]=useState({name:"",email:"",phone:"",message:""})
   return (
     <form onSubmit={(e)=>{e.preventDefault(); onSubmit(f)}} className="p-6 space-y-3">
-      <p className="text-xs text-zinc-600">Tell us about your project. Response within 2 hours (business hours). {type==="web"?"Web + SEO":"Portfolio"} • KES • Paystack.</p>
+      {service
+        ? <div className="flex items-center gap-2 rounded-full border border-[#F8920E]/40 bg-[#F8920E]/10 px-3 py-1.5 text-[11px] font-semibold text-[#8A5103]"><Wrench size={12}/> Service: {service}</div>
+        : null}
+      <p className="text-xs text-zinc-600">Tell us about your project. Response within 2 hours (business hours). {type==="web"?"Web + SEO":type==="it"?"IT services":"Portfolio"} • KES • Paystack.</p>
       <input required placeholder="Your name *" value={f.name} onChange={e=>setF({...f,name:e.target.value})} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#1C2536]" />
       <div className="grid grid-cols-2 gap-3">
         <input required type="email" placeholder="Email *" value={f.email} onChange={e=>setF({...f,email:e.target.value})} className="border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#1C2536]" />
         <input required placeholder="Phone *" value={f.phone} onChange={e=>setF({...f,phone:e.target.value})} className="border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#1C2536]" />
       </div>
-      <textarea required placeholder={type==="web"?"Describe your website, pages, features, budget...":"Describe your portfolio — profession, samples, style..."} value={f.message} onChange={e=>setF({...f,message:e.target.value})} className="w-full border border-zinc-200 rounded-2xl px-4 py-3 text-sm min-h-[100px] outline-none focus:border-[#1C2536]" />
+      <textarea required placeholder={service?`Describe the problem or the work you need for ${service.toLowerCase()}...`:type==="web"?"Describe your website, pages, features, budget...":type==="it"?"Describe the device, the fault and your location...":"Describe your portfolio — profession, samples, style..."} value={f.message} onChange={e=>setF({...f,message:e.target.value})} className="w-full border border-zinc-200 rounded-2xl px-4 py-3 text-sm min-h-[100px] outline-none focus:border-[#1C2536]" />
       <button type="submit" className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black inline-flex items-center justify-center gap-2"><Send size={16}/> Send Request</button>
       <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3 text-[11px] text-zinc-600">
         <div className="font-bold text-zinc-700">Prefer to talk now?</div>
