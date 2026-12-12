@@ -1,7 +1,8 @@
 ﻿import supabase from '../lib/db-client.js';
 import { applyCors, requireAdmin, logAudit } from '../lib/auth.js';
 
-// Delivery fees mirror the checkout UI (KES).
+// Delivery fees mirror the checkout UI (KES). Admin edits in Store Settings
+// (site_settings.delivery_fee) override these defaults.
 const DELIVERY_FEES = {
   Nairobi: 1500,
   Mombasa: 2200,
@@ -43,9 +44,29 @@ function makeTrackingCode() {
   return 'SCP-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
-function deliveryFeeFor(city, method) {
+function feeFromSettings(fees, city) {
+  if (!fees || typeof fees !== 'object') return null;
+  const raw = fees[city] ?? fees[String(city || '').toLowerCase()];
+  const n = Number(raw);
+  return raw !== undefined && Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+}
+
+async function savedDeliveryFees() {
+  try {
+    const { data } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'delivery_fee')
+      .maybeSingle();
+    return data?.value && typeof data.value === 'object' ? data.value : null;
+  } catch {
+    return null;
+  }
+}
+
+function deliveryFeeFor(city, method, savedFees) {
   if (method === 'collection') return 0;
-  return DELIVERY_FEES[city] ?? DELIVERY_FEES.Default;
+  return feeFromSettings(savedFees, city) ?? feeFromSettings(savedFees, 'Default') ?? DELIVERY_FEES[city] ?? DELIVERY_FEES.Default;
 }
 
 export default async function handler(req, res) {
@@ -154,7 +175,7 @@ export default async function handler(req, res) {
       }
 
       const subtotal = pricedItems.reduce((sum, item) => sum + item.lineTotal, 0);
-      const deliveryFee = deliveryFeeFor(payload.city, deliveryMethod);
+      const deliveryFee = deliveryFeeFor(payload.city, deliveryMethod, await savedDeliveryFees());
       const total = subtotal + deliveryFee;
 
       // Reserve stock atomically; roll back anything already taken on failure.

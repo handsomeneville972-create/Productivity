@@ -19,6 +19,7 @@ import productMeta from '../server/handlers/product-meta.js';
 import projects from '../server/handlers/projects.js';
 import quotations from '../server/handlers/quotations.js';
 import sitemap from '../server/handlers/sitemap.js';
+import sitesettings from '../server/handlers/sitesettings.js';
 import upload from '../server/handlers/upload.js';
 import webDesignAttachment from '../server/handlers/web-design-attachment.js';
 import webDesignEnquiry from '../server/handlers/web-design-enquiry.js';
@@ -46,6 +47,7 @@ const routes = {
   projects,
   quotations,
   sitemap,
+  sitesettings,
   upload,
   'web-design-attachment': webDesignAttachment,
   'web-design-enquiry': webDesignEnquiry,

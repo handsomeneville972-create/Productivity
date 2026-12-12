@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ShieldCheck, Truck, Package, CreditCard, Check, AlertTriangle, ArrowLeft, ShoppingCart, Trash2, Plus, Minus, Mail, Phone, MapPin } from 'lucide-react'
+import { useStoreSettings } from '../lib/storeSettings'
 
 type CartItem = any
 function formatKES(n:number){ return new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',maximumFractionDigits:0}).format(n)}
@@ -16,6 +17,7 @@ function normalizeKEPhone(input:string){
 function isValidEmail(e:string){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
 
 export default function Checkout(){
+  const store = useStoreSettings()
   const navigate = useNavigate()
   const [cart,setCart]=useState<CartItem[]>(()=>{ try{ return JSON.parse(localStorage.getItem('scorptec_cart')||'[]')}catch{return []}})
   const [direct,setDirect]=useState<any>(()=>{ try{ return JSON.parse(localStorage.getItem('scorptec_direct_checkout')||'null')}catch{return null}})
@@ -28,10 +30,10 @@ export default function Checkout(){
 
   // Dynamic delivery calculation based on city/area
   useEffect(()=>{
-    const fees:any = { Nairobi: 1500, Mombasa: 2200, Kisumu: 1800, Nakuru: 1700, Eldoret: 2000, Default: 2000 }
+    // Fees come from Store Settings, loaded by the provider.
     if(form.delivery==='collection') setDeliveryFee(0)
-    else setDeliveryFee(fees[form.city] ?? fees.Default)
-  },[form.city, form.delivery])
+    else setDeliveryFee(store.fees[form.city] ?? store.fees.Default ?? 2000)
+  },[form.city, form.delivery, store.fees])
 
   const cartTotal = useMemo(()=> cart.reduce((s:any,i:any)=> s + (i.price||0)*(i.qty||1),0),[cart])
   const directTotal = direct ? (direct.price||0)*(direct.qty||1) : 0
@@ -88,7 +90,7 @@ export default function Checkout(){
         items: (isDirect ? [{ id: direct.productId, price: direct.price, qty: direct.qty }] : cart).map((i:any)=>({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
         total,
         delivery_method: form.delivery,
-        address: form.delivery==='delivery' ? `${form.address}, ${form.city}` : 'Collection - Westlands, Nairobi',
+        address: form.delivery==='delivery' ? `${form.address}, ${form.city}` : 'Collection - ' + store.addressShort,
         city: form.city,
         delivery_fee: deliveryFee,
         payment_method: form.payment,
@@ -117,7 +119,7 @@ export default function Checkout(){
       // Transactional emails — fire and forget, never block the order.
       try{
         await fetch('/api/email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ type:'customer_order_received', to: form.email, tracking_code: ord.tracking_code }) })
-        await fetch('/api/email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ type:'business_new_order', to: 'info@scorptec.shop', tracking_code: ord.tracking_code }) })
+        await fetch('/api/email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ type:'business_new_order', to: store.email, tracking_code: ord.tracking_code }) })
       }catch(emailErr){ console.warn('Email failed, transaction preserved', emailErr) }
 
       sessionStorage.setItem('last_order', JSON.stringify(ord))
@@ -212,7 +214,7 @@ export default function Checkout(){
             <h2 className="font-medium text-sm flex items-center gap-2"><Truck size={14}/> Delivery or collection</h2>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button type="button" onClick={()=>setForm({...form,delivery:'delivery'})} className={`border rounded-xl p-3 text-left ${form.delivery==='delivery'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Truck size={14}/> Delivery</div><div className="text-xs text-[#12161F]/80">Countrywide — fee by city</div></button>
-              <button type="button" onClick={()=>setForm({...form,delivery:'collection'})} className={`border rounded-xl p-3 text-left ${form.delivery==='collection'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Package size={14}/> Collection</div><div className="text-xs text-[#12161F]/80">Free — Westlands, Nairobi</div></button>
+              <button type="button" onClick={()=>setForm({...form,delivery:'collection'})} className={`border rounded-xl p-3 text-left ${form.delivery==='collection'?'border-[#1C2536] bg-[#F4F0E8]':'border-[#E4DED2] bg-white'}`}><div className="font-medium text-sm flex items-center gap-2"><Package size={14}/> Collection</div><div className="text-xs text-[#12161F]/80">Free — {store.addressShort}</div></button>
             </div>
             {form.delivery==='delivery' ? (
               <div className="mt-3 grid gap-3">
@@ -226,7 +228,7 @@ export default function Checkout(){
               </div>
             ) : (
               <div className="mt-3 bg-[#F4F0E8] border border-[#E4DED2] rounded-xl p-3 text-sm">
-                <div className="font-medium flex items-center gap-2"><MapPin size={14}/> Physical collection — Westlands, Nairobi</div><div className="text-xs text-[#12161F]/80">Free. Bring tracking code and ID. Warranty card issued on collection.</div>
+                <div className="font-medium flex items-center gap-2"><MapPin size={14}/> Physical collection — {store.addressShort}</div><div className="text-xs text-[#12161F]/80">Free. Bring tracking code and ID. Warranty card issued on collection.</div>
               </div>
             )}
           </div>
@@ -308,7 +310,7 @@ export default function Checkout(){
             <Link to="/" onClick={()=>{ setTimeout(()=>{ const el=document.getElementById('tracking-trigger'); if(el) (el as HTMLElement).click()},300)}} className="mt-2 inline-flex border border-[#E4DED2] px-3 py-1.5 rounded-full text-xs">Track order</Link>
           </div>
           <div className="bg-white rounded-2xl border border-[#E4DED2] p-4">
-            <h4 className="font-medium text-sm">Need help?</h4><p className="text-xs text-[#12161F]/80">WhatsApp +254 721 113 717 • Westlands collection • Warranty as listed</p>
+            <h4 className="font-medium text-sm">Need help?</h4><p className="text-xs text-[#12161F]/80">WhatsApp {store.whatsappDisplay} • {store.addressShort} collection • Warranty as listed</p>
           </div>
         </div>
       </div>

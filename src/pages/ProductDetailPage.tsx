@@ -3,7 +3,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Heart, GitCompare, ShoppingCart, MessageCircle, Star, Truck, Package, ShieldCheck, ChevronLeft, ChevronRight, X, Plus, Minus, Check, ClipboardList, ArrowRight, Eye } from 'lucide-react'
 import supabase from '../lib/supabase'
 import { applySeo, SITE_URL, productTitle, productPerfLine } from '../lib/seo'
-import { waLink, STORE_CONTACT } from '../lib/contacts'
+import { waLink } from '../lib/contacts'
+import { useStoreSettings } from '../lib/storeSettings'
 
 type Product = {
   id: number; name: string; brand: string; category: string; price: number; original_price: number | null; condition: string; processor: string; ram: string; storage: string; graphics: string; availability: string; stock: number; is_featured: boolean; image: string; images?: string[]; rating: number; warranty_months: number; description: string; sku?: string; condition_grade?: string; condition_description?: string; variants?: any[]
@@ -12,6 +13,8 @@ function formatKES(n:number){ return new Intl.NumberFormat('en-KE',{style:'curre
 function slugify(s:string){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') }
 
 export default function ProductDetailPage(){
+  const store = useStoreSettings()
+  const storeContact = { whatsapp: store.whatsapp, whatsappDisplay: store.whatsappDisplay, email: store.email }
   const { slug } = useParams()
   const navigate = useNavigate()
   const [product,setProduct]=useState<Product|null>(null)
@@ -34,14 +37,14 @@ export default function ProductDetailPage(){
     const price = product.original_price && product.original_price>product.price
       ? `${formatKES(product.price)} (was ${formatKES(product.original_price)})`
       : formatKES(product.price)
-    const desc = `${perf}. Condition: ${product.condition}. ${price}. ${product.stock>0 ? `${product.stock} in stock` : 'Currently out of stock'}. ${product.warranty_months}-month warranty, Paystack (KES) and countrywide delivery from SCORPTEC, Westlands, Nairobi.`
+    const desc = `${perf}. Condition: ${product.condition}. ${price}. ${product.stock>0 ? `${product.stock} in stock` : 'Currently out of stock'}. ${product.warranty_months}-month warranty, Paystack (KES) and countrywide delivery from ${store.name}, ${store.addressShort}.`
     return applySeo({
       title: `${productTitle(product)} for sale in Kenya — ${desc.slice(0, 60)}`,
       description: desc.slice(0, 300),
       path: `/product/${slug}`,
       image: product.image || undefined,
     })
-  },[product, slug])
+  },[product, slug, store.name, store.addressShort])
   const [adding,setAdding]=useState(false)
   const [toast,setToast]=useState<string|null>(null)
   const showToast=(m:string)=>{ setToast(m); setTimeout(()=>setToast(null),2500)}
@@ -126,14 +129,12 @@ export default function ProductDetailPage(){
     if(!product) return []
     const imgs:string[] = []
     if(product.image) imgs.push(product.image)
-    const secondary = (product as any).secondary_image || (product as any).images?.[1]
-    if(secondary) imgs.push(secondary)
+    const secondary = (product as any).secondary_image
+    if(secondary && !imgs.includes(secondary)) imgs.push(secondary)
     const more = (product as any).images
     if(Array.isArray(more)) more.forEach((im:string)=>{ if(im && !imgs.includes(im)) imgs.push(im) })
-    // Ensure at least 4 for gallery, duplicate if needed for demo
-    while(imgs.length<4) imgs.push(product.image)
-    // Respect max gallery size from media management (existing system) — limit to 8
-    return imgs.slice(0,8)
+    // Show only the real uploaded images, up to five per product.
+    return imgs.slice(0,5)
   }
 
   const displayCondition = useMemo(()=>{
@@ -302,7 +303,7 @@ export default function ProductDetailPage(){
           "@type": "Product",
           name: product.name,
           description: product.description || productPerfLine(product),
-          image: [product.image, ...((product as any).images || [])].filter(Boolean),
+          image: Array.from(new Set([product.image, ...((product as any).images || [])].filter(Boolean))),
           ...(product.sku ? { sku: product.sku } : {}),
           ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
           ...(product.category ? { category: product.category } : {}),
@@ -463,14 +464,14 @@ export default function ProductDetailPage(){
                   const config = selectedVariant ? `${selectedVariant.processor || product.processor}, ${selectedVariant.ram || product.ram}, ${selectedVariant.storage || product.storage}` : `${product.processor}, ${product.ram}, ${product.storage}`
                   const url = window.location.href
                   const msg = `Hello SCORPTEC, I would like a quote for this product:\nProduct: ${product.name}\nBrand: ${product.brand}\nModel: ${model}\nSKU: ${selectedSku}\nConfiguration: ${config}\nPrice: ${formatKES(selectedPrice)}\nCondition: ${product.condition}\nURL: ${url}\nKindly confirm availability and delivery.`
-                  return waLink(STORE_CONTACT, msg)
+                  return waLink(storeContact, msg)
                 })()} target="_blank" rel="noopener" className="rounded-full py-2 text-xs font-medium border border-[#E4DED2] bg-white hover:bg-[#F4F0E8] text-[#1C2536] flex items-center justify-center gap-1.5"><MessageCircle size={12}/> Request Quote via WhatsApp</a>
               </div>
               {isOutOfStock && <p className="text-xs text-red-600 mt-2">This configuration is out of stock and cannot be purchased. Please enquire for restock or alternatives.</p>}
               {/* Delivery, collection and warranty summary — from product/settings, not invented */}
               <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
                 <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><Truck size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Delivery</div><div className="text-[#12161F]/80">Methods & charges at checkout</div><div className="text-[11px] text-[#6F685C]">Calculated from basket</div></div>
-                <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><Package size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Collection</div><div className="text-[#12161F]/80">{(product as any).collection_location || 'Westlands, Nairobi'} • Free</div></div>
+                <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><Package size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Collection</div><div className="text-[#12161F]/80">{(product as any).collection_location || store.addressShort} • Free</div></div>
                 <div className="bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2] text-center"><ShieldCheck size={16} className="mx-auto text-[#1C2536]"/><div className="font-medium mt-1">Warranty</div><div className="text-[#12161F]/80">{selectedVariant?.warranty_months || product.warranty_months} months • Actual</div></div>
               </div>
               <div className="mt-2 text-xs text-center"><a href="/returns" className="text-[#1C2536] hover:underline">View returns & exchange policy</a> • All warranty durations from product records</div>
@@ -556,7 +557,7 @@ export default function ProductDetailPage(){
           <h2 className="font-semibold text-sm text-[#12161F]">FAQs</h2>
           <div className="mt-3 space-y-3 text-sm">
             <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">Is this price inclusive of VAT?</summary><p className="text-[#12161F]/80 mt-2">Yes, KES prices are inclusive. Bulk quotations may show ex-VAT where indicated.</p></details>
-            <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">Do you deliver countrywide?</summary><p className="text-[#12161F]/80 mt-2">Yes, delivery KES 1,500, 1-3 days; collection free at Westlands.</p></details>
+            <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">Do you deliver countrywide?</summary><p className="text-[#12161F]/80 mt-2">Yes, delivery from {formatKES(store.fees.Nairobi ?? 1500)}, 1-3 days; collection free at {store.addressShort}.</p></details>
             <details className="border border-[#E4DED2] rounded-xl p-3"><summary className="font-medium cursor-pointer">What does {displayCondition} mean?</summary><p className="text-[#12161F]/80 mt-2">See Condition & inspection above. Actual unit photos are used for Ex-UK where available.</p></details>
           </div>
         </div>

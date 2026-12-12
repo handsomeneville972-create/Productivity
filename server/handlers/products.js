@@ -13,6 +13,12 @@ function pickProductFields(body) {
   for (const key of PRODUCT_FIELDS) {
     if (body[key] !== undefined) out[key] = body[key];
   }
+  // A product carries at most five gallery images. The first image is the
+  // main one stored in `image`; the rest go in `images`.
+  if (Array.isArray(out.images)) {
+    out.images = [...new Set(out.images.filter((u) => typeof u === 'string' && u.trim()).map((u) => u.trim()))].slice(0, 5);
+  }
+  if (typeof out.image === 'string') out.image = out.image.trim();
   return out;
 }
 

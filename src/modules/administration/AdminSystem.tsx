@@ -1,13 +1,14 @@
 import { useEffect, useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import supabase from '../../lib/supabase'
+import { settingsFromRows, DEFAULT_FEES } from '../../lib/storeSettings'
 import {
   Shield, ShieldCheck, Lock, LogOut, Users, Settings, LayoutDashboard,
   Package, Boxes, ShoppingCart, UsersRound, Tag, BadgePercent, BarChart3, ScrollText,
   Building2, AlertTriangle, Check, X, Eye, EyeOff, Plus, Trash2, Search, Filter,
   Mail, Phone, Crown, UserCog, BoxesIcon, CreditCard, Truck, Globe, Award,
   Clock, Activity, Ban, RefreshCw, Download, Upload, ArrowUpRight, Star, Zap, Monitor, Layers,
-  Image as ImageIcon
+  Image as ImageIcon, ChevronLeft, ChevronRight, ArrowUp, ArrowDown
 } from 'lucide-react'
 import { TAXONOMY } from '../../data/taxonomy'
 
@@ -48,9 +49,8 @@ function CollectionsManager(){
   const [products,setProducts]=useState<any[]>([])
   const [selectedCol,setSelectedCol]=useState<any>(null)
   const [colProducts,setColProducts]=useState<any[]>([])
-  const [coverFile,setCoverFile]=useState<File|null>(null)
-  const [coverUploading,setCoverUploading]=useState(false)
-  const fetchCols=async()=>{
+  const [coverUrl,setCoverUrl]=useState('')
+    const fetchCols=async()=>{
     setLoading(true)
     const r=await fetch('/api/collections')
     const j=await r.json()
@@ -67,34 +67,19 @@ function CollectionsManager(){
   const create=async()=>{
     if(!name||!slug) return alert('Name and slug required')
     const token=(await supabase.auth.getSession()).data.session?.access_token
-    let coverPath:any=undefined
-    if(coverFile){
-      setCoverUploading(true)
-      const b64=await new Promise<string>((resolve)=>{ const r=new FileReader(); r.onload=()=> resolve((r.result as string).split(',')[1]); r.readAsDataURL(coverFile) })
-      const up=await fetch('/api/upload',{method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({ fileName: coverFile.name, fileBase64: b64, contentType: coverFile.type, bucket: 'scorptec-media' })})
-      const uj=await up.json()
-      if(!up.ok){ alert(uj.error||'Upload failed'); setCoverUploading(false); return }
-      coverPath=uj.path
-      setCoverUploading(false)
-    }
+    const coverPath = coverUrl || undefined
     const r=await fetch('/api/collections',{method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({ name, slug, description: desc, cover_image_path: coverPath, is_active: true })})
     const j=await r.json()
     if(!r.ok) alert(j.error)
-    else { setName(''); setSlug(''); setDesc(''); setCoverFile(null); fetchCols() }
+    else { setName(''); setSlug(''); setDesc(''); setCoverUrl(''); fetchCols() }
   }
   const updateCol=async(col:any, updates:any)=>{
     const token=(await supabase.auth.getSession()).data.session?.access_token
-    let coverPath=updates.cover_image_path
-    if(coverFile){
-      const b64=await new Promise<string>((resolve)=>{ const r=new FileReader(); r.onload=()=> resolve((r.result as string).split(',')[1]); r.readAsDataURL(coverFile) })
-      const up=await fetch('/api/upload',{method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({ fileName: coverFile.name, fileBase64: b64, contentType: coverFile.type })})
-      const uj=await up.json()
-      if(up.ok) coverPath=uj.path
-    }
+    const coverPath = editing?.id===col.id ? (editing.cover_image_path || '') : (updates.cover_image_path ?? col.cover_image_path ?? '')
     const r=await fetch('/api/collections',{method:'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({ id: col.id, ...updates, cover_image_path: coverPath })})
     const j=await r.json()
     if(!r.ok) alert(j.error)
-    else { setEditing(null); setCoverFile(null); fetchCols() }
+    else { setEditing(null); fetchCols() }
   }
   const removeCol=async(id:number)=>{
     if(!confirm('Delete collection?')) return
@@ -137,11 +122,10 @@ function CollectionsManager(){
           <input placeholder="Name" value={name} onChange={e=>{ setName(e.target.value); setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')) }} className="border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
           <input placeholder="Slug" value={slug} onChange={e=>setSlug(e.target.value)} className="border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
           <textarea placeholder="Description" value={desc} onChange={e=>setDesc(e.target.value)} className="md:col-span-2 border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
-          <div className="flex items-center gap-2">
-            <input type="file" accept="image/*" onChange={e=> setCoverFile(e.target.files?.[0]||null)} className="text-sm" />
-            {coverFile && <span className="text-xs text-zinc-500">{coverFile.name}</span>}
+          <div className="md:col-span-2">
+            <ImageField value={coverUrl} onChange={setCoverUrl} label="Collection cover image" />
           </div>
-          <button onClick={create} disabled={coverUploading} className="bg-[#12161F] text-white rounded-full py-2 text-sm font-medium disabled:opacity-50">{coverUploading?'Uploading...':'Create'}</button>
+          <button onClick={create} className="bg-[#12161F] text-white rounded-full py-2 text-sm font-medium disabled:opacity-50">'Create'</button>
         </div>
       </div>
       <div className="grid gap-3">
@@ -151,9 +135,12 @@ function CollectionsManager(){
               {c.cover_image_path ? <img src={c.cover_image_path} alt="" loading="lazy" decoding="async" className="w-12 h-12 rounded-xl object-cover border" /> : <div className="w-12 h-12 rounded-xl bg-zinc-100 border grid place-items-center"><Layers size={16} className="text-zinc-400"/></div>}
               <div className="flex-1">
                 {editing?.id===c.id ? (
-                  <div className="flex gap-2">
-                    <input value={editing.name} onChange={e=> setEditing({...editing, name:e.target.value})} className="border border-zinc-200 rounded px-2 py-1 text-sm" />
-                    <input value={editing.description||''} onChange={e=> setEditing({...editing, description:e.target.value})} className="border border-zinc-200 rounded px-2 py-1 text-sm flex-1" placeholder="Description" />
+                  <div className="space-y-2">
+                    <div className="flex gap-2">
+                      <input value={editing.name} onChange={e=> setEditing({...editing, name:e.target.value})} className="border border-zinc-200 rounded px-2 py-1 text-sm" />
+                      <input value={editing.description||''} onChange={e=> setEditing({...editing, description:e.target.value})} className="border border-zinc-200 rounded px-2 py-1 text-sm flex-1" placeholder="Description" />
+                    </div>
+                    <ImageField value={editing.cover_image_path||''} onChange={url=> setEditing({...editing, cover_image_path:url})} label="Cover image" />
                   </div>
                 ) : (
                   <><div className="font-semibold text-sm">{c.name} <span className="text-xs text-zinc-500">/{c.slug}</span> {c.is_active ? <span className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Published</span> : <span className="text-xs bg-zinc-100 border px-2 py-0.5 rounded-full">Unpublished</span>}</div><div className="text-xs text-zinc-500 line-clamp-1">{c.description}</div></>
@@ -247,10 +234,16 @@ function ImageField({ value, onChange, label = 'Product image' }:{ value:string;
         </div>
         <div className="flex-1 min-w-0">
           {mode==='url'
-            ? <input value={value} onChange={e=> onChange(e.target.value)} placeholder="https://example.com/photo.jpg" className="w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
+            ? <div className="flex gap-2">
+                <input value={value} onChange={e=> onChange(e.target.value)} placeholder="https://example.com/photo.jpg" className="w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
+                {value && <button type="button" onClick={()=> onChange('')} className="shrink-0 inline-flex items-center gap-1 border border-red-200 text-red-700 bg-red-50 rounded-xl px-3 py-2 text-xs font-bold"><Trash2 size={12}/> Remove</button>}
+              </div>
             : <div className="flex flex-wrap items-center gap-2">
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=> pick(e.target.files?.[0])} disabled={busy} className="text-sm" />
-                {busy && <span className="text-xs text-zinc-500">Uploading...</span>}
+                <label className={`inline-flex items-center gap-1.5 bg-[#12161F] text-white px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${busy? 'opacity-50 pointer-events-none':''}`}><Upload size={12}/> {busy ? 'Uploading...' : 'Choose file to upload'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>{ pick(e.target.files?.[0]); e.target.value='' }} disabled={busy} className="hidden" />
+                </label>
+                {value && <button type="button" onClick={()=> onChange('')} className="inline-flex items-center gap-1 border border-red-200 text-red-700 bg-red-50 rounded-full px-3 py-2 text-xs font-bold"><Trash2 size={12}/> Remove image</button>}
+                {value && <span className="text-xs text-zinc-500 break-all">{value.startsWith('http') && value.length>80 ? value.slice(0,80)+'…' : ''}</span>}
               </div>}
           <div className="text-[11px] text-zinc-500 mt-1">JPG, PNG, WebP or AVIF - up to 10MB. An upload gives a public link that fills the box.</div>
           {err && <div className="text-xs text-red-600 mt-1">{err}</div>}
@@ -260,12 +253,91 @@ function ImageField({ value, onChange, label = 'Product image' }:{ value:string;
   )
 }
 
+
+// ---- Product gallery: up to five images, reorder, remove -------------------
+
+function ProductImagesField({ images, onChange }:{ images:string[]; onChange:(imgs:string[])=>void }){
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string|null>(null)
+  const [newUrl, setNewUrl] = useState('')
+  const list = (images || []).filter(Boolean).slice(0, 5)
+  const full = list.length >= 5
+
+  const uploadFiles = async (files: FileList | File[] | null)=>{
+    if (!files) return
+    const incoming = Array.from(files as any).slice(0, 5 - list.length) as File[]
+    if (!incoming.length) { setErr('A product can have at most five images'); return }
+    setErr(null); setBusy(true)
+    try {
+      const urls: string[] = []
+      for (const f of incoming) urls.push(await uploadToMedia(f))
+      onChange([...list, ...urls].slice(0, 5))
+    } catch (e:any) { setErr(e.message || 'Upload failed') }
+    finally { setBusy(false) }
+  }
+  const addUrl = ()=>{
+    const u = newUrl.trim()
+    if (!u) return
+    if (!/^https?:\/\//i.test(u)) { setErr('Paste a link that starts with https://'); return }
+    if (full) { setErr('A product can have at most five images'); return }
+    setErr(null); onChange([...list, u].slice(0, 5)); setNewUrl('')
+  }
+  const move = (from:number, to:number)=>{
+    if (to < 0 || to >= list.length) return
+    const next = [...list]
+    const [item] = next.splice(from, 1)
+    next.splice(to, 0, item)
+    onChange(next)
+  }
+  return (
+    <div className="md:col-span-2 border border-zinc-200 rounded-xl p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-black tracking-widest text-zinc-500">PRODUCT IMAGES - {list.length} OF 5</span>
+        <span className="text-[11px] text-zinc-500">First image is the main photo. Use the arrows to arrange the order.</span>
+      </div>
+      {list.length > 0 && (
+        <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          {list.map((url, i)=>(
+            <div key={i} className="border border-zinc-200 rounded-xl overflow-hidden bg-zinc-50">
+              <div className="relative aspect-[4/3]">
+                <img src={url} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+                {i === 0 && <span className="absolute top-1.5 left-1.5 bg-[#12161F] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Main photo</span>}
+              </div>
+              <div className="flex items-center gap-1 p-1.5">
+                <button type="button" onClick={()=> move(i, i-1)} disabled={i===0} title="Move earlier" className="flex-1 inline-flex items-center justify-center gap-0.5 border border-zinc-200 bg-white rounded-full py-1 text-[11px] font-bold disabled:opacity-40"><ArrowUp size={11}/> Earlier</button>
+                <button type="button" onClick={()=> move(i, i+1)} disabled={i===list.length-1} title="Move later" className="flex-1 inline-flex items-center justify-center gap-0.5 border border-zinc-200 bg-white rounded-full py-1 text-[11px] font-bold disabled:opacity-40"><ArrowDown size={11}/> Later</button>
+                <button type="button" onClick={()=> onChange(list.filter((_, j)=> j!==i))} title="Remove image" className="inline-flex items-center justify-center gap-0.5 border border-red-200 bg-red-50 text-red-700 rounded-full px-2 py-1 text-[11px] font-bold"><Trash2 size={11}/> Remove</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {!full && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <label className={`inline-flex items-center gap-1.5 bg-[#12161F] text-white px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${busy? 'opacity-50 pointer-events-none':''}`}><Upload size={12}/> {busy ? 'Uploading...' : 'Upload images'}
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>{ uploadFiles(e.target.files); e.target.value='' }} disabled={busy} className="hidden" />
+          </label>
+          <span className="text-[11px] text-zinc-500">You can pick several files at once. JPG, PNG, WebP or AVIF, up to 10MB each.</span>
+        </div>
+      )}
+      {!full && (
+        <div className="mt-2 flex gap-2">
+          <input value={newUrl} onChange={e=> setNewUrl(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter'){ e.preventDefault(); addUrl() } }} placeholder="Or paste an image link: https://example.com/photo.jpg" className="flex-1 border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
+          <button type="button" onClick={addUrl} className="shrink-0 border border-[#12161F] text-[#12161F] rounded-xl px-4 py-2 text-xs font-bold">Add link</button>
+        </div>
+      )}
+      {full && <div className="mt-2 text-[11px] text-zinc-500">Five images saved for this product. Remove one to add a different photo.</div>}
+      {err && <div className="text-xs text-red-600 mt-2">{err}</div>}
+    </div>
+  )
+}
+
 // ---- Product editor --------------------------------------------------------
 
 const PRODUCT_CONDITIONS = ['Brand New', 'Ex-UK', 'Refurbished']
 const BLANK_PRODUCT = {
   id: 0, name:'', brand:'', price:'', original_price:'', stock:'', condition:'Brand New',
-  sku:'', description:'', image:'', is_featured:false, subcategories: [] as string[],
+  sku:'', description:'', image:'', images: [] as string[], is_featured:false, subcategories: [] as string[],
 }
 
 function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWrite:boolean; onSaved:()=>void }){
@@ -290,7 +362,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
       id: p.id, name: p.name || '', brand: p.brand || '', price: String(p.price ?? ''),
       original_price: p.original_price == null ? '' : String(p.original_price),
       stock: String(p.stock ?? ''), condition: p.condition || 'Brand New', sku: p.sku || '',
-      description: p.description || '', image: p.image || '', is_featured: !!p.is_featured,
+      description: p.description || '', image: p.image || '', images: Array.from(new Set([p.image, ...(Array.isArray(p.images)? p.images: [])].filter(Boolean))).slice(0,5), is_featured: !!p.is_featured,
       subcategories: subsOf,
     })
     setErr(null); setOpen(true)
@@ -310,7 +382,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
       price: Number(String(form.price).replace(/[^0-9]/g,'')) || 0,
       original_price: form.original_price === '' ? null : Number(String(form.original_price).replace(/[^0-9]/g,'')) || null,
       stock, condition: form.condition, description: form.description,
-      image: form.image.trim(), is_featured: !!form.is_featured,
+      image: (form.images && form.images[0]) || form.image?.trim() || '', images: ((form.images || []).slice(1,5)), is_featured: !!form.is_featured,
       subcategories: form.subcategories, availability: stock > 0 ? 'In Stock' : 'Out of Stock',
     }
     if (form.sku.trim()) body.sku = form.sku.trim()
@@ -341,7 +413,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
           {open ? <X size={12}/> : <Plus size={12}/>} {open ? 'Close form' : 'Add product'}
         </button>}
       </div>
-      <p className="text-xs text-zinc-500">Prices are whole KES. Choose the group, then tick every subcategory the product belongs to. The image can be a link or a file from this computer.</p>
+      <p className="text-xs text-zinc-500">Prices are whole KES. Choose the group, then tick every subcategory the product belongs to. Add up to five images per product. Upload files or paste links, then use the arrows to arrange them. The first image is the main photo.</p>
 
       {open && (
         <div className="bg-white rounded-2xl border border-zinc-200 p-4">
@@ -369,7 +441,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
                 })}
               </div>
             </div>
-            <ImageField value={form.image} onChange={url=> setForm({ ...form, image:url })} />
+            <ProductImagesField images={form.images || []} onChange={imgs=> setForm((f:any)=> ({ ...f, images: imgs, image: imgs[0] || '' }))} />
           </div>
           {err && <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{err}</div>}
           <div className="mt-3 flex gap-2">
@@ -393,7 +465,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
                   <td className="p-3">
                     <div className="flex items-center gap-2">
                       <div className="w-9 h-9 rounded-lg border border-zinc-200 bg-zinc-50 overflow-hidden shrink-0">{p.image && <img src={p.image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />}</div>
-                      <div className="min-w-0"><div className="font-bold line-clamp-1">{p.name}</div><div className="text-xs text-zinc-500">{p.brand} - {(p.subcategories||[]).join(', ') || p.category}</div></div>
+                      <div className="min-w-0"><div className="font-bold line-clamp-1">{p.name}</div><div className="text-xs text-zinc-500">{p.brand} - {(p.subcategories||[]).join(', ') || p.category} - {1 + (Array.isArray(p.images)? p.images.filter(Boolean).length:0)} photo{(1 + (Array.isArray(p.images)? p.images.filter(Boolean).length:0))===1? '':'s'}</div></div>
                     </div>
                   </td>
                   <td className="p-3 font-bold">{formatKES(p.price)}</td>
@@ -589,6 +661,134 @@ function WebDesignEnquiries(){
             </div>
           )
         })}
+      </div>
+    </div>
+  )
+}
+
+
+// ---- Store Settings form ---------------------------------------------------
+
+const FEE_CITIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Default']
+
+function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:()=>void }){
+  const [form, setForm] = useState<any>(null)
+  const [logoPreview, setLogoPreview] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState<string|null>(null)
+  const [ok, setOk] = useState<string|null>(null)
+
+  const load = async ()=>{
+    const { data, error } = await supabase.from('site_settings').select('key,value')
+    if (error || !data) { setErr(error?.message || 'Could not load store settings'); return }
+    const parsed = settingsFromRows(data as any)
+    setForm({
+      store_name: parsed.name,
+      email: parsed.email,
+      whatsapp: parsed.whatsapp,
+      whatsappDisplay: parsed.whatsappDisplay,
+      address: parsed.address,
+      site_url: parsed.siteUrl,
+      currencyCode: parsed.currencyCode,
+      currencySymbol: parsed.currencySymbol,
+      logo_url: parsed.logoUrl,
+      fees: { ...parsed.fees },
+    })
+    setLogoPreview(parsed.logoUrl)
+  }
+  useEffect(()=>{ load() },[])
+
+  const set = (key:string, value:any)=> setForm((f:any)=> ({ ...f, [key]: value }))
+  const setFee = (city:string, value:string)=> setForm((f:any)=> ({ ...f, fees: { ...f.fees, [city]: value } }))
+
+  const save = async ()=>{
+    if (!canWrite || !form) return
+    const token = (await supabase.auth.getSession()).data.session?.access_token
+    const whatsappDigits = String(form.whatsapp || '').replace(/\D/g, '')
+    if (!/^\d{9,15}$/.test(whatsappDigits)) { setErr('Enter the WhatsApp number as digits only, for example 254721113717'); return }
+    const fees: Record<string, number> = {}
+    for (const city of FEE_CITIES) {
+      const n = Number(String(form.fees?.[city] ?? '').replace(/[^0-9.]/g, ''))
+      if (!Number.isFinite(n) || n < 0) { setErr('Delivery fee for ' + city + ' must be a number from 0 upward'); return }
+      fees[city] = Math.round(n)
+    }
+    setSaving(true); setErr(null); setOk(null)
+    const settings:any = {
+      store_name: { text: String(form.store_name || '').trim() },
+      support_email: { email: String(form.email || '').trim() },
+      whatsapp_number: { number: whatsappDigits, display: String(form.whatsappDisplay || '').trim() },
+      address: { text: String(form.address || '').trim() },
+      site_url: { url: String(form.site_url || '').trim() },
+      currency: { code: String(form.currencyCode || 'KES').trim().toUpperCase(), symbol: String(form.currencySymbol || 'KSh').trim() },
+      delivery_fee: fees,
+      logo_url: { url: String(form.logo_url || '').trim() },
+    }
+    try {
+      const r = await fetch('/api/sitesettings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ settings }),
+      })
+      const j = await r.json().catch(()=> ({}))
+      if (!r.ok) { setErr(j.error || 'Save failed'); return }
+      setOk('Saved. The shop now uses these values. Open the shop to see them.')
+      onSaved()
+    } catch (e:any) { setErr(e.message || 'Save failed') }
+    finally { setSaving(false) }
+  }
+
+  if (!form) return <div className="text-sm text-zinc-500">Loading store settings...</div>
+
+  const field = (label:string, key:string, hint?:string)=> (
+    <label key={key} className="text-xs font-bold text-zinc-600">{label}
+      <input value={form[key] ?? ''} onChange={e=> set(key, e.target.value)} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" />
+      {hint && <span className="block text-[11px] font-normal text-zinc-500 mt-1">{hint}</span>}
+    </label>
+  )
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white rounded-2xl border border-zinc-200 p-4">
+        <h3 className="font-black text-sm">Shop details</h3>
+        <p className="text-xs text-zinc-500 mt-1">These values appear on the shop, in the footer, on product pages and at checkout. Save once and every page updates.</p>
+        <div className="mt-3 grid md:grid-cols-2 gap-3">
+          {field('Store name', 'store_name')}
+          {field('Shop email', 'email', 'Used for order emails, the footer and bulk quotes.')}
+          {field('WhatsApp number (digits only)', 'whatsapp', 'Example: 254721113717. This is the number behind every WhatsApp button.')}
+          {field('Phone as shown to customers', 'whatsappDisplay', 'Example: +254 721 113 717')}
+          {field('Address', 'address', 'Shown in the footer and on the collection option at checkout.')}
+          {field('Website address', 'site_url', 'Example: https://www.scorptec.shop')}
+          {field('Currency code', 'currencyCode')}
+          {field('Currency symbol', 'currencySymbol')}
+        </div>
+        <div className="mt-4">
+          <ImageField label="Store logo (optional)" value={form.logo_url || ''} onChange={url=>{ set('logo_url', url); setLogoPreview(url) }} />
+          <div className="text-[11px] text-zinc-500 mt-1">Leave empty to use the built-in logo file. Upload a file or paste a link, then Remove clears it.</div>
+          {logoPreview && <div className="mt-2 flex items-center gap-2"><div className="h-10 border border-zinc-200 rounded-xl bg-white px-3 grid place-items-center"><img src={logoPreview} alt="Store logo" className="h-7 w-auto object-contain" /></div><span className="text-xs text-zinc-500">Live logo preview</span></div>}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-zinc-200 p-4">
+        <h3 className="font-black text-sm">Delivery fees (KES)</h3>
+        <p className="text-xs text-zinc-500 mt-1">Charged at checkout and added to the order total on the server. Collection is always free. Use Other areas for places not listed.</p>
+        <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-3">
+          {FEE_CITIES.map(city=>(
+            <label key={city} className="text-xs font-bold text-zinc-600">{city === 'Default' ? 'Other areas' : city}
+              <input value={form.fees?.[city] ?? DEFAULT_FEES[city] ?? ''} onChange={e=> setFee(city, e.target.value)} inputMode="numeric" disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" />
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {err && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{err}</div>}
+      {ok && <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl p-3 text-xs font-bold">{ok}</div>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button onClick={save} disabled={saving || !canWrite} className="bg-[#12161F] text-white px-5 py-2.5 rounded-full text-sm font-black disabled:opacity-50">{saving ? 'Saving...' : 'Save store settings'}</button>
+        <button onClick={load} className="border border-zinc-200 bg-white px-4 py-2.5 rounded-full text-sm font-bold">Reload saved values</button>
+        {!canWrite && <span className="text-xs text-zinc-500">You have read-only access. Ask the owner for store:write to change settings.</span>}
+      </div>
+      <div className="bg-zinc-900 text-white rounded-2xl p-4 text-xs">
+        <b>Where these values are used:</b> email and WhatsApp in the footer, header and product pages; the address on the collection option; delivery fees at checkout and in the order total; the logo in the header and footer.
       </div>
     </div>
   )
@@ -1284,13 +1484,8 @@ export default function AdminSystem(){
           {active==='store' && (
             <>
             <h1 className="text-xl font-black">Store Settings</h1>
-            <div className="mt-4 bg-white rounded-2xl border border-zinc-200 p-4">
-              <table className="w-full text-sm"><thead className="bg-zinc-50"><tr className="text-xs text-left text-zinc-500"><th className="p-3">Key</th><th className="p-3">Value</th><th className="p-3">Description</th></tr></thead><tbody>
-                {siteSettings.map((s:any)=>(<tr key={s.id} className="border-t"><td className="p-3 font-mono font-bold text-xs">{s.key}</td><td className="p-3 text-xs">{s.value}</td><td className="p-3 text-xs text-zinc-500">{s.description}</td></tr>))}
-              </tbody></table>
-            </div>
-            <div className="mt-4 bg-zinc-900 text-white rounded-2xl p-4 text-xs">
-              <b>Store configuration</b> — controlled via <b>store:write</b> permission. Changes are audited. Service-role never exposed to browser.
+            <div className="mt-4">
+              <StoreSettingsManager canWrite={hasPerm('store:write')} onSaved={()=> fetchData()} />
             </div>
             </>
           )}
