@@ -39,6 +39,53 @@ const ALL_MODULES = [
 
 function formatKES(n:number){ return new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',maximumFractionDigits:0}).format(n)}
 
+// ---- Drafts and session cache ---------------------------------------------
+// Leaving the admin page used to lose every unsaved form: the screen was
+// removed from the page, its state went with it, and returning ran the full
+// "VERIFYING SESSION" check again. Two things fix that:
+//   1. App.tsx keeps this screen mounted (hidden) while you visit other
+//      pages, so state survives a round trip.
+//   2. Drafts below auto-save to this browser, so even a full page reload
+//      or a closed tab brings the work back where you left it.
+const DRAFT_KEYS = {
+  product: 'scorptec_admin_draft_product',
+  project: 'scorptec_admin_draft_project',
+  collection: 'scorptec_admin_draft_collection',
+  settings: 'scorptec_admin_draft_settings',
+} as const
+
+function readDraft<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch { return null }
+}
+
+function writeDraft(key: string, value: unknown) {
+  try {
+    if (value === null || value === undefined) localStorage.removeItem(key)
+    else localStorage.setItem(key, JSON.stringify(value))
+  } catch { /* full or blocked storage: the form still works in memory */ }
+}
+
+/** Is a saved draft worth restoring? (Anything beyond a blank form.) */
+function draftHasContent(form: any): boolean {
+  if (!form || typeof form !== 'object') return false
+  const skip = new Set(['id', 'subcategories', 'is_featured'])
+  return Object.entries(form).some(([key, value]) => {
+    if (skip.has(key)) return false
+    if (Array.isArray(value)) return value.length > 0
+    return String(value ?? '').trim() !== ''
+  })
+}
+
+// The last verified admin session, kept in memory for this tab. When the
+// admin is kept mounted the state is already there; this cache covers a
+// fast remount so the spinner does not flash. The server still checks the
+// token on every data fetch, so this never grants access on its own.
+const sessionCache: { user: any; membership: any; permissions: string[]; at: number } = { user: null, membership: null, permissions: [], at: 0 }
+
+
 function CollectionsManager(){
   const [cols,setCols]=useState<any[]>([])
   const [loading,setLoading]=useState(true)
@@ -46,6 +93,7 @@ function CollectionsManager(){
   const [slug,setSlug]=useState('')
   const [desc,setDesc]=useState('')
   const [editing,setEditing]=useState<any>(null)
+  const [collectionDraftRestored,setCollectionDraftRestored]=useState(false)
   const [products,setProducts]=useState<any[]>([])
   const [selectedCol,setSelectedCol]=useState<any>(null)
   const [colProducts,setColProducts]=useState<any[]>([])
@@ -63,7 +111,23 @@ function CollectionsManager(){
     const list = Array.isArray(j)? j : (j.data||[])
     setProducts(list)
   }
-  useEffect(()=>{ fetchCols(); fetchProducts() },[])
+  useEffect(()=>{
+    fetchCols(); fetchProducts()
+    const draft = readDraft<any>(DRAFT_KEYS.collection)
+    if (draft) {
+      if (draft.name) setName(draft.name)
+      if (draft.slug) setSlug(draft.slug)
+      if (draft.description) setDesc(draft.description)
+      if (draft.coverUrl) setCoverUrl(draft.coverUrl)
+      if (draft.editing) setEditing(draft.editing)
+      if (draft.name || draft.slug || draft.description || draft.coverUrl || draft.editing) setCollectionDraftRestored(true)
+    }
+    // runs once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[])
+  useEffect(()=>{
+    writeDraft(DRAFT_KEYS.collection, { name, slug, description: desc, coverUrl, editing })
+  },[name, slug, desc, coverUrl, editing])
   const create=async()=>{
     if(!name||!slug) return alert('Name and slug required')
     const token=(await supabase.auth.getSession()).data.session?.access_token
@@ -71,7 +135,7 @@ function CollectionsManager(){
     const r=await fetch('/api/collections',{method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({ name, slug, description: desc, cover_image_path: coverPath, is_active: true })})
     const j=await r.json()
     if(!r.ok) alert(j.error)
-    else { setName(''); setSlug(''); setDesc(''); setCoverUrl(''); fetchCols() }
+    else { writeDraft(DRAFT_KEYS.collection, null); setCollectionDraftRestored(false); setName(''); setSlug(''); setDesc(''); setCoverUrl(''); fetchCols() }
   }
   const updateCol=async(col:any, updates:any)=>{
     const token=(await supabase.auth.getSession()).data.session?.access_token
@@ -79,7 +143,7 @@ function CollectionsManager(){
     const r=await fetch('/api/collections',{method:'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({ id: col.id, ...updates, cover_image_path: coverPath })})
     const j=await r.json()
     if(!r.ok) alert(j.error)
-    else { setEditing(null); fetchCols() }
+    else { writeDraft(DRAFT_KEYS.collection, null); setCollectionDraftRestored(false); setEditing(null); fetchCols() }
   }
   const removeCol=async(id:number)=>{
     if(!confirm('Delete collection?')) return
@@ -118,6 +182,7 @@ function CollectionsManager(){
     <div className="space-y-4">
       <div className="bg-white rounded-2xl border border-zinc-200 p-4">
         <h3 className="font-semibold text-sm">Create Collection</h3>
+        {collectionDraftRestored && <p className="text-[11px] text-zinc-500 mt-1">Restored your unsaved collection draft. It auto-saves in this browser as you type.</p>}
         <div className="grid md:grid-cols-2 gap-3 mt-3">
           <input placeholder="Name" value={name} onChange={e=>{ setName(e.target.value); setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')) }} className="border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
           <input placeholder="Slug" value={slug} onChange={e=>setSlug(e.target.value)} className="border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
@@ -148,7 +213,7 @@ function CollectionsManager(){
               </div>
               <div className="flex gap-1">
                 {editing?.id===c.id ? (
-                  <><button onClick={()=>updateCol(c, { name: editing.name, description: editing.description })} className="text-xs bg-emerald-600 text-white px-3 py-1 rounded-full">Save</button><button onClick={()=>setEditing(null)} className="text-xs border px-3 py-1 rounded-full">Cancel</button></>
+                  <><button onClick={()=>updateCol(c, { name: editing.name, description: editing.description })} className="text-xs bg-emerald-600 text-white px-3 py-1 rounded-full">Save</button><button onClick={()=>{ if (!confirm('Discard your unsaved changes to this collection?')) return; writeDraft(DRAFT_KEYS.collection, null); setCollectionDraftRestored(false); setEditing(null) }} className="text-xs border px-3 py-1 rounded-full">Discard</button></>
                 ) : (
                   <><button onClick={()=>setEditing(c)} className="text-xs border px-3 py-1 rounded-full">Edit</button><button onClick={()=>updateCol(c, { is_active: !c.is_active })} className={`text-xs px-3 py-1 rounded-full ${c.is_active?'bg-amber-50 border border-amber-200 text-amber-700':'bg-emerald-50 border border-emerald-200 text-emerald-700'}`}>{c.is_active?'Unpublish':'Publish'}</button><button onClick={()=>openProducts(c)} className="text-xs bg-white border px-3 py-1 rounded-full">Products</button><button onClick={()=>removeCol(c.id)} className="text-xs bg-red-50 border border-red-200 text-red-700 px-3 py-1 rounded-full">Delete</button></>
                 )}
@@ -342,7 +407,7 @@ const BLANK_PRODUCT = {
 
 function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWrite:boolean; onSaved:()=>void }){
   const [open, setOpen] = useState(false)
-  const [form, setForm] = useState<any>(BLANK_PRODUCT)
+  const [form, setForm] = useState<any>(()=> readDraft<any>(DRAFT_KEYS.product) || BLANK_PRODUCT)
   const [group, setGroup] = useState(TAXONOMY[0].slug)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string|null>(null)
@@ -351,6 +416,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
   const show = products.filter((p:any)=> !q || String(p.name||'').toLowerCase().includes(q.toLowerCase()))
 
   const startAdd = ()=>{
+    writeDraft(DRAFT_KEYS.product, null)
     setForm({ ...BLANK_PRODUCT, subcategories: [] })
     setGroup(TAXONOMY[0].slug); setErr(null); setOpen(true)
   }
@@ -367,6 +433,23 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
     })
     setErr(null); setOpen(true)
   }
+  // Draft auto-save: every keystroke is kept in this browser.
+  useEffect(()=>{
+    if (draftHasContent(form)) writeDraft(DRAFT_KEYS.product, form)
+  },[form])
+  useEffect(()=>{
+    const draft = readDraft<any>(DRAFT_KEYS.product)
+    if (draft && draftHasContent(draft)) {
+      setForm(draft)
+      const subsOf = Array.isArray(draft.subcategories) ? draft.subcategories : []
+      const hit = TAXONOMY.find(g=> g.subs.some(s=> subsOf.includes(s.name)))
+      if (hit) setGroup(hit.slug)
+      setOpen(true)
+    }
+    // runs once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[])
+
   const toggleSub = (name:string)=>{
     setForm((f:any)=> ({ ...f, subcategories: f.subcategories.includes(name) ? f.subcategories.filter((s:string)=> s!==name) : [...f.subcategories, name] }))
   }
@@ -394,6 +477,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
     const j = await r.json().catch(()=> ({}))
     setSaving(false)
     if (!r.ok) { setErr(j.error || 'Save failed'); return }
+    writeDraft(DRAFT_KEYS.product, null)
     setOpen(false); setForm(BLANK_PRODUCT); onSaved()
   }
   const remove = async (p:any)=>{
@@ -418,6 +502,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
       {open && (
         <div className="bg-white rounded-2xl border border-zinc-200 p-4">
           <h3 className="font-black text-sm">{form.id ? `Edit product - ${form.name}` : 'New product'}</h3>
+          {draftHasContent(form) && <p className="text-[11px] text-zinc-500 mt-1">Draft auto-saved in this browser. Leave the page or reload and it will be here when you return. “Discard draft” clears it.</p>}
           <div className="mt-3 grid md:grid-cols-2 gap-3">
             <label className="text-xs font-bold text-zinc-600">Product name<input value={form.name} onChange={e=> setForm({ ...form, name:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="HP EliteBook 840 G8" /></label>
             <label className="text-xs font-bold text-zinc-600">Brand<input value={form.brand} onChange={e=> setForm({ ...form, brand:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="HP" /></label>
@@ -446,7 +531,7 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
           {err && <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{err}</div>}
           <div className="mt-3 flex gap-2">
             <button onClick={save} disabled={saving || !canWrite} className="bg-[#12161F] text-white px-5 py-2.5 rounded-full text-sm font-black disabled:opacity-50">{saving ? 'Saving...' : form.id ? 'Save changes' : 'Add product'}</button>
-            <button onClick={()=> setOpen(false)} className="border border-zinc-200 px-5 py-2.5 rounded-full text-sm font-bold">Cancel</button>
+            <button onClick={()=>{ if (draftHasContent(form) && !confirm('Discard your unsaved changes to this product?')) return; writeDraft(DRAFT_KEYS.product, null); setOpen(false) }} className="border border-zinc-200 px-5 py-2.5 rounded-full text-sm font-bold">Discard draft</button>
           </div>
         </div>
       )}
@@ -491,10 +576,12 @@ function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWri
 // ---- Our Work editor -------------------------------------------------------
 
 const BLANK_PROJECT = { id:0, title:'', category:'', client:'', completed_at:'', description:'', image:'', tags:'' }
+let projectDraftRead = false
 
 function ProjectsManager({ canWrite }:{ canWrite:boolean }){
   const [list, setList] = useState<any[]>([])
   const [form, setForm] = useState<any>(BLANK_PROJECT)
+  const [draftRestored, setDraftRestored] = useState(false)
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string|null>(null)
@@ -509,7 +596,20 @@ function ProjectsManager({ canWrite }:{ canWrite:boolean }){
   }
   useEffect(()=>{ load() },[])
 
-  const startAdd = ()=>{ setForm(BLANK_PROJECT); setErr(null); setOpen(true) }
+  // Draft auto-save for Our Work (same pattern as products).
+  useEffect(()=>{
+    if (open && draftHasContent(form)) writeDraft(DRAFT_KEYS.project, form)
+  },[form, open])
+  useEffect(()=>{
+    if (projectDraftRead) return
+    projectDraftRead = true
+    const draft = readDraft<any>(DRAFT_KEYS.project)
+    if (draft && draftHasContent(draft)) { setForm(draft); setOpen(true); setDraftRestored(true) }
+    // runs once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[])
+
+  const startAdd = ()=>{ writeDraft(DRAFT_KEYS.project, null); setDraftRestored(false); setForm(BLANK_PROJECT); setErr(null); setOpen(true) }
   const startEdit = (p:any)=>{
     setForm({
       id: p.id, title: p.title || '', category: p.category || '', client: p.client || '',
@@ -538,6 +638,7 @@ function ProjectsManager({ canWrite }:{ canWrite:boolean }){
     const j = await r.json().catch(()=> ({}))
     setSaving(false)
     if (!r.ok) { setErr(j.error || 'Save failed'); return }
+    writeDraft(DRAFT_KEYS.project, null); setDraftRestored(false)
     setOpen(false); setForm(BLANK_PROJECT); load()
   }
   const remove = async (p:any)=>{
@@ -574,7 +675,8 @@ function ProjectsManager({ canWrite }:{ canWrite:boolean }){
           {err && <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{err}</div>}
           <div className="mt-3 flex gap-2">
             <button onClick={save} disabled={saving || !canWrite} className="bg-[#12161F] text-white px-5 py-2.5 rounded-full text-sm font-black disabled:opacity-50">{saving ? 'Saving...' : form.id ? 'Save changes' : 'Add work'}</button>
-            <button onClick={()=> setOpen(false)} className="border border-zinc-200 px-5 py-2.5 rounded-full text-sm font-bold">Cancel</button>
+            <button onClick={()=>{ if (draftHasContent(form) && !confirm('Discard your unsaved changes to this work item?')) return; writeDraft(DRAFT_KEYS.project, null); setDraftRestored(false); setOpen(false) }} className="border border-zinc-200 px-5 py-2.5 rounded-full text-sm font-bold">Discard draft</button>
+            {draftRestored && <span className="self-center text-[11px] text-zinc-500">Restored draft — auto-saved in this browser.</span>}
           </div>
         </div>
       )}
@@ -674,6 +776,7 @@ const FEE_CITIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Defaul
 function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:()=>void }){
   const [form, setForm] = useState<any>(null)
   const [logoPreview, setLogoPreview] = useState('')
+  const [draftRestored, setDraftRestored] = useState(false)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string|null>(null)
   const [ok, setOk] = useState<string|null>(null)
@@ -695,8 +798,18 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
       fees: { ...parsed.fees },
     })
     setLogoPreview(parsed.logoUrl)
+    const draft = readDraft<any>(DRAFT_KEYS.settings)
+    if (draft && draftHasContent(draft)) {
+      setForm((f:any)=> ({ ...f, ...draft, fees: { ...f.fees, ...(draft.fees || {}) } }))
+      if (draft.logo_url) setLogoPreview(draft.logo_url)
+      setDraftRestored(true)
+    }
   }
-  useEffect(()=>{ load() },[])
+  useEffect(()=>{
+    // Auto-save every change as a draft in this browser.
+    if (form && draftHasContent(form)) writeDraft(DRAFT_KEYS.settings, form)
+  },[form])
+    useEffect(()=>{ load() },[])
 
   const set = (key:string, value:any)=> setForm((f:any)=> ({ ...f, [key]: value }))
   const setFee = (city:string, value:string)=> setForm((f:any)=> ({ ...f, fees: { ...f.fees, [city]: value } }))
@@ -731,6 +844,7 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
       })
       const j = await r.json().catch(()=> ({}))
       if (!r.ok) { setErr(j.error || 'Save failed'); return }
+      writeDraft(DRAFT_KEYS.settings, null); setDraftRestored(false)
       setOk('Saved. The shop now uses these values. Open the shop to see them.')
       onSaved()
     } catch (e:any) { setErr(e.message || 'Save failed') }
@@ -751,6 +865,7 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
       <div className="bg-white rounded-2xl border border-zinc-200 p-4">
         <h3 className="font-black text-sm">Shop details</h3>
         <p className="text-xs text-zinc-500 mt-1">These values appear on the shop, in the footer, on product pages and at checkout. Save once and every page updates.</p>
+        {draftRestored && <p className="text-[11px] text-amber-700 mt-1">You have unsaved changes restored from last time. They auto-save in this browser — press Save to apply them.</p>}
         <div className="mt-3 grid md:grid-cols-2 gap-3">
           {field('Store name', 'store_name')}
           {field('Shop email', 'email', 'Used for order emails, the footer and bulk quotes.')}
@@ -800,7 +915,7 @@ export default function AdminSystem(){
   const [permissions,setPermissions]=useState<string[]>([])
   const [roles,setRoles]=useState<Role[]>([])
   const [perms,setPerms]=useState<Perm[]>([])
-  const [loading,setLoading]=useState(true)
+  const [loading,setLoading]=useState(()=> !sessionCache.user)
   const [authMode,setAuthMode]=useState<'login'|'recover'>('login')
   const [email,setEmail]=useState('')
   const [password,setPassword]=useState('')
@@ -842,7 +957,10 @@ export default function AdminSystem(){
   const pendingInvs = invitations.filter((i:any)=> i.status==='pending')
 
   const checkSession = async () => {
-    setLoading(true); setError(null)
+    // Already verified this tab: show the dashboard straight away and let
+    // the background check below confirm the session. No spinner, no reset.
+    if (!sessionCache.membership) setLoading(true)
+    setError(null)
     try {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) return
@@ -864,6 +982,7 @@ export default function AdminSystem(){
       // Email and password only. No second factor is required.
       setMembership(j.membership)
       setPermissions(j.permissions || [])
+      sessionCache.user = session.user; sessionCache.membership = j.membership; sessionCache.permissions = j.permissions || []; sessionCache.at = Date.now()
       setRoles([]) // will fetch later
     } catch (e:any) {
       // A failed request used to leave the page on the spinner for ever.
@@ -874,11 +993,21 @@ export default function AdminSystem(){
   }
 
   useEffect(()=>{
+    if (sessionCache.user && sessionCache.membership) {
+      setUser(sessionCache.user)
+      setMembership(sessionCache.membership)
+      setPermissions(sessionCache.permissions)
+      setLoading(false)
+    }
     checkSession()
     const { data:{subscription} } = supabase.auth.onAuthStateChange(async (_e, session)=>{
       if (session) {
-        setUser(session.user); checkSession()
-      } else { setUser(null); setMembership(null); setPermissions([]) }
+        // Token refreshes fire this too. Only re-verify when the account
+        // changes, so a background refresh never resets the screen.
+        const sameUser = sessionCache.user?.id === session.user.id && !!sessionCache.membership
+        setUser(session.user)
+        if (!sameUser) checkSession()
+      } else { sessionCache.user = null; sessionCache.membership = null; sessionCache.permissions = []; setUser(null); setMembership(null); setPermissions([]) }
     })
     return ()=> subscription.unsubscribe()
   },[])
@@ -936,6 +1065,19 @@ export default function AdminSystem(){
     })
   }
   useEffect(()=>{ if(membership) fetchData() },[membership])
+  // Warn before closing or reloading the tab with unsaved form work.
+  useEffect(()=>{
+    const warn = (e: BeforeUnloadEvent) => {
+      const dirty = ['product', 'project', 'collection', 'settings'].some((k) => {
+        const d = readDraft<any>(DRAFT_KEYS[k as keyof typeof DRAFT_KEYS])
+        return !!d && draftHasContent(k === 'collection' ? { ...d, ...{ editing: d.editing ? { name: d.editing.name, description: d.editing.description } : '' } } : d) ||
+          (k === 'collection' && !!d && !!(d.editing || d.name || d.description || d.coverUrl))
+      })
+      if (dirty) { e.preventDefault(); e.returnValue = '' }
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  },[])
 
   const handleLogin = async (e:any)=>{
     e.preventDefault(); setError(null)
@@ -973,7 +1115,7 @@ export default function AdminSystem(){
     if (error) setError(error.message); else setMsg('Verification email sent. Check your inbox and spam.')
   }
   const handleLogout = async ()=>{
-    await supabase.auth.signOut(); setUser(null); setMembership(null); setPermissions([]); setAuthMode('login')
+    await supabase.auth.signOut(); sessionCache.user = null; sessionCache.membership = null; sessionCache.permissions = []; setUser(null); setMembership(null); setPermissions([]); setAuthMode('login'); setLoading(false)
   }
 
   // Staff actions

@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
-import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, useNavigate, useParams, useLocation } from 'react-router-dom'
 import {
   Search, ShoppingCart, Heart, GitCompare, Menu, X, SlidersHorizontal,
   Star, ShieldCheck, Truck, Package, Award, Monitor, Smartphone,
@@ -2153,6 +2153,7 @@ export default function App(){
   return (
     <StoreSettingsProvider>
     <BrowserRouter>
+      <AdminKeepAlive />
       <Routes>
         <Route path="/" element={<HomePage/>} />
         <Route path="/shop" element={<ShopPage/>} />
@@ -2166,10 +2167,28 @@ export default function App(){
         <Route path="/computer-finder" element={<ComputerFinder/>} />
         <Route path="/compare" element={<div className="max-w-[1000px] mx-auto p-4 lg:p-6"><h1 className="text-lg font-semibold mb-4">Interactive Component Comparisons</h1><ComparisonEngine /></div>} />
         <Route path="/upgrade" element={<div className="max-w-[1000px] mx-auto p-4 lg:p-6"><h1 className="text-lg font-semibold mb-4">Hardware Upgrade Guidance</h1><UpgradeGuidance /></div>} />
-        <Route path="/admin" element={<AdminSystem/>} />
-        <Route path="/admin/web-design-enquiries" element={<AdminSystem/>} />
+        <Route path="/admin" element={<span />} />
+        <Route path="/admin/web-design-enquiries" element={<span />} />
       </Routes>
     </BrowserRouter>
     </StoreSettingsProvider>
+  )
+}
+
+/**
+ * Keeps the admin screen mounted while you visit the shop, so leaving and
+ * coming back does not restart the session check or lose unsaved form work.
+ * The admin is hidden with display:none off the admin routes and hidden from
+ * assistive tech; it is only ever visible on /admin and
+ * /admin/web-design-enquiries. Its drafts are also saved in the browser, so a
+ * full reload still restores them.
+ */
+function AdminKeepAlive(){
+  const { pathname } = useLocation()
+  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+  return (
+    <div hidden={!isAdmin} aria-hidden={!isAdmin} style={isAdmin ? undefined : { display: 'none' }}>
+      <AdminSystem />
+    </div>
   )
 }
