@@ -168,21 +168,33 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
 
   const fetchProducts=async()=>{
     setLoading(true); setFetchError(null)
-    try{
+    // The catalogue read is one server request. A slow first start or a
+    // dropped connection used to leave the shop empty with no way back, so
+    // wait longer than the old 8 seconds and retry twice before giving up.
+    // A 499 means the client closed the request early, so a retry works.
+    let lastErr:any = null
+    for(let attempt=0; attempt<3; attempt++){
       const controller = new AbortController()
-      const timeout = setTimeout(()=> controller.abort(), 8000)
-      const r=await fetch('/api/products?limit=100', { signal: controller.signal })
-      clearTimeout(timeout)
-      if(!r.ok) throw new Error(`Database response ${r.status}`)
-      const d=await r.json()
-      const list = Array.isArray(d) ? d : (d.data || [])
-      if(Array.isArray(list)) setProducts(list)
-      else setFetchError('Invalid catalogue response')
-    }catch(e:any){
-      console.error(e)
-      if(e.name==='AbortError') setFetchError('Slow database response — please retry')
-      else setFetchError(e.message || 'Failed to load catalogue')
-    } finally { setLoading(false) }
+      const timeout = setTimeout(()=> controller.abort(), 20000)
+      try{
+        const r=await fetch('/api/products?limit=100', { signal: controller.signal })
+        clearTimeout(timeout)
+        if(!r.ok) throw new Error(`Catalogue load failed (status ${r.status})`)
+        const d=await r.json()
+        const list = Array.isArray(d) ? d : (d.data || [])
+        if(!Array.isArray(list)) throw new Error('Invalid catalogue response')
+        setProducts(list); setFetchError(null); setLoading(false); return
+      }catch(e:any){
+        lastErr=e
+        clearTimeout(timeout)
+        if(attempt<2) await new Promise(res=>setTimeout(res, 800*(attempt+1)))
+      }
+    }
+    console.error(lastErr)
+    if(lastErr?.name==='AbortError') setFetchError('The catalogue took too long to load. Tap retry to try again.')
+    else if(lastErr?.message) setFetchError(lastErr.message)
+    else setFetchError('Failed to load catalogue')
+    setLoading(false)
   }
   useEffect(()=>{ fetchProducts()
     fetch('/api/projects').then(r=>r.json()).then(d=>Array.isArray(d)&&setProjects(d)).catch(()=>{})

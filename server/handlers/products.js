@@ -22,9 +22,14 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
+      // Short cache: a visitor still sees current prices (max 60s old) and
+      // Vercel can serve most catalogue reads without waking the server,
+      // which is what produced the intermittent 499 "client closed" errors.
       const { q, category, limit, offset, page, pageSize, sort } = req.query;
       let query = supabase.from('products').select('*', { count: 'exact' });
-
+      res.setHeader('Cache-Control', req.headers?.authorization
+        ? 'private, no-store'
+        : 'public, s-maxage=60, stale-while-revalidate=300');
       if (q) {
         // Strip characters that would break out of the PostgREST `or` filter.
         const safe = String(q).replace(/[,()\\%*]/g, ' ').trim().slice(0, 80);

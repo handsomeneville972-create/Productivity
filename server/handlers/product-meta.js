@@ -57,15 +57,36 @@ function absoluteUrl(value) {
   return v.startsWith('http') ? v : `${SITE}${v.startsWith('/') ? v : `/${v}`}`;
 }
 
+/**
+ * Full product label without the brand repeated. Most product names already
+ * start with the brand ("HP EliteBook 840 G8"), so prefixing the brand field
+ * again reads "HP HP EliteBook 840 G8". Brands repeat only when the name
+ * does not already start with them, case-insensitively.
+ */
+export function productTitle(product) {
+  const name = String(product?.name || '').trim();
+  const brand = String(product?.brand || '').trim();
+  if (!name) return brand;
+  if (!brand) return name;
+  return name.toLowerCase().startsWith(brand.toLowerCase()) ? name : `${brand} ${name}`;
+}
+
+/** Standard description line used in the title, meta description and schema. */
+export function productPerfLine(product) {
+  return `${productTitle(product)} — ${[product.processor, product.ram, product.storage, product.graphics].filter(Boolean).join(' ')}`
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** Must match the SEO effect in src/pages/ProductDetailPage.tsx exactly. */
 export function productSeo(product, slug) {
-  const perf = `${product.brand || ''} ${product.name || ''} — ${product.processor || ''} ${product.ram || ''} ${product.storage || ''} ${product.graphics || ''}`.replace(/\s+/g, ' ').trim();
+  const perf = productPerfLine(product);
   const price = product.original_price && product.original_price > product.price
     ? `${formatKES(product.price)} (was ${formatKES(product.original_price)})`
     : formatKES(product.price);
   const desc = `${perf}. Condition: ${product.condition || ''}. ${price}. ${product.stock > 0 ? `${product.stock} in stock` : 'Currently out of stock'}. ${product.warranty_months}-month warranty, Paystack (KES) and countrywide delivery from SCORPTEC, Westlands, Nairobi.`;
   return {
-    title: `${product.brand ? `${product.brand} ` : ''}${product.name} for sale in Kenya — ${desc.slice(0, 60)}`,
+    title: `${productTitle(product)} for sale in Kenya — ${desc.slice(0, 60)}`,
     description: desc.slice(0, 300),
     path: `/product/${slug}`,
     image: absoluteUrl(product.image) || undefined,
@@ -87,7 +108,7 @@ export function productSchema(product, slug) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    description: product.description || `${product.brand || ''} ${product.name || ''} — ${[product.processor, product.ram, product.storage, product.graphics].filter(Boolean).join(', ')}`.trim(),
+    description: product.description || productPerfLine(product),
     image: images,
     ...(product.sku ? { sku: product.sku } : {}),
     ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),

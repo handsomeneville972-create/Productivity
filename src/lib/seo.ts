@@ -14,6 +14,35 @@ export function applySeoEffect(input: SeoInput = {}): () => void {
   return applySeo(input)
 }
 
+/**
+ * Full product label without the brand repeated. Most product names already
+ * start with the brand ("HP EliteBook 840 G8"), so prefixing the brand field
+ * again reads "HP HP EliteBook 840 G8". The server copy of this helper lives
+ * in server/handlers/product-meta.js; keep the two in step.
+ */
+export function productTitle(product: { name?: string; brand?: string } | null | undefined): string {
+  const name = String(product?.name || '').trim()
+  const brand = String(product?.brand || '').trim()
+  if (!name) return brand
+  if (!brand) return name
+  return name.toLowerCase().startsWith(brand.toLowerCase()) ? name : `${brand} ${name}`
+}
+
+/** Standard description line used in the title, meta description and schema. */
+export function productPerfLine(product: {
+  name?: string
+  brand?: string
+  processor?: string
+  ram?: string
+  storage?: string
+  graphics?: string
+}): string {
+  const specs = [product.processor, product.ram, product.storage, product.graphics].filter(Boolean).join(' ')
+  return specs
+    ? `${productTitle(product)} — ${specs}`.replace(/\s+/g, ' ').trim()
+    : productTitle(product)
+}
+
 export const DEFAULT_TITLE =
   'SCORPTEC — an association of C. Levi Company | Laptops, Components & IT Services Kenya'
 export const DEFAULT_DESCRIPTION =

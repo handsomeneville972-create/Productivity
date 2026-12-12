@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Heart, GitCompare, ShoppingCart, MessageCircle, Star, Truck, Package, ShieldCheck, ChevronLeft, ChevronRight, X, Plus, Minus, Check, ClipboardList, ArrowRight, Eye } from 'lucide-react'
 import supabase from '../lib/supabase'
-import { applySeo, SITE_URL } from '../lib/seo'
+import { applySeo, SITE_URL, productTitle, productPerfLine } from '../lib/seo'
 
 type Product = {
   id: number; name: string; brand: string; category: string; price: number; original_price: number | null; condition: string; processor: string; ram: string; storage: string; graphics: string; availability: string; stock: number; is_featured: boolean; image: string; images?: string[]; rating: number; warranty_months: number; description: string; sku?: string; condition_grade?: string; condition_description?: string; variants?: any[]
@@ -29,13 +29,13 @@ export default function ProductDetailPage(){
   // Search and share tags for this product, set once the product has loaded.
   useEffect(()=>{
     if(!product) return
-    const perf = `${product.brand} ${product.name} — ${product.processor||''} ${product.ram||''} ${product.storage||''} ${product.graphics||''}`.replace(/\s+/g,' ').trim()
+    const perf = productPerfLine(product)
     const price = product.original_price && product.original_price>product.price
       ? `${formatKES(product.price)} (was ${formatKES(product.original_price)})`
       : formatKES(product.price)
     const desc = `${perf}. Condition: ${product.condition}. ${price}. ${product.stock>0 ? `${product.stock} in stock` : 'Currently out of stock'}. ${product.warranty_months}-month warranty, Paystack (KES) and countrywide delivery from SCORPTEC, Westlands, Nairobi.`
     return applySeo({
-      title: `${product.brand ? `${product.brand} ` : ''}${product.name} for sale in Kenya — ${desc.slice(0, 60)}`,
+      title: `${productTitle(product)} for sale in Kenya — ${desc.slice(0, 60)}`,
       description: desc.slice(0, 300),
       path: `/product/${slug}`,
       image: product.image || undefined,
@@ -300,7 +300,7 @@ export default function ProductDetailPage(){
           "@context": "https://schema.org",
           "@type": "Product",
           name: product.name,
-          description: product.description || `${product.brand} ${product.name} — ${[product.processor, product.ram, product.storage, product.graphics].filter(Boolean).join(', ')}`,
+          description: product.description || productPerfLine(product),
           image: [product.image, ...((product as any).images || [])].filter(Boolean),
           ...(product.sku ? { sku: product.sku } : {}),
           ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
