@@ -15,6 +15,7 @@ import enquiries from '../server/handlers/enquiries.js';
 import health from '../server/handlers/health.js';
 import orders from '../server/handlers/orders.js';
 import products from '../server/handlers/products.js';
+import productMeta from '../server/handlers/product-meta.js';
 import projects from '../server/handlers/projects.js';
 import quotations from '../server/handlers/quotations.js';
 import sitemap from '../server/handlers/sitemap.js';
@@ -41,6 +42,7 @@ const routes = {
   health,
   orders,
   products,
+  'product-meta': productMeta,
   projects,
   quotations,
   sitemap,

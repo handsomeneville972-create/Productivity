@@ -633,8 +633,10 @@ export default function AdminSystem(){
   const [editPerms,setEditPerms]=useState<string[]>([])
 
   const hasPerm = (k:string) => membership?.is_owner || permissions.includes(k) || permissions.includes(k.replace(':read',':write'))
-  const isProtectedEmail = (e:string)=> ['scorptec.comps@gmail.com','hamanasi.support@gmail.com'].includes((e||'').toLowerCase())
-  const isSuperAdmin = membership?.is_owner || membership?.admin_roles?.name==='Super Admin' || membership?.admin_roles?.name==='Owner' || isProtectedEmail(membership?.email||'')
+  // Super Admin is decided by the server-assigned role only. The login email
+  // addresses are never shown in this bundle: hard-coding them here would leak
+  // the admin identities to anyone who opens the page source.
+  const isSuperAdmin = membership?.is_owner || membership?.admin_roles?.name==='Super Admin' || membership?.admin_roles?.name==='Owner'
   const activeMembers = members.filter((m:any)=> !m.is_suspended)
   const revokedMembers = members.filter((m:any)=> m.is_suspended)
   const pendingInvs = invitations.filter((i:any)=> i.status==='pending')
@@ -831,8 +833,8 @@ export default function AdminSystem(){
                 <h1 className="font-black text-lg">Administrator Sign In</h1>
                 <p className="text-xs text-zinc-500 mt-1">Email + password - Verified email required</p>
                 <form onSubmit={handleLogin} className="space-y-3 mt-5">
-                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">EMAIL</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#12161F]" placeholder="you@scorptec.shop"/></div>
-                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">PASSWORD</label><div className="mt-1 flex items-center gap-2 border border-zinc-200 rounded-full px-4 py-3 focus-within:border-[#12161F]"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPass?'text':'password'} required className="flex-1 outline-none text-sm" placeholder="--------"/><button type="button" onClick={()=>setShowPass(!showPass)} className="text-zinc-400">{showPass?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></div>
+                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">EMAIL</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email" autoComplete="username" required className="mt-1 w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#12161F]" placeholder="Enter your admin email"/></div>
+                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">PASSWORD</label><div className="mt-1 flex items-center gap-2 border border-zinc-200 rounded-full px-4 py-3 focus-within:border-[#12161F]"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPass?'text':'password'} autoComplete="current-password" required className="flex-1 outline-none text-sm" placeholder="Enter your password"/><button type="button" onClick={()=>setShowPass(!showPass)} className="text-zinc-400">{showPass?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></div>
                   <button type="submit" className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black hover:bg-black transition">Sign In</button>
                   <button type="button" onClick={()=>setAuthMode('recover')} className="w-full text-xs font-bold text-zinc-600 hover:text-zinc-900">Forgot password? Secure recovery</button>
                   <div className="text-[11px] text-zinc-400 text-center leading-relaxed">Customer accounts do not exist. This identity system is admin-only. Accounts are provisioned by an owner — public sign-up is disabled.</div>
@@ -844,7 +846,7 @@ export default function AdminSystem(){
                 <>
                 <h2 className="font-black">Password Recovery</h2><p className="text-xs text-zinc-500">Secure recovery via verified email. Link expires in 1h.</p>
                 <div className="mt-4 space-y-3">
-                  <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Your admin email" className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm"/>
+                  <input value={email} onChange={e=>setEmail(e.target.value)} type="email" autoComplete="username" placeholder="Enter your admin email" className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm"/>
                   <button onClick={handleRecover} className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black">Send Recovery Link</button>
                   <button onClick={()=>setAuthMode('login')} className="w-full border border-zinc-200 rounded-full py-3 text-sm font-bold">Back to Sign In</button>
                 </div>
@@ -880,8 +882,12 @@ export default function AdminSystem(){
     )
   }
 
-  // Authenticated admin shell
-  const filteredModules = useMemo(()=> ALL_MODULES.filter(m=> hasPerm(m.perm) || membership?.is_owner), [permissions, membership])
+  // Authenticated admin shell. The module list is rule-based, not a hook: it
+  // is recomputed on each render below, after the login return. A useMemo here
+  // would be skipped on the login screen and called on the dashboard, which
+  // throws "Rendered more hooks than during the previous render" and leaves a
+  // blank page right after sign-in.
+  const filteredModules = ALL_MODULES.filter(m=> hasPerm(m.perm) || membership?.is_owner)
 
   return (
     <div className="min-h-screen bg-[#F7F5F1] flex">
@@ -1071,7 +1077,7 @@ export default function AdminSystem(){
             </>
           )}
 
-          {active==='staff' && !isSuperAdmin && <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center"><div className="w-12 h-12 bg-red-100 rounded-full grid place-items-center mx-auto text-red-700"><Lock size={20}/></div><h3 className="font-black mt-3">Super Admin Only</h3><p className="text-sm text-zinc-600 mt-1">This module is restricted to Super Admins (scorptec.comps@gmail.com, hamanasi.support@gmail.com and Owner). Your role: <b>{membership?.admin_roles?.name}</b> cannot access staff management.</p><p className="text-xs text-zinc-500 mt-2">Server enforces same check - direct API calls without Super Admin return 403.</p></div>}
+          {active==='staff' && !isSuperAdmin && <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center"><div className="w-12 h-12 bg-red-100 rounded-full grid place-items-center mx-auto text-red-700"><Lock size={20}/></div><h3 className="font-black mt-3">Super Admin Only</h3><p className="text-sm text-zinc-600 mt-1">This module is restricted to Super Admins and the Owner. Your role: <b>{membership?.admin_roles?.name}</b> cannot access staff management.</p><p className="text-xs text-zinc-500 mt-2">Server enforces same check - direct API calls without Super Admin return 403.</p></div>}
           {active==='staff' && isSuperAdmin && (
             <>
             <div className="flex flex-wrap items-center gap-3 mb-3">
@@ -1130,7 +1136,7 @@ export default function AdminSystem(){
                       const roleName = m.admin_roles?.name || roles.find((r:any)=>r.id===m.role_id)?.name || '-';
                       return (
                       <tr key={m.id} className="border-t hover:bg-zinc-50">
-                        <td className="p-3"><div className="flex items-center gap-2"><div className={`w-8 h-8 rounded-full grid place-items-center text-xs font-black ${isProtectedEmail(m.email)?'bg-amber-400 text-black ring-2 ring-amber-300':'bg-zinc-900 text-white'}`}>{isProtectedEmail(m.email)?<Crown size={12}/>: (m.email[0]||'?').toUpperCase()}</div><div><div className="font-bold text-sm flex items-center gap-1">{m.email.split('@')[0]} {isProtectedEmail(m.email) && <span className="bg-amber-400 text-black text-[10px] px-1 py-0.5 rounded-full font-black">PROTECTED</span>} {m.is_owner && <Crown size={10} className="text-amber-500"/>}</div><div className="text-xs text-zinc-500">{m.email}</div></div></div></td>
+                        <td className="p-3"><div className="flex items-center gap-2"><div className={`w-8 h-8 rounded-full grid place-items-center text-xs font-black ${m.is_owner?'bg-amber-400 text-black ring-2 ring-amber-300':'bg-zinc-900 text-white'}`}>{m.is_owner?<Crown size={12}/>: (m.email[0]||'?').toUpperCase()}</div><div><div className="font-bold text-sm flex items-center gap-1">{m.email.split('@')[0]} {m.is_owner && <span className="bg-amber-400 text-black text-[10px] px-1 py-0.5 rounded-full font-black">PROTECTED</span>} {m.is_owner && <Crown size={10} className="text-amber-500"/>}</div><div className="text-xs text-zinc-500">{m.email}</div></div></div></td>
                         <td className="p-3"><div className="font-bold text-sm">{m.email}</div><div className="text-xs text-zinc-500 font-mono">{m.user_id.slice(0,8)}...</div></td>
                         <td className="p-3"><span className="text-xs bg-zinc-900 text-white px-2 py-1 rounded-full font-bold">{roleName}</span></td>
                         <td className="p-3 text-xs max-w-[180px]"><div className="line-clamp-2">{m.custom_permissions ? (Array.isArray(m.custom_permissions)? m.custom_permissions.join(', '): JSON.stringify(m.custom_permissions)) : <span className="text-zinc-400">Role defaults</span>}</div></td>
@@ -1141,7 +1147,7 @@ export default function AdminSystem(){
                           <button onClick={()=>setViewMember(m)} className="text-xs px-2 py-1 rounded-full border border-zinc-200 bg-white font-bold hover:bg-zinc-50">View Account</button>
                           <button onClick={()=>{ setEditMember(m); setEditRole(m.role_id); setEditPerms(Array.isArray(m.custom_permissions)? m.custom_permissions: []); }} className="text-xs px-2 py-1 rounded-full bg-white border border-zinc-200 font-bold hover:bg-zinc-50">Edit Permissions</button>
                           <button onClick={async()=>{
-                            if(isProtectedEmail(m.email)) return setError('Cannot remove protected Super Admin');
+                            if(roleName==='Super Admin' || roleName==='Owner') return setError('Cannot remove protected Super Admin');
                             if(m.is_owner) return setError('Cannot remove Owner');
                             const ok = confirm(`Remove Access for ${m.email}?\n\nThis will:\n- Set status to Revoked\n- Record revocation date/time and who revoked\n- Remove administrative permissions\n- Revoke active sessions immediately\n- Prevent future dashboard access\n- Preserve historical activity\n\nRevoked can be re-invited with fresh invitation.\n\nConfirm?`);
                             if(!ok) return;

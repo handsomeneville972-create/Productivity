@@ -33,6 +33,18 @@ function setMeta(attr: string, key: string, content: string) {
   el.setAttribute('content', content)
 }
 
+/**
+ * Remove the server-injected product tags (see server/handlers/product-meta.js).
+ * The server puts the product title, description and schema in the raw HTML so
+ * crawlers without JavaScript can read them. When the page unloads, or when the
+ * app sets its own tags, those copies must go or the page would carry two
+ * titles, two descriptions and duplicate schema.
+ */
+function clearServerMeta() {
+  document.head.querySelectorAll('[data-server-meta]').forEach((el) => el.remove())
+  document.head.querySelectorAll('script[data-product-schema], script[data-breadcrumb-schema]').forEach((el) => el.remove())
+}
+
 function setTitle(title: string) {
   document.title = title
   setMeta('property', 'og:title', title)
@@ -67,6 +79,8 @@ export type SeoInput = {
  * Returns a cleanup function that restores the site defaults.
  */
 export function applySeo({ title, description, path, image }: SeoInput = {}): () => void {
+  // Drop any server-injected product tags first so there is only one set.
+  clearServerMeta()
   const fullTitle = title
     ? (title.includes('SCORPTEC') ? title : `${title}${TITLE_SUFFIX}`)
     : DEFAULT_TITLE
@@ -78,6 +92,7 @@ export function applySeo({ title, description, path, image }: SeoInput = {}): ()
     setMeta('name', 'twitter:image', image.startsWith('http') ? image : `${SITE_URL}${image.startsWith('/') ? image : `/${image}`}`)
   }
   return () => {
+    clearServerMeta()
     setTitle(DEFAULT_TITLE)
     setDescription(DEFAULT_DESCRIPTION)
     setCanonical('/')

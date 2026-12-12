@@ -32,6 +32,8 @@ const TOP_FILES = [
   'tsconfig.node.json',
 ];
 const DIRS = ['api', 'server', 'src', 'public'];
+// Serverless entries Vercel must build as functions. api/product-meta.js and
+// api/[...path].js are entry points, not static files to copy.
 
 async function walk(dir, out) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -54,9 +56,13 @@ for (const d of DIRS) {
     paths.push(...list);
   } catch {}
 }
+// Do not upload the serverless entry points as plain files: Vercel builds them
+// from the same paths, and a file copy would shadow the function.
+const FUNCTION_ENTRIES = new Set(['api/product-meta.js', 'api/[...path].js']);
+const uploadPaths = paths.filter((p) => !FUNCTION_ENTRIES.has(p.split(sep).join('/')));
 
 const files = [];
-for (const p of paths) {
+for (const p of uploadPaths) {
   const buf = await readFile(p);
   files.push({ file: p.split(sep).join('/'), data: buf.toString('base64'), encoding: 'base64' });
 }
