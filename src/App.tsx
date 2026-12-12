@@ -450,54 +450,38 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       </header>
 
       {/* HERO — primary value proposition */}
-      <section className="relative overflow-hidden border-b border-[#E4DED2] bg-[#F7F5F1]">
-        <div aria-hidden className="pointer-events-none absolute -top-28 right-[-8%] h-[420px] w-[420px] rounded-full bg-[#FDF0DC] blur-3xl" />
-        <div className="relative max-w-[1440px] mx-auto px-4 lg:px-6 grid lg:grid-cols-[1.02fr_0.98fr] gap-8 lg:gap-12 items-center py-8 lg:py-12">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E4DED2] bg-white px-3 py-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#F8920E]" />
-              <span className="label-mono text-[#5A6068]">Nairobi · Moi Avenue · Since 2014</span>
-            </div>
-            <h1 className="mt-5 text-[34px] leading-[1.02] sm:text-[44px] lg:text-[50px] font-black tracking-[-0.03em] text-[#12161F]">
-              Serious hardware.<br />
-              <span className="relative inline-block">
-                <span className="relative z-10">Straight answers.</span>
-                <span aria-hidden className="absolute left-0 right-0 bottom-1.5 h-3 bg-[#F8920E]/35" />
-              </span>
-            </h1>
-            <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-[#5A6068]">
-              Laptops, desktops, components and repair work — checked by technicians, priced in KES and in stock today. Compare the specs before you spend.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button onClick={()=>document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})} className="inline-flex items-center gap-2 rounded-full bg-[#12161F] hover:bg-[#0B1220] px-6 py-3 text-sm font-bold text-white transition">Shop the catalogue <ArrowRight size={16}/></button>
-              <a href="tel:+254721113717" className="inline-flex items-center gap-2 rounded-full border border-[#E4DED2] bg-white hover:border-[#A9A296] hover:bg-[#F4F0E8] px-6 py-3 text-sm font-semibold text-[#12161F] transition"><Phone size={15} className="text-[#E07F05]"/> Talk to a technician</a>
-            </div>
-            <dl className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5 max-w-[580px]">
-              {[{v:'5,200+',k:'Devices supplied'},{v:'4.8/5',k:'Customer rating'},{v:'90-day',k:'Repair warranty'},{v:'1-3 days',k:'Countrywide delivery'}].map(s=>(
-                <div key={s.k}>
-                  <dt className="text-lg font-black leading-none text-[#12161F]">{s.v}</dt>
-                  <dd className="mt-1.5 label-mono text-[10px] text-[#A9A296]">{s.k}</dd>
-                </div>
-              ))}
-            </dl>
+      <section className="relative isolate overflow-hidden border-b border-[#E4DED2] bg-[#12161F]">
+        <img
+          src="/img/hero-main.jpg"
+          alt="Laptop and desktop workstation supplied by SCORPTEC"
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          loading="eager"
+          fetchPriority="high"
+        />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1220]/95 via-[#0B1220]/80 to-[#0B1220]/40" />
+        <div className="relative max-w-[1440px] mx-auto px-4 lg:px-6 py-12 sm:py-16 lg:py-24">
+          <h1 className="max-w-[720px] text-[30px] leading-[1.05] sm:text-[40px] lg:text-[46px] font-black tracking-[-0.03em] text-white">
+            Want to build it &amp; grow strong?<br />
+            <span className="relative inline-block">
+              <span className="relative z-10 text-[#F8920E]">Get the device for it!</span>
+              <span aria-hidden className="absolute left-0 right-0 bottom-1 h-2.5 bg-[#F8920E]/25" />
+            </span>
+          </h1>
+          <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-white/75">
+            Laptops, desktops, components and repair work — checked by technicians, priced in KES and in stock today. Compare the specs before you spend.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button onClick={()=>document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#12161F] transition hover:bg-[#F4F0E8]">Shop the catalogue <ArrowRight size={16}/></button>
+            <a href="tel:+254721113717" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-white/60 hover:bg-white/10"><Phone size={15} className="text-[#F8920E]"/> Talk to a technician</a>
           </div>
-          <div className="relative">
-            <div className="overflow-hidden rounded-2xl border border-[#E4DED2] bg-white shadow-[0_2px_4px_rgba(18,22,31,0.05),0_28px_60px_-40px_rgba(18,22,31,0.55)]">
-              <img src="/img/hero-main.jpg" alt="Laptop and desktop workstation supplied by SCORPTEC" className="h-[260px] sm:h-[320px] lg:h-[380px] w-full object-cover" loading="eager" fetchPriority="high" />
-            </div>
-            <div className="absolute -bottom-5 left-3 sm:left-5 right-3 sm:right-auto sm:max-w-[290px] rounded-xl border border-[#E4DED2] bg-white p-3.5 shadow-[0_18px_40px_-24px_rgba(18,22,31,0.45)]">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF0DC] px-2 py-0.5 text-[10px] font-bold text-[#A2460A]"><span className="w-1.5 h-1.5 rounded-full bg-[#F8920E]"/>In stock</span>
-                <span className="label-mono text-[10px] text-[#A9A296]">Live inventory</span>
+          <dl className="mt-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5 max-w-[580px]">
+            {[{v:'5,200+',k:'Devices supplied'},{v:'4.8/5',k:'Customer rating'},{v:'90-day',k:'Repair warranty'},{v:'1-3 days',k:'Countrywide delivery'}].map(s=>(
+              <div key={s.k}>
+                <dt className="text-lg font-black leading-none text-white">{s.v}</dt>
+                <dd className="mt-1.5 label-mono text-[10px] text-white/50">{s.k}</dd>
               </div>
-              <p className="mt-1.5 text-sm font-bold leading-tight text-[#12161F]">Business laptops, desktops &amp; components</p>
-              <p className="mt-0.5 text-xs text-[#5A6068]">Warranty included · Pay in KES</p>
-            </div>
-            <div className="hidden xl:flex absolute -top-3 right-3 items-center gap-2 rounded-full border border-[#E4DED2] bg-white/95 px-3 py-1.5 backdrop-blur">
-              <ShieldCheck size={13} className="text-[#E07F05]" />
-              <span className="label-mono text-[10px] text-[#5A6068]">Genuine stock</span>
-            </div>
-          </div>
+            ))}
+          </dl>
         </div>
       </section>
 
