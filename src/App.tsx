@@ -1106,39 +1106,52 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       </section>
 
       {/* 8. IT SERVICES */}
-      <section id="itservices" className="bg-[#F7F5F1]">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-10 lg:py-12">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+      <section id="itservices" className="border-y border-[#E4DED2] bg-white">
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-16 lg:py-24">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-8 border-b border-[#E4DED2]">
             <div>
-              <div className="inline-flex items-center gap-2 bg-white border border-zinc-200 rounded-full px-3 py-1 text-[11px] font-bold tracking-widest text-zinc-700"><Wrench size={12} className="text-[#1C2536]"/> IT SERVICES</div>
-              <h2 className="text-[26px] lg:text-[32px] font-black leading-none mt-3 text-[#12161F]">Repairs, maintenance<br/>& upgrades — done right.</h2>
-              <p className="text-sm text-zinc-600 mt-2 max-w-xl">On-site and workshop support for homes, SMEs and institutions. Genuine parts, warranty-backed.</p>
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#F8920E]" />
+                <span className="label-mono text-[#5A6068]">IT Services</span>
+              </div>
+              <h2 className="mt-5 font-serif text-[34px] sm:text-[42px] lg:text-[46px] leading-[1.06] tracking-[-0.01em] text-[#12161F]">
+                Repairs and upgrades,<br className="hidden sm:block" /> <span className="italic">done properly.</span>
+              </h2>
             </div>
-            <button onClick={()=>setShowEnquiry("it")} className="hidden md:inline-flex items-center gap-2 bg-[#1C2536] text-white px-5 py-3 rounded-full text-xs font-bold hover:bg-[#1C2536] transition"><Phone size={14}/> Book a technician</button>
+            <div className="max-w-md lg:text-right">
+              <p className="text-[15px] leading-relaxed text-[#12161F]/65">On-site and workshop support for homes, small teams and institutions. Genuine parts, a written job sheet and warranty on every repair.</p>
+              <button onClick={()=>setShowEnquiry("it")} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#12161F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B1220]"><Phone size={15}/> Book a technician</button>
+            </div>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+
+          <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[#E4DED2] border border-[#E4DED2] rounded-2xl overflow-hidden">
             {[
               {icon:Monitor,title:"Computer repairs",desc:"Diagnostics, motherboard, screen, keyboard, power and peripheral repairs.", points:["Same-day diagnostics","Genuine spares","3-month service warranty"]},
-              {icon:Settings,title:"Maintenance",desc:"Preventive care for labs, offices and homes — cleaning, optimization, updates.", points:["Monthly/quarterly plans","Asset reporting","On-site visits"]},
-              {icon:Wrench,title:"Laptop troubleshooting",desc:"Overheating, battery, hinge, performance and connectivity fixes.", points:["HP • Dell • Lenovo experts","Liquid-damage care","Data-safe handling"]},
-              {icon:Cpu,title:"Hardware upgrades",desc:"RAM, SSD, GPU, CPU and network upgrades to extend device life.", points:["Compatibility checks","Cloning & migration","Performance testing"]},
-              {icon:HardDrive,title:"Hardware replacement",desc:"OEM & OEM-equivalent replacements sourced with warranty.", points:["Screens & batteries","Motherboards","Adapters & keyboards"]},
-              {icon:Database,title:"Software installation & support",desc:"OS, drivers, productivity suites, antivirus and line-of-business apps.", points:["Licensed installs","Backup & restore","Training & handover"]},
-            ].map(s=>(
-              <div key={s.title} className="bg-white rounded-2xl border border-zinc-200 p-5 hover:shadow-md transition">
-                <div className="w-9 h-9 rounded-full bg-[#12161F] text-white grid place-items-center"><s.icon size={16}/></div>
-                <h3 className="font-black text-sm mt-3">{s.title}</h3>
-                <p className="text-xs text-zinc-600 leading-relaxed mt-1">{s.desc}</p>
-                <ul className="mt-3 space-y-1">
-                  {s.points.map(pt=><li key={pt} className="text-[11px] flex gap-1.5 text-zinc-700"><Check size={12} className="text-[#1C2536] mt-0.5"/>{pt}</li>)}
+              {icon:Settings,title:"Maintenance",desc:"Preventive care for labs, offices and homes — cleaning, optimization, updates.", points:["Monthly or quarterly plans","Asset reporting","On-site visits"]},
+              {icon:Wrench,title:"Laptop troubleshooting",desc:"Overheating, battery, hinge, performance and connectivity fixes.", points:["HP, Dell and Lenovo experts","Liquid-damage care","Data-safe handling"]},
+              {icon:Cpu,title:"Hardware upgrades",desc:"RAM, SSD, GPU, CPU and network upgrades to extend device life.", points:["Compatibility checks","Cloning and migration","Performance testing"]},
+              {icon:HardDrive,title:"Hardware replacement",desc:"OEM and OEM-equivalent replacements sourced with warranty.", points:["Screens and batteries","Motherboards","Adapters and keyboards"]},
+              {icon:Database,title:"Software installation and support",desc:"OS, drivers, productivity suites, antivirus and line-of-business apps.", points:["Licensed installs","Backup and restore","Training and handover"]},
+            ].map((s,i)=> (
+              <div key={s.title} className="group bg-white p-6 transition-colors duration-300 hover:bg-[#F7F5F1]">
+                <div className="flex items-center justify-between">
+                  <span className="label-mono text-[10px] text-[#A9A296]">{String(i+1).padStart(2,'0')}</span>
+                  <s.icon size={18} className="text-[#12161F]/35 transition-colors duration-300 group-hover:text-[#F8920E]" />
+                </div>
+                <h3 className="mt-4 font-serif text-[19px] leading-snug text-[#12161F]">{s.title}</h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#12161F]/60">{s.desc}</p>
+                <ul className="mt-4 space-y-1.5">
+                  {s.points.map(pt=> <li key={pt} className="flex gap-2 text-[12px] text-[#12161F]/70"><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#F8920E]" />{pt}</li>)}
                 </ul>
-                <button onClick={()=>setShowEnquiry("it")} className="mt-4 w-full border border-zinc-200 rounded-full py-2 text-xs font-bold hover:bg-zinc-50 transition">Request {s.title}</button>
+                <button onClick={()=>setShowEnquiry("it")} className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#12161F] opacity-70 transition duration-300 group-hover:opacity-100">Request this service <ArrowRight size={12} /></button>
               </div>
             ))}
           </div>
-          <div className="mt-6 bg-[#12161F] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-white">
-            <div className="flex items-center gap-3 text-xs"><ShieldCheck size={18} className="text-emerald-400"/> <span><b>Warranty-backed</b> — all repairs include warranty and job sheet</span></div>
-            <div className="flex items-center gap-2 text-xs text-white/70"><Truck size={14}/> Pickup & return countrywide • <Phone size={14}/> 0721 113 717</div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[#E4DED2] pt-5 text-[12px] text-[#12161F]/55">
+            <span className="inline-flex items-center gap-2"><ShieldCheck size={14} className="text-[#12161F]/35"/> Warranty-backed — every repair comes with a job sheet</span>
+            <span className="inline-flex items-center gap-2"><Truck size={14} className="text-[#12161F]/35"/> Pickup and return countrywide</span>
+            <a href={`tel:+${STORE_CONTACT.whatsapp}`} className="inline-flex items-center gap-2 font-semibold text-[#12161F]/70 transition hover:text-[#12161F]"><Phone size={14}/> {STORE_CONTACT.whatsappDisplay}</a>
           </div>
         </div>
       </section>
