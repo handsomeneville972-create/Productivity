@@ -33,7 +33,7 @@ export default function WebDesign(){
             <div className="relative w-[340px] lg:w-[420px] bg-[#12161F] rounded-xl border border-white/10 shadow-2xl overflow-hidden">
               <div className="h-7 bg-[#1A2130] border-b border-white/10 flex items-center gap-1.5 px-3">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#333B4A]"/><span className="w-2.5 h-2.5 rounded-full bg-[#333B4A]"/><span className="w-2.5 h-2.5 rounded-full bg-[#333B4A]"/>
-                <span className="ml-3 text-[10px] text-white/40 font-mono">scorptec.co.ke</span>
+                <span className="ml-3 text-[10px] text-white/40 font-mono">scorptec.shop</span>
               </div>
               <div className="p-4 space-y-3">
                 <div className="h-20 bg-[#F4F0E8] rounded-xl border border-[#E4DED2]/20 flex items-center justify-center"><span className="text-xs text-[#12161F]/40">Hero • Design Concept</span></div>

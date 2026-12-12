@@ -117,7 +117,7 @@ export default function Checkout(){
       // Transactional emails — fire and forget, never block the order.
       try{
         await fetch('/api/email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ type:'customer_order_received', to: form.email, tracking_code: ord.tracking_code }) })
-        await fetch('/api/email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ type:'business_new_order', to: 'info@scorptec.co.ke', tracking_code: ord.tracking_code }) })
+        await fetch('/api/email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ type:'business_new_order', to: 'info@scorptec.shop', tracking_code: ord.tracking_code }) })
       }catch(emailErr){ console.warn('Email failed, transaction preserved', emailErr) }
 
       sessionStorage.setItem('last_order', JSON.stringify(ord))

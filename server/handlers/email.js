@@ -9,7 +9,7 @@
  * pick a template type and a tracking code.
  */
 
-const BUSINESS_EMAIL = process.env.WEB_DESIGN_NOTIFICATION_EMAIL || 'info@scorptec.co.ke';
+const BUSINESS_EMAIL = process.env.WEB_DESIGN_NOTIFICATION_EMAIL || 'info@scorptec.shop';
 
 // Guests can call this endpoint, so keep a small throttle in place to stop
 // anyone using it to flood a customer inbox.

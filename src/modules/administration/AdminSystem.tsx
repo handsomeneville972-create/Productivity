@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import supabase from '../../lib/supabase'
 import {
-  Shield, ShieldCheck, Lock, KeyRound, LogOut, Users, Settings, LayoutDashboard,
+  Shield, ShieldCheck, Lock, LogOut, Users, Settings, LayoutDashboard,
   Package, Boxes, ShoppingCart, UsersRound, Tag, BadgePercent, BarChart3, ScrollText,
   Building2, AlertTriangle, Check, X, Eye, EyeOff, Plus, Trash2, Search, Filter,
   Mail, Phone, Crown, UserCog, BoxesIcon, CreditCard, Truck, Globe, Award,
@@ -204,13 +204,9 @@ export default function AdminSystem(){
   const [roles,setRoles]=useState<Role[]>([])
   const [perms,setPerms]=useState<Perm[]>([])
   const [loading,setLoading]=useState(true)
-  const [authMode,setAuthMode]=useState<'login'|'mfa-enroll'|'mfa-verify'|'recover'>('login')
+  const [authMode,setAuthMode]=useState<'login'|'recover'>('login')
   const [email,setEmail]=useState('')
   const [password,setPassword]=useState('')
-  const [mfaCode,setMfaCode]=useState('')
-  const [qrData,setQrData]=useState<{qr:string; secret:string; factorId:string}|null>(null)
-  const [challengeId,setChallengeId]=useState<string|null>(null)
-  const [factorId,setFactorId]=useState<string|null>(null)
   const [error,setError]=useState<string|null>(null)
   const [msg,setMsg]=useState<string|null>(null)
   const [showPass,setShowPass]=useState(false)
@@ -264,30 +260,7 @@ export default function AdminSystem(){
       setError(j.error || 'Access denied'); if (j.code==='suspended') await supabase.auth.signOut()
       setLoading(false); return
     }
-    // check MFA assurance
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-    const needsMFA = true // mandatory for all admins per spec
-    if (needsMFA && aal) {
-      if (aal.currentLevel === 'aal1' && aal.nextLevel === 'aal2') {
-        // enrolled but not verified - require verify
-        const { data: factors } = await supabase.auth.mfa.listFactors()
-        const totp = factors?.totp?.[0]
-        if (totp) {
-          setFactorId(totp.id)
-          // create challenge
-          const { data: ch, error: chErr } = await supabase.auth.mfa.challenge({ factorId: totp.id })
-          if (!chErr && ch) setChallengeId(ch.id)
-          setAuthMode('mfa-verify')
-          setLoading(false); return
-        } else {
-          // not enrolled to force enroll
-          setAuthMode('mfa-enroll'); setLoading(false); return
-        }
-      } else if (aal.currentLevel === 'aal1' && aal.nextLevel === 'aal1') {
-        // not enrolled at all
-        setAuthMode('mfa-enroll'); setLoading(false); return
-      }
-    }
+    // Email and password only. No second factor is required.
     setMembership(j.membership)
     setPermissions(j.permissions)
     setRoles([]) // will fetch later
@@ -373,54 +346,10 @@ export default function AdminSystem(){
       const r = await fetch('/api/admin-check', { headers:{ Authorization:`Bearer ${token}` } })
       const j = await r.json()
       if (!r.ok) { setError(j.error); await supabase.auth.signOut(); return }
-      // MFA check will be handled by checkSession on next effect, but we can also trigger now
       await checkSession()
-      setMsg('Password verified — checking MFA...')
-      setTimeout(()=>setMsg(null),2000)
     }
   }
 
-  const startMfaEnroll = async ()=>{
-    setError(null)
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType:'totp', friendlyName:'SCORPTEC Admin' })
-    if (error) { setError(error.message); return }
-    if (data) {
-      setQrData({ qr: data.totp.qr_code, secret: data.totp.secret, factorId: data.id })
-      setFactorId(data.id)
-    }
-  }
-  const verifyEnroll = async ()=>{
-    if (!factorId || !mfaCode) return setError('Enter 6-digit code')
-    const { data, error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: mfaCode })
-    if (error) { setError(error.message); return }
-    if (data) {
-      // mark mfa_enrolled server side
-      const token = (await supabase.auth.getSession()).data.session?.access_token
-      // call admin update via supabase direct (service_role bypass not needed; we can update own membership via RLS? No write allowed for anon, so use api)
-      // For now, we rely on supabase.auth.mfa state; also update membership flag via service role through audit endpoint? We'll use direct supabase with service role via api/admin path that updates mfa_enrolled
-      await supabase.from('admin_memberships').update({ mfa_enrolled:true }).eq('user_id', user.id) // will fail due RLS, but we have service_role in api, so call a dedicated endpoint
-      // fallback: call api to mark enrolled
-      await fetch('/api/admin-members', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id: membership?.id, mfa_enrolled:true }) }).catch(()=>{})
-      // also try direct via service role bypass? membership table has RLS that blocks anon update, so we need service role - our api/members allows update but filters is_owner. Instead we can just set locally and proceed.
-      setMsg('MFA enrolled — verified!')
-      setTimeout(()=>{ setAuthMode('login'); checkSession() },1200)
-    }
-  }
-  const verifyMfa = async ()=>{
-    if (!factorId || !challengeId || !mfaCode) return setError('Enter code')
-    const { error, data } = await supabase.auth.mfa.verify({ factorId, challengeId, code: mfaCode })
-    if (error) { setError(error.message); return }
-    if (data) {
-      setMsg('MFA verified')
-      // update last_login_at via api
-      const token = (await supabase.auth.getSession()).data.session?.access_token
-      try { await supabase.from('admin_audit_logs').insert({ actor_user_id: user.id, actor_email: user.email, action:'login_mfa_success', resource_type:'auth', resource_id: user.id } as any) } catch {}
-      // set last_login_at via service role through members update (we can call supabase directly with anon? Will be blocked, so use fetch to service)
-      // Instead, we can just refetch
-      setAuthMode('login')
-      await checkSession()
-    }
-  }
   const handleRecover = async ()=>{
     if (!email) return setError('Enter email')
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/admin' })
@@ -471,21 +400,21 @@ export default function AdminSystem(){
 
   if (loading) return <div className="min-h-screen grid place-items-center bg-[#F7F5F1]"><div className="flex flex-col items-center gap-3"><div className="w-8 h-8 border-2 border-zinc-200 border-t-[#12161F] rounded-full animate-spin"/><p className="text-xs font-bold tracking-widest text-zinc-500">VERIFYING SESSION...</p></div></div>
 
-  if (!user || !membership || authMode==='mfa-enroll' || authMode==='mfa-verify') {
+  if (!user || !membership) {
     return (
       <div className="min-h-screen bg-[#0C1017] flex items-center justify-center p-4">
         <div className="w-full max-w-[480px]">
           <div className="bg-white rounded-[24px] overflow-hidden shadow-2xl">
             <div className="bg-[#12161F] text-white p-6 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white text-[#12161F] grid place-items-center"><ShieldCheck size={20}/></div>
-              <div><div className="font-black tracking-widest text-sm">SCORPTEC ADMIN</div><div className="text-xs text-white/60">MFA Required - Owner Controlled</div></div>
+              <div><div className="font-black tracking-widest text-sm">SCORPTEC ADMIN</div><div className="text-xs text-white/60">Email Sign In - Owner Controlled</div></div>
               <Link to="/" className="ml-auto text-xs font-bold border border-white/20 rounded-full px-3 py-1.5 hover:bg-white/10">Store</Link>
             </div>
             <div className="p-6">
               {authMode==='login' && !user && (
                 <>
                 <h1 className="font-black text-lg">Administrator Sign In</h1>
-                <p className="text-xs text-zinc-500 mt-1">Email + password - Verified email required - TOTP MFA enforced</p>
+                <p className="text-xs text-zinc-500 mt-1">Email + password - Verified email required</p>
                 <form onSubmit={handleLogin} className="space-y-3 mt-5">
                   <div><label className="text-[11px] font-black tracking-widest text-zinc-500">EMAIL</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#12161F]" placeholder="you@scorptec.shop"/></div>
                   <div><label className="text-[11px] font-black tracking-widest text-zinc-500">PASSWORD</label><div className="mt-1 flex items-center gap-2 border border-zinc-200 rounded-full px-4 py-3 focus-within:border-[#12161F]"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPass?'text':'password'} required className="flex-1 outline-none text-sm" placeholder="--------"/><button type="button" onClick={()=>setShowPass(!showPass)} className="text-zinc-400">{showPass?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></div>
@@ -510,43 +439,10 @@ export default function AdminSystem(){
                 </div>
                 </>
               )}
-              {authMode==='mfa-enroll' && (
-                <>
-                <h2 className="font-black flex items-center gap-2"><KeyRound size={16}/> Mandatory MFA — Authenticator App</h2>
-                <p className="text-xs text-zinc-600 mt-1">Scan with Google Authenticator / Authy / 1Password. Then enter 6-digit code. Required before admin access.</p>
-                {!qrData ? (
-                  <button onClick={startMfaEnroll} className="mt-4 w-full bg-[#1C2536] text-white rounded-full py-3 text-sm font-black">Generate QR Code</button>
-                ) : (
-                  <div className="mt-4 space-y-3">
-                    <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 text-center">
-                      <img src={qrData.qr} alt="MFA QR" className="w-48 h-48 mx-auto bg-white p-2 rounded-xl" />
-                      <div className="text-[11px] font-mono bg-white border border-zinc-200 rounded-full px-3 py-1.5 mt-3 inline-block">{qrData.secret}</div>
-                      <div className="text-[11px] text-zinc-500 mt-1">Secret — store securely</div>
-                    </div>
-                    <input value={mfaCode} onChange={e=>setMfaCode(e.target.value)} placeholder="6-digit code" maxLength={6} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm text-center tracking-widest font-mono" />
-                    <button onClick={verifyEnroll} className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black">Verify & Finish Enrollment</button>
-                  </div>
-                )}
-                {error && <div className="mt-3 bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{error}</div>}
-                <button onClick={async()=>{ await supabase.auth.signOut(); setAuthMode('login'); setQrData(null) }} className="mt-3 w-full border border-zinc-200 rounded-full py-2 text-xs font-bold">Cancel / Sign Out</button>
-                </>
-              )}
-              {authMode==='mfa-verify' && (
-                <>
-                <h2 className="font-black flex items-center gap-2"><Shield size={16}/> Second Factor Required</h2>
-                <p className="text-xs text-zinc-600 mt-1">MFA assurance aal2 required. Open authenticator and enter current 6-digit code for <b>{user?.email}</b>.</p>
-                <div className="mt-4 space-y-3">
-                  <input value={mfaCode} onChange={e=>setMfaCode(e.target.value)} placeholder="â— â— â— â— â— â—" maxLength={6} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm text-center tracking-[0.3em] font-mono" />
-                  <button onClick={verifyMfa} className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black">Verify MFA to</button>
-                  {error && <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{error}</div>}
-                  <button onClick={async()=>{ await supabase.auth.signOut(); setAuthMode('login'); setChallengeId(null) }} className="w-full border border-zinc-200 rounded-full py-2 text-xs font-bold">Sign Out</button>
-                </div>
-                </>
-              )}
               {user && membership && (authMode==='login') && (
                 <div className="text-center py-8">
                   <div className="w-12 h-12 bg-amber-50 border border-amber-200 rounded-full grid place-items-center mx-auto text-amber-700"><Lock size={20}/></div>
-                  <p className="font-black mt-3">Completing verification...</p><p className="text-xs text-zinc-500">Checking MFA assurance level</p>
+                  <p className="font-black mt-3">Completing verification...</p><p className="text-xs text-zinc-500">Checking your access level</p>
                 </div>
               )}
             </div>
@@ -577,7 +473,7 @@ export default function AdminSystem(){
           <div className="bg-white/10 rounded-xl p-3">
             <div className="text-xs font-bold">{membership?.email}</div><div className="text-[11px] text-white/60">{membership?.is_owner?'Owner - Full access': roles.find(r=>r.id===membership?.role_id)?.name} - Last login {membership?.last_login_at? new Date(membership.last_login_at).toLocaleString(): '—'}</div>
             <div className="flex gap-1.5 mt-2">
-              <span className="text-[10px] bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><ShieldCheck size={10}/> MFA aal2</span>
+              <span className="text-[10px] bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><ShieldCheck size={10}/> Email sign in</span>
               <span className="text-[10px] bg-white text-[#12161F] px-2 py-0.5 rounded-full font-bold">{sessionInfo ? Math.round((new Date(sessionInfo.expires_at).getTime()-Date.now())/60000)+'m left' : 'Session'}</span>
             </div>
           </div>
@@ -642,7 +538,7 @@ export default function AdminSystem(){
                 <div className="mt-3 space-y-2 text-xs">
                   <div className="flex justify-between border-b border-zinc-100 py-2"><span className="text-zinc-500">Owner</span><span className="font-bold">{members.find(m=>m.is_owner)?.email}</span></div>
                   <div className="flex justify-between border-b border-zinc-100 py-2"><span className="text-zinc-500">Total staff</span><span className="font-bold">{members.length}</span></div>
-                  <div className="flex justify-between border-b border-zinc-100 py-2"><span className="text-zinc-500">MFA enforced</span><span className="font-bold text-emerald-700">Yes - TOTP</span></div>
+                  <div className="flex justify-between border-b border-zinc-100 py-2"><span className="text-zinc-500">Sign in method</span><span className="font-bold text-emerald-700">Email + password</span></div>
                   <div className="flex justify-between py-2"><span className="text-zinc-500">RLS</span><span className="font-bold">Enabled on all tables</span></div>
                 </div>
                 <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900"><b>Owner protection:</b> Owner cannot be deleted/demoted. All privilege escalations are blocked server-side and audited append-only.</div>
@@ -775,7 +671,7 @@ export default function AdminSystem(){
               </div>
               <p className="text-xs text-zinc-500 mt-1">Invitation-only provisioning. Only Super Admins can invite. Token is hashed (SHA256) server-side; raw token shown once. Pending expires in 48h. Revoked can be re-invited with fresh invitation.</p>
               <div className="mt-3 grid lg:grid-cols-12 gap-2">
-                <input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="staff@scorptec.co.ke" className="lg:col-span-4 border border-zinc-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#12161F]"/>
+                <input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="staff@scorptec.shop" className="lg:col-span-4 border border-zinc-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#12161F]"/>
                 <input placeholder="Full name (optional)" id="inviteFullName" className="lg:col-span-3 border border-zinc-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#12161F]"/>
                 <select value={inviteRole} onChange={e=>setInviteRole(Number(e.target.value))} className="lg:col-span-3 border border-zinc-200 rounded-full px-4 py-2.5 text-sm bg-white">
                   {roles.filter(r=> r.name!=='Owner').map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
