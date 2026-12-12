@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { Check, MessageCircle, ArrowRight } from 'lucide-react'
+import { STUDIO_CONTACT } from '../lib/contacts'
 
 export default function WebDesignSuccess(){
   const [params]=useSearchParams()
@@ -8,7 +9,7 @@ export default function WebDesignSuccess(){
     window.location.href='/web-design'
     return null
   }
-  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '254721113717'
+  const waNumber = STUDIO_CONTACT.whatsapp
   const digits = waNumber.replace(/\D/g,'')
   const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(`Hello SCORPTEC, Web Design enquiry ${ref} submitted. Client name and business as per form.`)}`
   return (
@@ -22,6 +23,7 @@ export default function WebDesignSuccess(){
           <Link to="/" className="bg-[#1C2536] text-white px-5 py-2 rounded-full text-sm inline-flex items-center gap-2">Home <ArrowRight size={14}/></Link>
         </div>
         {waNumber && <a href={waUrl} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 border border-[#E4DED2] px-4 py-2 rounded-full text-sm"><MessageCircle size={14}/> Continue on WhatsApp</a>}
+        <p className="mt-3 text-xs text-[#12161F]/60">WhatsApp {STUDIO_CONTACT.whatsappDisplay} · <a href={`mailto:${STUDIO_CONTACT.email}`} className="underline">{STUDIO_CONTACT.email}</a></p>
         <p className="text-xs text-[#A9A296] mt-3">Reference is non-guessable and verified server-side.</p>
       </div>
     </div>

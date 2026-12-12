@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, Globe, Layers, ShoppingCart, Building2, RefreshCw, Smartphone, Shield, Search, Code2, Palette, Zap, Users, FileText, BarChart3, MessageCircle } from 'lucide-react'
+import { STUDIO_CONTACT } from '../lib/contacts'
 
 export default function WebDesign(){
   return (
@@ -162,6 +163,9 @@ export default function WebDesign(){
           <h2 className="text-xl lg:text-2xl font-semibold">Let&apos;s build something meaningful.</h2>
           <p className="text-sm text-white/60 mt-2 max-w-xl mx-auto">Tell us about your business and the website you have in mind. We&apos;ll review your requirements and get back to you.</p>
           <Link to="/web-design/request" className="inline-flex items-center gap-2 bg-white text-[#12161F] px-6 py-3 rounded-full text-sm font-semibold mt-4">Start Your Project <ArrowRight size={16}/></Link>
+          <div className="mt-4 text-xs text-white/50">
+            WhatsApp {STUDIO_CONTACT.whatsappDisplay} · <a href={`mailto:${STUDIO_CONTACT.email}`} className="underline hover:text-white">{STUDIO_CONTACT.email}</a>
+          </div>
         </div>
       </section>
 
