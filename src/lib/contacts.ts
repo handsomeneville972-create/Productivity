@@ -15,8 +15,10 @@ export type Contact = {
 export const STORE_CONTACT: Contact = {
   whatsapp: '254721113717',
   whatsappDisplay: '+254 721 113 717',
-  email: 'scorptec.comps@gmail.com',
+  email: 'info@scorptec.shop',
 }
+
+export const STORE_EMAIL = STORE_CONTACT.email
 
 export const STUDIO_CONTACT: Contact = {
   whatsapp: '254116369266',

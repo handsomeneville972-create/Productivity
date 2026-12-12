@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Heart, GitCompare, ShoppingCart, MessageCircle, Star, Truck, Package, ShieldCheck, ChevronLeft, ChevronRight, X, Plus, Minus, Check, ClipboardList, ArrowRight, Eye } from 'lucide-react'
 import supabase from '../lib/supabase'
 import { applySeo, SITE_URL, productTitle, productPerfLine } from '../lib/seo'
+import { waLink, STORE_CONTACT } from '../lib/contacts'
 
 type Product = {
   id: number; name: string; brand: string; category: string; price: number; original_price: number | null; condition: string; processor: string; ram: string; storage: string; graphics: string; availability: string; stock: number; is_featured: boolean; image: string; images?: string[]; rating: number; warranty_months: number; description: string; sku?: string; condition_grade?: string; condition_description?: string; variants?: any[]
@@ -461,9 +462,9 @@ export default function ProductDetailPage(){
                   const model = product.name.split('—')[0].trim()
                   const config = selectedVariant ? `${selectedVariant.processor || product.processor}, ${selectedVariant.ram || product.ram}, ${selectedVariant.storage || product.storage}` : `${product.processor}, ${product.ram}, ${product.storage}`
                   const url = window.location.href
-                  const msg = `Hello SCORPTEC, I am interested in this product:\nProduct: ${product.name}\nModel: ${model}\nSKU: ${selectedSku}\nConfiguration: ${config}\nPrice: ${formatKES(selectedPrice)}\nURL: ${url}\nKindly provide more information.`
-                  return `https://wa.me/254721113717?text=${encodeURIComponent(msg)}`
-                })()} target="_blank" rel="noopener" onClick={(e)=>{ /* require explicit send - just open, don't auto-send */ }} className="rounded-full py-2 text-xs font-medium border border-[#E4DED2] bg-white hover:bg-[#F4F0E8] text-[#1C2536] flex items-center justify-center gap-1.5"><MessageCircle size={12}/> WhatsApp Enquiry</a>
+                  const msg = `Hello SCORPTEC, I would like a quote for this product:\nProduct: ${product.name}\nBrand: ${product.brand}\nModel: ${model}\nSKU: ${selectedSku}\nConfiguration: ${config}\nPrice: ${formatKES(selectedPrice)}\nCondition: ${product.condition}\nURL: ${url}\nKindly confirm availability and delivery.`
+                  return waLink(STORE_CONTACT, msg)
+                })()} target="_blank" rel="noopener" className="rounded-full py-2 text-xs font-medium border border-[#E4DED2] bg-white hover:bg-[#F4F0E8] text-[#1C2536] flex items-center justify-center gap-1.5"><MessageCircle size={12}/> Request Quote via WhatsApp</a>
               </div>
               {isOutOfStock && <p className="text-xs text-red-600 mt-2">This configuration is out of stock and cannot be purchased. Please enquire for restock or alternatives.</p>}
               {/* Delivery, collection and warranty summary — from product/settings, not invented */}

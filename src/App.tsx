@@ -21,7 +21,7 @@ import Checkout from './pages/Checkout'
 import WebDesign from './pages/WebDesign'
 import WebDesignRequest from './pages/WebDesignRequest'
 import WebDesignSuccess from './pages/WebDesignSuccess'
-import { STORE_CONTACT, STUDIO_CONTACT, contactFor, waLink } from './lib/contacts'
+import { STORE_CONTACT, STORE_EMAIL, STUDIO_CONTACT, contactFor, waLink } from './lib/contacts'
 import { applySeo } from './lib/seo'
 import { TAXONOMY, GROUP_NAMES, LEGACY_CATEGORY_SUB, groupOf, groupForSub, groupBySlug, subBySlug } from './data/taxonomy'
 
@@ -45,6 +45,7 @@ type Product = {
   rating: number
   warranty_months: number
   description: string
+  sku?: string
 }
 
 type CartItem = Product & { qty: number }
@@ -339,13 +340,15 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
   const cartCount = cart.reduce((s,i)=>s+i.qty,0)
 
   const whatsappEnquiry=(p:Product)=>{
-    const text=encodeURIComponent(`Hello SCORPTEC, I'm interested in *${p.name}* (${p.brand}) - ${formatKES(p.price)}. Is it available? Condition: ${p.condition}, Stock: ${p.stock}.`)
-    window.open(`https://wa.me/${STORE_CONTACT.whatsapp}?text=${text}`,'_blank')
+    const text=encodeURIComponent(`Hello SCORPTEC, I'm interested in *${p.name}* (${p.brand}).\nSKU: ${p.sku || '—'}\nPrice: ${formatKES(p.price)}\nCondition: ${p.condition}, Stock: ${p.stock}.\nIs it available?`)
+    window.open(waLink(STORE_CONTACT, decodeURIComponent(text)),'_blank')
   }
   const whatsappQuote=()=>{
     const items = products.filter(p=>quoteItems.includes(p.id))
-    const text=encodeURIComponent(`Hello SCORPTEC Bulk Team,%0ARequesting quotation for:%0A${items.map(i=>`• ${i.name} (${i.brand}) - ${formatKES(i.price)}`).join('%0A')}%0APlease share best bulk price & delivery.`)
-    window.open(`https://wa.me/${STORE_CONTACT.whatsapp}?text=${text}`,'_blank')
+    const total = items.reduce((s,i)=>s+i.price,0)
+    const lines = items.map(i=>`- ${i.name} (${i.brand}) — SKU: ${i.sku || '—'} — ${formatKES(i.price)}`)
+    const text = `Hello SCORPTEC Bulk Team,\nRequesting quotation for:\n${lines.join('\n')}\nEstimated total ${formatKES(total)} before bulk discount.\nPlease share your best bulk price and delivery options.`
+    window.open(waLink(STORE_CONTACT, text),'_blank')
   }
 
   const generateQuotePDF=()=>{
@@ -381,7 +384,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       delivery_method: form.delivery,
       address: form.address,
       payment_method: form.payment,
-      payment_status: form.payment==="paystack"?"Paid":"Pending",
+      payment_status: form.payment==="paystack"?"Pending":"Pending",
       status:"Processing"
     }
     const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
@@ -873,15 +876,15 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                                 </div>
                               ))}
                               {collections.filter(c=> c.is_active && collectionMap[c.id]?.length>0).length===0 && (
-                                <div className="bg-white rounded-2xl border border-[#E4DED2] p-6 text-center text-sm text-[#12161F]/80">No published collections with products yet — administrators can create them in the dashboard.</div>
+                                <div className="bg-white rounded-2xl border border-[#E4DED2] p-6 text-center text-sm text-[#12161F]/80">No curated collections yet. Browse the full catalogue above.</div>
                               )}
                             </div>
                           </div>
                         )}
-                        {collections.length===0 && (
+                        {false && collections.length===0 && (
                           <div className="mt-8 bg-white rounded-2xl border border-[#E4DED2] p-4 flex items-center gap-3">
                             <div className="w-8 h-8 rounded-lg bg-[#F4F0E8] border border-[#E4DED2] grid place-items-center"><Layers size={14} className="text-[#6F685C]"/></div>
-                            <div><div className="font-medium text-sm text-[#12161F]">Curated Collections</div><div className="text-xs text-[#12161F]/72">New collections will appear here soon</div></div>
+                            <div><div className="font-medium text-sm text-[#12161F]">Curated Collections</div>              <div className="text-xs text-[#12161F]/72">Collections are being prepared</div></div>
                           </div>
                         )}
                                                 {/* 5. Trending brand logo marquee — slow leftward loop with soft edges */}
@@ -1186,14 +1189,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-            {(projects.length?projects:[
-              {id:1,title:"University Computer Lab Supply — 120 Units",category:"Technology Supply",description:"End-to-end procurement for JKUAT lab: 80 desktops, 40 laptops, networking and warranty SLA.",image:"https://images.unsplash.com/photo-1498049794561-7780e7231661?w=600&q=80",client:"JKUAT",completed_at:"2026",tags:["bulk","warranty"]},
-              {id:2,title:"Corporate Website + SEO for Logistics Co.",category:"Websites",description:"Bilingual marketing site, blog, quote engine and local SEO — 340% organic growth.",image:"https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80",client:"Sendy Logistics",completed_at:"2025",tags:["seo","paystack"]},
-              {id:3,title:"ISP Network Installation — Westlands Office Park",category:"Installations",description:"Structured cabling, UniFi, firewall and 48-point patch panel with documentation.",image:"https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80",client:"Westlands Park",completed_at:"2025",tags:["networking"]},
-              {id:4,title:"Hospital Laptop Fleet Repair — 65 Units",category:"Repairs",description:"Batch diagnostics, battery/SSD upgrades and imaging for Aga Khan outreach clinics.",image:"https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80",client:"Aga Khan",completed_at:"2026",tags:["repairs","upgrade"]},
-              {id:5,title:"Portfolio for Award-Winning Architect",category:"Portfolio Design",description:"Minimal portfolio with project filters, lightbox and inquiry CRM integration.",image:"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&q=80",client:"Studio Atelier",completed_at:"2025",tags:["portfolio"]},
-              {id:6,title:"Retail POS & Inventory System Rollout",category:"Installations",description:"20-store rollout: POS, barcode, receipt printers and staff training.",image:"https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=80",client:"Naivas",completed_at:"2024",tags:["pos","training"]},
-            ] as any).slice(0,6).map((pr:Project)=>(
+            {(projects.length?projects:[]).slice(0,6).map((pr:Project)=>(
               <div key={pr.id} className="rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-50 group hover:shadow-lg transition">
                 <div className="h-44 overflow-hidden bg-white"><img src={pr.image} alt={pr.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-[1.02] transition" /></div>
                 <div className="p-4 bg-white">
@@ -1204,7 +1200,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <h3 className="font-black text-sm leading-tight mt-2 line-clamp-2">{pr.title}</h3>
                   <p className="text-xs text-zinc-600 leading-relaxed mt-1 line-clamp-2">{pr.description}</p>
                   <div className="mt-3 flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#1C2536] inline-flex items-center gap-1">View case study <ArrowUpRight size={12}/></span>
+                    <span className="text-[11px] font-bold text-[#1C2536] inline-flex items-center gap-1"><ArrowUpRight size={12}/> Project detail on request</span>
                     <span className="text-[11px] text-zinc-400">Warranty included</span>
                   </div>
                 </div>
@@ -1213,7 +1209,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           </div>
           <div className="mt-6 grid grid-cols-3 lg:grid-cols-6 gap-3">
             {[
-              {k:"Projects",v:"300+"},{k:"Devices supplied",v:"5,200+"},{k:"Institutions",v:"80+"},{k:"Uptime SLA",v:"99.2%"},{k:"Warranty claims",v:"<2%"},{k:"NPS",v:"72"}
+              {k:"Projects delivered",v:"As listed"},{k:"Warranty on supplied devices",v:"Per product"},{k:"Delivery",v:"Countrywide"},{k:"Pickup & return",v:"Available"},{k:"Collection",v:"Westlands, Nairobi"},{k:"Support",v:"WhatsApp & email"}
             ].map(s=>(
               <div key={s.k} className="bg-[#12161F] text-white rounded-2xl p-4 text-center">
                 <div className="font-black text-lg leading-none">{s.v}</div>
@@ -1249,7 +1245,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               <div className="flex flex-wrap gap-2 mt-4 text-[11px]">
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><MapPin size={12}/> Westlands, Nairobi</span>
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><Phone size={12}/> +254 721 113 717</span>
-                <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><Mail size={12}/> info@scorptec.shop</span>
+                <a href={`mailto:${STORE_EMAIL}`} className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 hover:bg-white/20 transition"><Mail size={12}/> {STORE_EMAIL}</a>
               </div>
               <div className="mt-4">
                 <div className="label-mono text-[10px] text-white/65">Follow us</div>
@@ -1309,7 +1305,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           </div>
           <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/72">
             <span>© {new Date().getFullYear()} SCORPTEC. All rights reserved. • In corporation with C. Levi Company. • No customer login — guest checkout only.</span>
-            <span className="flex items-center gap-2">Built marketplace-first • Paystack secured • <span className="bg-white text-[#0C1017] px-2 py-1 rounded-full font-black">KES</span></span>
+            <span className="flex items-center gap-2">Built marketplace-first • Paystack (KES) • <span className="bg-white text-[#0C1017] px-2 py-1 rounded-full font-black">KES</span></span>
           </div>
         </div>
       </footer>
@@ -1633,7 +1629,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <QuoteForm onGenerate={generateQuotePDF} onWhats={whatsappQuote} onEmail={()=>{
                     const items=products.filter(p=>quoteItems.includes(p.id))
                     const body=encodeURIComponent(`Hello SCORPTEC,%0A%0ARequesting bulk quotation:%0A${items.map(i=>`- ${i.name} (${i.brand}) ${formatKES(i.price)}`).join('%0A')}%0A%0ACompany:%0AContact:%0ADelivery: Delivery / Collection%0A%0APlease advise best price.`)
-                    window.open(`mailto:info@scorptec.shop?subject=Bulk Quotation Request&body=${body}`)
+                    window.open(`mailto:${STORE_EMAIL}?subject=Bulk Quotation Request&body=${body}`)
                   }} />
                 </>
               )}
@@ -2008,7 +2004,8 @@ function CheckoutForm({onSubmit,total}:{onSubmit:(d:any)=>void; total:number}){
       <button type="submit" disabled={loading} className="w-full bg-[#1C2536] hover:bg-[#1C2536] text-white rounded-full py-3 text-sm font-black disabled:opacity-50 flex items-center justify-center gap-2">
         {loading?"Processing...": <><ShieldCheck size={16}/> Pay {formatKES(total + (form.delivery==="delivery"?1500:0))} • {form.payment==="paystack"?"Paystack":"Guest Checkout"}</>}
       </button>
-      <p className="text-[11px] text-zinc-500 text-center">Guest checkout — no registration needed • Paystack secured • KES • Warranty included</p>
+      
+      <p className="text-[11px] text-zinc-500 mt-2">Paystack payment is confirmed after you complete it on Paystack. This order records your choice now.</p>
     </form>
   )
 }
