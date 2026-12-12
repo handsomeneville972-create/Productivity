@@ -17,7 +17,15 @@ export default defineConfig(({ mode }) => {
     // The design reference build in _bundle-3 is not part of the app, so keep
     // the dependency scan and the watcher away from it.
     optimizeDeps: { entries: ['index.html'] },
-    server: { watch: { ignored: ['**/_bundle-3/**', '**/dist/**'] } },
+    server: {
+      watch: { ignored: ['**/_bundle-3/**', '**/dist/**'] },
+      // Optional: VITE_API_PROXY=http://127.0.0.1:5200 forwards /api to a local
+      // handler runner. HMR stays off there, because the proxy breaks its socket.
+      proxy: process.env.VITE_API_PROXY
+        ? { '/api': { target: process.env.VITE_API_PROXY, changeOrigin: true } }
+        : undefined,
+      hmr: process.env.VITE_API_PROXY ? false : undefined,
+    },
     build: {
       outDir: 'dist',
       sourcemap: false,

@@ -64,6 +64,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 select, input, textarea { font-family: inherit; }
 ::selection { background: #fde3bd; color: #12161f; }
 
+/* Hide the scrollbar on horizontal chip rows. */
+.scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
 /* Small uppercase label, used for section eyebrows and spec labels. */
 .label-mono {
   font-family: var(--font-mono);

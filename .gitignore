@@ -51,3 +51,4 @@ lerna-debug.log*
 
 # Design reference build (not part of the app)
 _bundle-3/
+screenshots/

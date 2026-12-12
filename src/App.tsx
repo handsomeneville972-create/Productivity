@@ -20,6 +20,7 @@ import Checkout from './pages/Checkout'
 import WebDesign from './pages/WebDesign'
 import WebDesignRequest from './pages/WebDesignRequest'
 import WebDesignSuccess from './pages/WebDesignSuccess'
+import { TAXONOMY, GROUP_NAMES, LEGACY_CATEGORY_SUB, groupOf, groupForSub, groupBySlug, subBySlug } from './data/taxonomy'
 
 // Types
 type Product = {
@@ -54,12 +55,30 @@ const RAMS = ["4GB","8GB","16GB","32GB","64GB"]
 const STORAGES = ["256GB SSD","512GB SSD","1TB SSD","2TB SSD","1TB HDD + 256GB SSD"]
 const GRAPHICS = ["Integrated","NVIDIA GTX 1650","NVIDIA RTX 3050","NVIDIA RTX 3060","NVIDIA RTX 4070","AMD Radeon","Apple Integrated"]
 const AVAIL = ["In Stock","Limited Stock","Pre-Order","Out of Stock"]
-const CATEGORIES = ["All","Laptops","Desktops","Printers","Photocopiers","Components","Accessories","Networking"]
+const CATEGORIES = ["All", ...GROUP_NAMES]
+const CATEGORY_ICONS: Record<string, typeof Monitor> = {
+  'computers-systems': Monitor, 'pc-components': Cpu, 'storage-devices': HardDrive,
+  'monitors-peripherals': Layers, 'cables-accessories': Box, 'networking': Globe,
+  'printers-office': Package, 'software-mobile': Smartphone,
+}
 
 function formatKES(n:number){
   return new Intl.NumberFormat('en-KE',{ style:'currency', currency:'KES', maximumFractionDigits:0 }).format(n)
 }
 function slugify(s:string){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') }
+
+// Subcategories of a product. Uses the database array when present, otherwise
+// maps the old flat category text through the legacy table.
+function productSubs(p:Product):string[]{
+  const list=(p as any).subcategories
+  if(Array.isArray(list) && list.length) return list
+  const legacy=LEGACY_CATEGORY_SUB[p.category]
+  return legacy? [legacy] : []
+}
+function productInGroup(p:Product, group:string):boolean{
+  if(p.category===group) return true
+  return productSubs(p).some(s=> groupForSub(s)?.name===group)
+}
 
 function useLocal<T>(key:string, init:T){
   const [v,setV]=useState<T>(()=>{
@@ -70,14 +89,16 @@ function useLocal<T>(key:string, init:T){
 }
 
 // --- HOME PAGE ---
-function HomePage({initialCategory}:{initialCategory?:string}={}){
+function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initialSubs?:string[]}={}){
   const [products,setProducts]=useState<Product[]>([])
   const [loading,setLoading]=useState(true)
   const availableBrands = useMemo(()=>{ const s=new Set(products.map((p:any)=>p.brand).filter(Boolean)); return s.size? [...Array.from(s)].sort() as string[] : BRANDS },[products])
-  const availableCategories = useMemo(()=>{ const s=new Set(products.map((p:any)=>p.category).filter(Boolean)); return s.size? ['All', ...[...Array.from(s)].sort()] : CATEGORIES },[products])
+  const groupCounts = useMemo(()=>{ const m:Record<string,number>={}; for(const g of TAXONOMY) m[g.name]=products.filter(p=>productInGroup(p,g.name)).length; return m },[products])
+  const subCounts = useMemo(()=>{ const m:Record<string,number>={}; for(const g of TAXONOMY) for(const s of g.subs) m[s.name]=products.filter(p=>productSubs(p).includes(s.name)).length; return m },[products])
   const [fetchError,setFetchError]=useState<string|null>(null)
   const [search,setSearch]=useState("")
   const [selectedCat,setSelectedCat]=useState(initialCategory || "All")
+  const [selectedSubs,setSelectedSubs]=useState<string[]>(initialSubs || [])
   const [sortBy,setSortBy]=useState("featured")
   const [catalogueMode,setCatalogueMode]=useState<'featured'|'all'>('featured')
   const [page,setPage]=useState(1)
@@ -177,7 +198,8 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
       const s=search.toLowerCase()
       out=out.filter(p=> p.name.toLowerCase().includes(s) || p.brand.toLowerCase().includes(s) || (p as any).sku?.toLowerCase().includes(s) || p.category.toLowerCase().includes(s) || p.processor.toLowerCase().includes(s) || p.ram.toLowerCase().includes(s) || p.storage.toLowerCase().includes(s) || p.graphics.toLowerCase().includes(s) || p.condition.toLowerCase().includes(s))
     }
-    if(selectedCat!=="All") out=out.filter(p=>p.category===selectedCat)
+    if(selectedCat!=="All") out=out.filter(p=>productInGroup(p, selectedCat))
+    if(selectedSubs.length) out=out.filter(p=>{ const subs=productSubs(p); return selectedSubs.some(s=>subs.includes(s)) })
     if(fBrands.length) out=out.filter(p=>fBrands.includes(p.brand))
     if(fCond.length) out=out.filter(p=>fCond.includes(p.condition))
     if(fProc.length) out=out.filter(p=>fProc.includes(p.processor))
@@ -203,7 +225,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
     else if(sortBy==="featured") out.sort((a,b)=> (b.is_featured?1:0)-(a.is_featured?1:0) || (b as any).id - (a as any).id)
     else out.sort((a,b)=> (b.is_featured?1:0)-(a.is_featured?1:0) || b.rating-a.rating)
     return out
-  },[products,search,selectedCat,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy])
+  },[products,search,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy])
 
   const featured = useMemo(()=> products.filter(p=>p.is_featured).slice(0,8),[products])
   const displayProducts = useMemo(()=>{
@@ -215,13 +237,14 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
     return filtered
   },[filtered, catalogueMode])
   const paginatedProducts = useMemo(()=> displayProducts.slice(0, page*pageSize), [displayProducts, page])
-  useEffect(()=>{ setPage(1) }, [search,selectedCat,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy,catalogueMode])
+  useEffect(()=>{ setPage(1) }, [search,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy,catalogueMode])
 
   // Filter behaviour: URL query params, back/forward, persistent
   useEffect(()=>{
     const params = new URLSearchParams(window.location.search)
     const q = params.get('q'); if(q) setSearch(q)
     const cat = params.get('cat'); if(cat && CATEGORIES.includes(cat)) setSelectedCat(cat)
+    const subP = params.get('sub'); if(subP) setSelectedSubs(subP.split(',').filter(Boolean))
     const brands = params.get('brands'); if(brands) setFBrands(brands.split(',').filter(Boolean))
     const cond = params.get('cond'); if(cond) setFCond(cond.split(',').filter(Boolean))
     const proc = params.get('proc'); if(proc) setFProc(proc.split(',').filter(Boolean))
@@ -238,6 +261,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
     const params = new URLSearchParams()
     if(search) params.set('q', search)
     if(selectedCat!=="All") params.set('cat', selectedCat)
+    if(selectedSubs.length) params.set('sub', selectedSubs.join(','))
     if(fBrands.length) params.set('brands', fBrands.join(','))
     if(fCond.length) params.set('cond', fCond.join(','))
     if(fProc.length) params.set('proc', fProc.join(','))
@@ -252,7 +276,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
     const qs = params.toString()
     const url = qs ? `?${qs}` : window.location.pathname
     window.history.replaceState(null, '', url)
-  },[search,selectedCat,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy,catalogueMode])
+  },[search,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy,catalogueMode])
 
   const toggleArray=(arr:string[], set:(v:string[])=>void, val:string)=>{
     set(arr.includes(val)? arr.filter(x=>x!==val) : [...arr,val])
@@ -359,7 +383,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
       {toast && <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[999] bg-[#12161F] text-white px-6 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2"><Check size={16} className="text-emerald-300"/>{toast}</div>}
 
       {/* 1. COMPACT NAV HEADER */}
-      <header className={`sticky top-0 z-40 border-b transition-all ${scrolled ? 'bg-white/95 backdrop-blur-md shadow-sm border-[#E4DED2]' : 'bg-white border-[#E4DED2]'}`}>
+      <header className={`sticky top-0 z-40 border-b transition-all ${scrolled ? 'bg-white shadow-sm border-[#E4DED2]' : 'bg-white border-[#E4DED2]'}`}>
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-[64px] lg:h-[72px] flex items-center gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0" onClick={()=>setActiveNav('Shop')}>
             <img src="/scorptec-logo.png" alt="SCORPTEC" className="h-7 lg:h-8 w-auto object-contain brightness-0" />
@@ -556,33 +580,31 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
       </section>
 
       {/* 3. PRODUCT CATEGORY NAVIGATION — DB-driven, 7 categories */}
-      <nav className="bg-white border-b border-[#E4DED2] sticky top-[64px] lg:top-[72px] z-30">
+      <nav className="bg-white border-b border-[#E4DED2] relative z-30">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6">
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-2.5 -mx-1 px-1">
-            {[
-              {label:'All', icon: Layers},
-              {label:'Laptops', icon: Monitor},
-              {label:'Desktops', icon: HardDrive},
-              {label:'Printers', icon: Box},
-              {label:'Photocopiers', icon: Layers},
-              {label:'Components', icon: Cpu},
-              {label:'Accessories', icon: HardDrive},
-              {label:'Networking', icon: Globe},
-            ].filter(c=> CATEGORIES.includes(c.label)).map(cat=>{
+          <div className="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible scrollbar-none py-2.5 -mx-1 px-1">
+            {[{label:'All', icon: Layers}, ...TAXONOMY.map(g=>({label:g.name, icon: CATEGORY_ICONS[g.slug] || Layers}))].map(cat=>{
               const ActiveIcon = cat.icon;
               const active = selectedCat===cat.label;
+              const count = cat.label==='All' ? products.length : groupCounts[cat.label] || 0;
               return (
-                <button key={cat.label} onClick={()=>{ setSelectedCat(cat.label); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }} className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition shrink-0 ${active ? 'bg-[#1C2536] text-white border-[#1C2536] shadow-sm' : 'bg-white text-[#12161F]/80 border-[#E4DED2] hover:border-[#A9A296] hover:bg-[#F4F0E8] hover:text-[#12161F]'}`}>
+                <button key={cat.label} onClick={()=>{ setSelectedCat(cat.label); setSelectedSubs([]); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }} className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition shrink-0 ${active ? 'bg-[#1C2536] text-white border-[#1C2536] shadow-sm' : 'bg-white text-[#12161F]/80 border-[#E4DED2] hover:border-[#A9A296] hover:bg-[#F4F0E8] hover:text-[#12161F]'}`}>
                   <ActiveIcon size={13} className={active? 'text-white' : 'text-[#A9A296]'} /> {cat.label}
+                  <span className={`ml-0.5 tabular-nums ${active? 'text-white/60' : 'text-[#A9A296]'}`}>{count}</span>
                 </button>
               )
             })}
-            <div className="ml-auto hidden xl:flex items-center gap-2 text-xs text-[#12161F]/60 shrink-0 pl-2">
-              <span className="flex items-center gap-1"><Box size={12} className="text-[#A9A296]"/> Bulk procurement</span>
-              <span className="w-px h-4 bg-[#E4DED2]" />
-              <span className="flex items-center gap-1"><ClipboardList size={12} className="text-[#A9A296]"/> Multi-quote</span>
-            </div>
           </div>
+          {groupOf(selectedCat) && (
+            <div className="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible scrollbar-none pb-2.5 -mx-1 px-1 border-t border-[#E4DED2]/60 pt-2">
+              <button onClick={()=>setSelectedSubs([])} aria-pressed={selectedSubs.length===0} className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] border transition shrink-0 ${selectedSubs.length===0 ? 'bg-[#F4F0E8] border-[#1C2536] text-[#12161F] font-medium' : 'bg-white border-[#E4DED2] text-[#12161F]/70 hover:border-[#A9A296]'}`}>All products <span className="tabular-nums text-[#A9A296]">{groupCounts[selectedCat] || 0}</span></button>
+              {groupOf(selectedCat)!.subs.map(s=> (
+                <button key={s.slug} onClick={()=>toggleArray(selectedSubs,setSelectedSubs,s.name)} aria-pressed={selectedSubs.includes(s.name)} className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] border transition shrink-0 ${selectedSubs.includes(s.name) ? 'bg-[#F8920E] border-[#F8920E] text-[#12161F] font-medium' : 'bg-white border-[#E4DED2] text-[#12161F]/70 hover:border-[#A9A296] hover:bg-[#F4F0E8]'}`}>
+                  {s.name} <span className={selectedSubs.includes(s.name) ? 'text-[#12161F]/60' : 'text-[#A9A296]'}>{subCounts[s.name] || 0}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </nav>
 
@@ -604,13 +626,14 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
               {/* Category description — from actual catalogue data */}
               {(() => {
                 const catDesc: Record<string,string> = {
-                  "Laptops": "Portable power for work and study — HP, Dell, Lenovo, Asus, Apple with genuine warranty.",
-                  "Desktops": "Reliable desktops for office and home — from compact SFF to towers.",
-                  "Printers": "Printers for every need — Laser, Inkjet, Multifunction with connectivity.",
-                  "Photocopiers": "High-volume copying — A3/A4, colour and mono, duplex and finishing.",
-                  "Components": "Build and upgrade — SSDs, RAM, processors, graphics and more.",
-                  "Accessories": "Essentials — bags, chargers, peripherals and protection.",
-                  "Networking": "Connectivity — routers, switches, access points and cabling."
+                  "Computers & Systems": "Laptops, desktops, all-in-ones, workstations and mini PCs — checked and ready to work.",
+                  "PC Components & Parts": "Build or upgrade — processors, motherboards, memory, graphics, power supplies, cases and cooling.",
+                  "Storage Devices": "Internal and external SSDs and hard drives, flash drives and memory cards.",
+                  "Monitors & Peripherals": "Monitors, keyboards, mice, webcams, headsets and projectors.",
+                  "Cables & Accessories": "Video and USB cables, hubs, docks, bags, stands, UPS units and cleaning kits.",
+                  "Networking": "Wi-Fi routers, modems, switches, access points, Ethernet cables and network cards.",
+                  "Printers & Office Equipment": "Printers, scanners, ink, toner, paper and office supplies.",
+                  "Software & Mobile Tech": "Software, antivirus, phones, tablets, power banks and gaming gear."
                 };
                 const desc = initialCategory && initialCategory!=="All" ? catDesc[initialCategory] : selectedCat!=="All" ? catDesc[selectedCat] : "Complete catalogue from actual stock — no fictional counts.";
                 return desc ? <p className="text-xs text-[#12161F]/50 mt-1 max-w-xl">{desc}</p> : null
@@ -627,14 +650,11 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
           {/* Relevant collection navigation — subcategory */}
           {(initialCategory && initialCategory!=="All" || selectedCat!=="All") && (
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {(initialCategory==='Laptops' || selectedCat==='Laptops') && availableBrands.filter(b=> ["HP","Dell","Lenovo","Asus","Apple"].includes(b)).map(b=> (
-                <button key={b} onClick={()=>{ setFBrands([b]); setSelectedCat('Laptops'); window.scrollTo({top: document.getElementById('marketplace')!.offsetTop - 100, behavior:'smooth'}) }} className="px-3 py-1.5 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F] hover:border-[#A9A296] hover:bg-[#F4F0E8]">{b}</button>
+              {(initialCategory==='Computers & Systems' || selectedCat==='Computers & Systems') && availableBrands.filter(b=> ["HP","Dell","Lenovo","Asus","Apple"].includes(b)).map(b=> (
+                <button key={b} onClick={()=>{ setFBrands([b]); setSelectedCat('Computers & Systems'); setSelectedSubs([]); window.scrollTo({top: document.getElementById('marketplace')!.offsetTop - 100, behavior:'smooth'}) }} className="px-3 py-1.5 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F] hover:border-[#A9A296] hover:bg-[#F4F0E8]">{b}</button>
               ))}
-              {(initialCategory==='Printers' || selectedCat==='Printers') && ["Laser","Inkjet","Multifunction"].map(s=> (
-                <button key={s} onClick={()=>{ setSearch(s); setSelectedCat('Printers') }} className="px-3 py-1.5 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F] hover:border-[#A9A296]">{s}</button>
-              ))}
-              {(initialCategory==='Photocopiers' || selectedCat==='Photocopiers') && ["A3","A4","Colour","Mono"].map(s=> (
-                <button key={s} onClick={()=> setSearch(s)} className="px-3 py-1.5 rounded-full bg-white border border-[#E4DED2] text-xs">{s}</button>
+              {(initialCategory==='Printers & Office Equipment' || selectedCat==='Printers & Office Equipment') && ["Laser","Inkjet","Multifunction"].map(s=> (
+                <button key={s} onClick={()=>{ setSearch(s); setSelectedCat('Printers & Office Equipment'); setSelectedSubs([]) }} className="px-3 py-1.5 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F] hover:border-[#A9A296]">{s}</button>
               ))}
             </div>
           )}
@@ -660,14 +680,15 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
             </div>
           </div>
           {/* Active filter chips */}
-          {(fBrands.length>0 || fCond.length>0 || fProc.length>0 || fRam.length>0 || fStor.length>0 || fGfx.length>0 || fAvail.length>0 || selectedCat!=="All" || search) && (
+          {(fBrands.length>0 || fCond.length>0 || fProc.length>0 || fRam.length>0 || fStor.length>0 || fGfx.length>0 || fAvail.length>0 || selectedCat!=="All" || selectedSubs.length>0 || search) && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {selectedCat!=="All" && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C2536] text-white text-xs">Category: {selectedCat} <button onClick={()=>setSelectedCat("All")} className="ml-1 hover:text-white/80"><X size={12}/></button></span>}
+              {selectedCat!=="All" && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C2536] text-white text-xs">Category: {selectedCat} <button onClick={()=>{setSelectedCat("All"); setSelectedSubs([])}} className="ml-1 hover:text-white/80"><X size={12}/></button></span>}
+              {selectedSubs.map(sn=> <span key={sn} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#1C2536] text-xs text-[#12161F]">{sn} <button onClick={()=>toggleArray(selectedSubs,setSelectedSubs,sn)} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>)}
               {search && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">Search: “{search}” <button onClick={()=>setSearch("")} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>}
               {fBrands.map(b=> <span key={b} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{b} <button onClick={()=>toggleArray(fBrands,setFBrands,b)} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>)}
               {fCond.map(c=> <span key={c} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{c} <button onClick={()=>toggleArray(fCond,setFCond,c)} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>)}
               {fAvail.map(a=> <span key={a} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{a} <button onClick={()=>toggleArray(fAvail,setFAvail,a)} className="ml-1 text-[#A9A296] hover:text-[#12161F]"><X size={12}/></button></span>)}
-              <button onClick={()=>{setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("")}} className="text-xs font-medium text-[#1C2536] hover:underline ml-1">Clear All</button>
+              <button onClick={()=>{setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("")}} className="text-xs font-medium text-[#1C2536] hover:underline ml-1">Clear All</button>
             </div>
           )}
         </div>
@@ -702,7 +723,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
                   <input type="range" min={0} max={500000} step={5000} value={priceMax} onChange={e=>setPriceMax(Number(e.target.value))} className="w-full mt-3 accent-[#1C2536]" />
                   <div className="flex justify-between text-xs text-[#12161F]/60 mt-1"><span>{formatKES(priceMin)}</span><span>{formatKES(priceMax)}</span></div>
                 </div>
-                <FilterGroup title="Category" options={CATEGORIES.filter(c=>c!=="All")} selected={selectedCat!=="All"?[selectedCat]:[]} onToggle={v=> setSelectedCat(v===selectedCat?"All":v)} />
+                <CategoryFilter selected={selectedCat} subs={selectedSubs} groupCounts={groupCounts} subCounts={subCounts} onGroup={g=>{ setSelectedCat(g); setSelectedSubs([]) }} onSub={s=>toggleArray(selectedSubs,setSelectedSubs,s)} />
                 <FilterGroup title="Condition" options={CONDITIONS} selected={fCond} onToggle={v=>toggleArray(fCond,setFCond,v)} />
                 {/* Hide irrelevant filters: printers/photocopiers should not show laptop RAM/Processor */}
                 {(selectedCat==="All" || ["Laptops","Desktops","Components"].includes(selectedCat)) && (
@@ -774,7 +795,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
             {/* All products — dense catalogue (5/4/3/2) */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h2 className="font-semibold text-sm text-[#12161F]">{catalogueMode==='featured' && featured.length>0 ? 'All Products' : 'Catalogue'} {selectedCat!=="All" && <span className="text-[#12161F]/50 font-normal">/ {selectedCat}</span>}</h2>
+                <h2 className="font-semibold text-sm text-[#12161F]">{catalogueMode==='featured' && featured.length>0 ? 'All Products' : 'Catalogue'} {selectedCat!=="All" && <span className="text-[#12161F]/50 font-normal">/ {selectedCat}</span>}{selectedSubs.length>0 && <span className="text-[#12161F]/50 font-normal"> / {selectedSubs.join(', ')}</span>}</h2>
                 <span className="text-xs text-[#12161F]/50">{displayProducts.length} results • {sortBy==='featured'?'Featured': sortBy==='newest'?'Newest': sortBy==='price-asc'?'Low to High':'High to Low'} • Paystack • Guest checkout</span>
               </div>
               {fetchError ? (
@@ -794,7 +815,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
                   <p className="font-medium text-[#12161F]">No products match your filters</p>
                   <p className="text-sm text-[#12161F]/60 mt-1">Try adjusting filters, clear selected chips, or search with different specs.</p>
                   <div className="flex flex-wrap gap-2 justify-center mt-4">
-                    <button onClick={()=>{setSearch(""); setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedCat("All"); setPriceMin(0); setPriceMax(500000)}} className="bg-[#12161F] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#12161F] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Clear Filters</button>
+                    <button onClick={()=>{setSearch(""); setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setSelectedCat("All"); setPriceMin(0); setPriceMax(500000)}} className="bg-[#12161F] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#12161F] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Clear Filters</button>
                     <button onClick={()=>setCatalogueMode('all')} className="bg-white border border-[#E4DED2] text-[#12161F] px-6 py-2.5 rounded-full text-xs font-medium hover:border-[#A9A296] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">View All Products</button>
                   </div>
                   {products.length===0 && <p className="text-xs text-[#A9A296] mt-3">Catalogue is currently empty — check back soon or contact support.</p>}
@@ -1145,12 +1166,13 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
               <div className="space-y-3">
                 <h4 className="text-xs font-semibold tracking-wide text-[#12161F]">Price (KES)</h4>
                 <div className="flex gap-2">
-                  <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} placeholder="Min" className="flex-1 border border-[#E4DED2] rounded-xl px-3 py-3 text-sm bg-[#F4F0E8] focus:bg-white focus:border-[#1C2536] outline-none min-h-[44px]" />
-                  <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} placeholder="Max" className="flex-1 border border-[#E4DED2] rounded-xl px-3 py-3 text-sm bg-[#F4F0E8] focus:bg-white focus:border-[#1C2536] outline-none min-h-[44px]" />
+                  <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} placeholder="Min" className="flex-1 w-0 min-w-0 border border-[#E4DED2] rounded-xl px-3 py-3 text-sm bg-[#F4F0E8] focus:bg-white focus:border-[#1C2536] outline-none min-h-[44px]" />
+                  <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} placeholder="Max" className="flex-1 w-0 min-w-0 border border-[#E4DED2] rounded-xl px-3 py-3 text-sm bg-[#F4F0E8] focus:bg-white focus:border-[#1C2536] outline-none min-h-[44px]" />
                 </div>
                 <input type="range" min={0} max={500000} step={5000} value={priceMax} onChange={e=>setPriceMax(Number(e.target.value))} className="w-full accent-[#1C2536]" />
                 <div className="flex justify-between text-xs text-[#12161F]/60"><span>{formatKES(priceMin)}</span><span>{formatKES(priceMax)}</span></div>
               </div>
+              <CategoryFilter selected={selectedCat} subs={selectedSubs} groupCounts={groupCounts} subCounts={subCounts} onGroup={g=>{ setSelectedCat(g); setSelectedSubs([]) }} onSub={s=>toggleArray(selectedSubs,setSelectedSubs,s)} />
               <FilterGroup title="Condition" options={CONDITIONS} selected={fCond} onToggle={v=>toggleArray(fCond,setFCond,v)} />
               {(selectedCat==="All" || ["Laptops","Desktops","Components"].includes(selectedCat)) && (
                 <>
@@ -1164,7 +1186,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
             </div>
             <div className="sticky bottom-0 bg-white border-t border-[#E4DED2] p-3 flex gap-2 shrink-0">
               <button onClick={()=>{
-                setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All");
+                setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All");
               }} className="flex-1 border border-[#E4DED2] bg-white rounded-full py-3 text-sm font-medium text-[#12161F] hover:border-[#A9A296] min-h-[44px]">Reset</button>
               <button onClick={()=>setShowFilters(false)} className="flex-1 bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F] rounded-full py-3 text-sm font-medium transition min-h-[44px]">Apply Filters • {displayProducts.length} results</button>
             </div>
@@ -1178,7 +1200,7 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
           <div className="flex-1 bg-black/40 backdrop-blur-sm" onClick={()=>setShowCart(false)} />
           <div className="w-full max-w-[480px] bg-white h-full flex flex-col">
             <div className="p-4 border-b border-zinc-200 flex items-center justify-between">
-              <h3 className="font-black text-sm flex items-center gap-2"><ShoppingCart size={16}/> Cart — {cartCount} items • KES</h3>
+              <h3 className="font-black text-sm flex items-center gap-2"><ShoppingCart size={16}/> Cart — {cartCount} {cartCount===1?'item':'items'} • KES</h3>
               <button onClick={()=>setShowCart(false)} className="p-2 hover:bg-zinc-100 rounded-full"><X size={18}/></button>
             </div>
             <div className="flex-1 overflow-auto p-4 space-y-3">
@@ -1612,6 +1634,48 @@ function HomePage({initialCategory}:{initialCategory?:string}={}){
 }
 
 // Helpers
+// Category tree: group row with a live product count, plus its subcategories.
+// A product can sit in several subcategories, so sub boxes are multi-select.
+function CategoryFilter({selected, subs, groupCounts, subCounts, onGroup, onSub}:{selected:string; subs:string[]; groupCounts:Record<string,number>; subCounts:Record<string,number>; onGroup:(g:string)=>void; onSub:(s:string)=>void}){
+  const [openOverride,setOpenOverride]=useState<string|null>(null)
+  const openGroup = openOverride ?? (selected!=="All"? selected : null)
+  return (
+    <div className="border-b border-[#E4DED2]/60 pb-4">
+      <h4 className="text-xs font-semibold tracking-wide text-[#12161F] mb-2">Category</h4>
+      <div className="space-y-0.5">
+        {TAXONOMY.map(g=>{
+          const isOpen = openGroup===g.name
+          const active = selected===g.name
+          return (
+            <div key={g.slug}>
+              <div className="flex items-center gap-1">
+                <button onClick={()=>onGroup(active?"All":g.name)} aria-pressed={active} className={`flex-1 min-w-0 flex items-center gap-1.5 text-left text-xs rounded-lg px-2 py-1.5 transition ${active? 'bg-[#1C2536] text-white' : 'text-[#12161F]/80 hover:bg-[#F4F0E8] hover:text-[#12161F]'}`}>
+                  <span className="truncate">{g.name}</span>
+                  <span className={`ml-auto tabular-nums text-[10px] ${active? 'text-white/60':'text-[#A9A296]'}`}>{groupCounts[g.name]||0}</span>
+                </button>
+                <button onClick={()=>setOpenOverride(isOpen? null : g.name)} aria-label={isOpen? `Hide ${g.name}` : `Show ${g.name}`} aria-expanded={isOpen} className="w-6 h-6 grid place-items-center rounded-md text-[#A9A296] hover:bg-[#F4F0E8] shrink-0">
+                  <ChevronDown size={12} className={isOpen? 'rotate-180 transition-transform':'transition-transform'} />
+                </button>
+              </div>
+              {isOpen && (
+                <div className="mt-1 ml-2 pl-2 border-l border-[#E4DED2] space-y-0.5">
+                  {g.subs.map(s=>(
+                    <label key={s.slug} className="flex items-center gap-2 text-[11px] cursor-pointer rounded-md px-1.5 py-1 text-[#12161F]/75 hover:bg-[#F4F0E8]">
+                      <input type="checkbox" checked={subs.includes(s.name)} onChange={()=>onSub(s.name)} className="rounded-[3px] border-[#A9A296] text-[#1C2536] focus:ring-[#1C2536] focus:ring-1 w-3 h-3" />
+                      <span className="flex-1 leading-tight">{s.name}</span>
+                      <span className="tabular-nums text-[#A9A296]">{subCounts[s.name]||0}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 function FilterGroup({title,options,selected,onToggle}:{title:string; options:string[]; selected:string[]; onToggle:(v:string)=>void}){
   const [open,setOpen]=useState(true)
   return (
@@ -1678,9 +1742,8 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
             <img src={(p as any).secondary_image || (p as any).images?.[1]} alt="" loading="lazy" className="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] object-contain opacity-0 group-hover/image:opacity-100 transition duration-300" onError={e=> (e.target as HTMLImageElement).style.display='none'} />
           )}
           <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onView(p)}} className="hidden lg:inline-flex absolute bottom-1.5 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur border border-[#E4DED2] text-[#12161F] text-xs font-medium px-3 py-1 rounded-full shadow-sm opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition duration-200 hover:border-[#A9A296] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Quick view</button>
-          <span className="lg:hidden absolute bottom-1.5 right-1.5 bg-white/95 backdrop-blur border border-[#E4DED2] text-[#12161F] text-[10px] font-medium px-2 py-1 rounded-full shadow-sm">Tap to view</span>
         </div>
-        <div className="absolute top-3 left-3 flex gap-1.5">
+        <div className="absolute top-3 left-3 flex flex-col items-start gap-1">
           {p.is_featured && <span className="bg-[#12161F] text-white text-[10px] font-semibold tracking-wide px-2 py-1 rounded-full">FEATURED</span>}
           {discount>0 && <span className="bg-[#1C2536] text-white text-[10px] font-semibold px-2 py-1 rounded-full">-{discount}%</span>}
         </div>
@@ -1831,16 +1894,21 @@ function EnquiryForm({type,onSubmit}:{type:string; onSubmit:(d:any)=>void}){
 // Shop wrapper reusing Section 01 marketplace infrastructure — breadcrumbs + catalogue heading + collection nav reuse same filter/search
 function ShopPage(){
   const { category } = useParams() as { category?: string }
-  const catParam = category ? decodeURIComponent(category).replace(/-/g,' ') : 'All'
-  // Map slug to category name (case-insensitive)
-  const normalized = catParam ? catParam.split(' ').map(w=> w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ') : 'All'
-  const displayCat = CATEGORIES.includes(normalized) ? normalized : (category ? normalized : 'All')
+  const raw = category ? decodeURIComponent(category) : ''
+  const key = raw.toLowerCase()
+  // Accept a top-level slug (/shop/computers-systems) or a subcategory slug
+  // (/shop/computers-systems-laptops). Old name slugs still work.
+  const groupHit = key ? groupBySlug(key) : undefined
+  const subHit = key ? subBySlug(key) : null
+  const legacy = raw.split('-').map(w=> w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ')
+  const displayCat = groupHit?.name || subHit?.group.name || (CATEGORIES.includes(legacy) ? legacy : 'All')
+  const displaySubs = subHit ? [subHit.sub.name] : []
   // Scroll to marketplace on mount
   useEffect(()=>{
     const el = document.getElementById('marketplace')
     if(el) setTimeout(()=> el.scrollIntoView({behavior:'smooth'}), 200)
-  },[displayCat])
-  return <HomePage initialCategory={displayCat} />
+  },[displayCat, key])
+  return <HomePage key={key || 'all'} initialCategory={displayCat} initialSubs={displaySubs} />
 }
 
 // ROOT - AdminSystem is the production admin (MFA, RBAC, staff, audit).
