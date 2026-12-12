@@ -14,6 +14,10 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     define: processEnvDefines,
+    // The design reference build in _bundle-3 is not part of the app, so keep
+    // the dependency scan and the watcher away from it.
+    optimizeDeps: { entries: ['index.html'] },
+    server: { watch: { ignored: ['**/_bundle-3/**', '**/dist/**'] } },
     build: {
       outDir: 'dist',
       sourcemap: false,
