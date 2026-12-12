@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const session = await requireAdmin(req, res, 'store:write');
+    const session = await requireAdmin(req, res, ['store:write', 'products:write']);
     if (!session) return;
 
     const { fileName, fileBase64, contentType, bucket } = req.body || {};

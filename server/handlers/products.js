@@ -5,7 +5,7 @@ const PRODUCT_FIELDS = [
   'name', 'brand', 'category', 'price', 'original_price', 'condition',
   'condition_grade', 'condition_description', 'processor', 'ram', 'storage',
   'graphics', 'availability', 'stock', 'sku', 'is_featured', 'image', 'images',
-  'rating', 'warranty_months', 'description', 'variants',
+  'rating', 'warranty_months', 'description', 'variants', 'subcategories',
 ];
 
 function pickProductFields(body) {

@@ -64,8 +64,10 @@ export async function requireAdmin(req, res, permission) {
     return null;
   }
 
-  if (permission && !session.membership.is_owner && !session.permissions.includes(permission)) {
-    res.status(403).json({ error: 'Forbidden', code: 'missing_permission', required: permission });
+  // Accept one key, or any key from a list (e.g. uploads for products and store).
+  const required = Array.isArray(permission) ? permission : permission ? [permission] : [];
+  if (required.length && !session.membership.is_owner && !required.some((key) => session.permissions.includes(key))) {
+    res.status(403).json({ error: 'Forbidden', code: 'missing_permission', required: required.join('|') });
     return null;
   }
 

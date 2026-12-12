@@ -6,8 +6,10 @@ import {
   Package, Boxes, ShoppingCart, UsersRound, Tag, BadgePercent, BarChart3, ScrollText,
   Building2, AlertTriangle, Check, X, Eye, EyeOff, Plus, Trash2, Search, Filter,
   Mail, Phone, Crown, UserCog, BoxesIcon, CreditCard, Truck, Globe, Award,
-  Clock, Activity, Ban, RefreshCw, Download, Upload, ArrowUpRight, Star, Zap, Monitor, Layers
+  Clock, Activity, Ban, RefreshCw, Download, Upload, ArrowUpRight, Star, Zap, Monitor, Layers,
+  Image as ImageIcon
 } from 'lucide-react'
+import { TAXONOMY } from '../../data/taxonomy'
 
 // Types
 type Membership = {
@@ -24,6 +26,7 @@ const ALL_MODULES = [
   { key:'customers', label:'Customer Management', icon: UsersRound, perm:'customers:read' },
   { key:'categories', label:'Categories & Brands', icon: Tag, perm:'categories:read' },
   { key:'collections', label:'Collections', icon: Layers, perm:'products:write' },
+  { key:'our-work', label:'Our Work', icon: Award, perm:'store:read' },
   { key:'discounts', label:'Discounts & Promotions', icon: BadgePercent, perm:'discounts:read' },
   { key:'staff', label:'Staff & Permissions', icon: Users, perm:'staff:read' },
   { key:'financial', label:'Financial Reports', icon: BarChart3, perm:'payments:read' },
@@ -192,6 +195,334 @@ function CollectionsManager(){
             )}
           </div>
         ))}
+      </div>
+    </div>
+  )
+}
+
+// ---- Shared image field: paste a URL or upload a file ----------------------
+
+async function uploadToMedia(file: File){
+  const b64 = await new Promise<string>((resolve, reject)=>{
+    const reader = new FileReader()
+    reader.onload = ()=> resolve(String(reader.result).split(',')[1])
+    reader.onerror = ()=> reject(new Error('Could not read the file'))
+    reader.readAsDataURL(file)
+  })
+  const token = (await supabase.auth.getSession()).data.session?.access_token
+  const r = await fetch('/api/upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ fileName: file.name, fileBase64: b64, contentType: file.type, bucket: 'scorptec-media' }),
+  })
+  const j = await r.json().catch(()=> ({}))
+  if (!r.ok) throw new Error(j.error || 'Upload failed')
+  return String(j.url)
+}
+
+function ImageField({ value, onChange, label = 'Product image' }:{ value:string; onChange:(url:string)=>void; label?:string }){
+  const [mode, setMode] = useState<'url'|'upload'>('url')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string|null>(null)
+  const pick = async (file?: File|null)=>{
+    if (!file) return
+    setErr(null); setBusy(true)
+    try { onChange(await uploadToMedia(file)) }
+    catch (e:any) { setErr(e.message || 'Upload failed') }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className="md:col-span-2 border border-zinc-200 rounded-xl p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-black tracking-widest text-zinc-500">{label.toUpperCase()}</span>
+        <div className="ml-auto flex items-center gap-1.5">
+          <button type="button" onClick={()=> setMode('url')} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${mode==='url'? 'bg-[#12161F] text-white border-[#12161F]':'bg-white border-zinc-200 text-zinc-600'}`}>Image URL</button>
+          <button type="button" onClick={()=> setMode('upload')} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${mode==='upload'? 'bg-[#12161F] text-white border-[#12161F]':'bg-white border-zinc-200 text-zinc-600'}`}>Upload file</button>
+        </div>
+      </div>
+      <div className="mt-3 flex gap-3 items-start">
+        <div className="w-16 h-16 rounded-xl border border-zinc-200 bg-zinc-50 grid place-items-center overflow-hidden shrink-0">
+          {value ? <img src={value} alt="" className="w-full h-full object-cover" /> : <ImageIcon size={18} className="text-zinc-300" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          {mode==='url'
+            ? <input value={value} onChange={e=> onChange(e.target.value)} placeholder="https://example.com/photo.jpg" className="w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm" />
+            : <div className="flex flex-wrap items-center gap-2">
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=> pick(e.target.files?.[0])} disabled={busy} className="text-sm" />
+                {busy && <span className="text-xs text-zinc-500">Uploading...</span>}
+              </div>}
+          <div className="text-[11px] text-zinc-500 mt-1">JPG, PNG, WebP or AVIF - up to 10MB. An upload gives a public link that fills the box.</div>
+          {err && <div className="text-xs text-red-600 mt-1">{err}</div>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ---- Product editor --------------------------------------------------------
+
+const PRODUCT_CONDITIONS = ['Brand New', 'Ex-UK', 'Refurbished']
+const BLANK_PRODUCT = {
+  id: 0, name:'', brand:'', price:'', original_price:'', stock:'', condition:'Brand New',
+  sku:'', description:'', image:'', is_featured:false, subcategories: [] as string[],
+}
+
+function ProductManager({ products, canWrite, onSaved }:{ products:any[]; canWrite:boolean; onSaved:()=>void }){
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState<any>(BLANK_PRODUCT)
+  const [group, setGroup] = useState(TAXONOMY[0].slug)
+  const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState<string|null>(null)
+  const [q, setQ] = useState('')
+  const subs = TAXONOMY.find(g=> g.slug===group)?.subs || []
+  const show = products.filter((p:any)=> !q || String(p.name||'').toLowerCase().includes(q.toLowerCase()))
+
+  const startAdd = ()=>{
+    setForm({ ...BLANK_PRODUCT, subcategories: [] })
+    setGroup(TAXONOMY[0].slug); setErr(null); setOpen(true)
+  }
+  const startEdit = (p:any)=>{
+    const subsOf = Array.isArray(p.subcategories) ? p.subcategories : []
+    const hit = TAXONOMY.find(g=> g.subs.some(s=> subsOf.includes(s.name)))
+    setGroup(hit?.slug || TAXONOMY[0].slug)
+    setForm({
+      id: p.id, name: p.name || '', brand: p.brand || '', price: String(p.price ?? ''),
+      original_price: p.original_price == null ? '' : String(p.original_price),
+      stock: String(p.stock ?? ''), condition: p.condition || 'Brand New', sku: p.sku || '',
+      description: p.description || '', image: p.image || '', is_featured: !!p.is_featured,
+      subcategories: subsOf,
+    })
+    setErr(null); setOpen(true)
+  }
+  const toggleSub = (name:string)=>{
+    setForm((f:any)=> ({ ...f, subcategories: f.subcategories.includes(name) ? f.subcategories.filter((s:string)=> s!==name) : [...f.subcategories, name] }))
+  }
+  const save = async ()=>{
+    if (!canWrite) return
+    if (!form.name.trim()) { setErr('Product name is required'); return }
+    setSaving(true); setErr(null)
+    const token = (await supabase.auth.getSession()).data.session?.access_token
+    const stock = Number(String(form.stock).replace(/[^0-9]/g,'')) || 0
+    const body:any = {
+      name: form.name.trim(), brand: form.brand.trim(),
+      category: form.subcategories[0] || TAXONOMY.find(g=> g.slug===group)?.name || 'Uncategorised',
+      price: Number(String(form.price).replace(/[^0-9]/g,'')) || 0,
+      original_price: form.original_price === '' ? null : Number(String(form.original_price).replace(/[^0-9]/g,'')) || null,
+      stock, condition: form.condition, description: form.description,
+      image: form.image.trim(), is_featured: !!form.is_featured,
+      subcategories: form.subcategories, availability: stock > 0 ? 'In Stock' : 'Out of Stock',
+    }
+    if (form.sku.trim()) body.sku = form.sku.trim()
+    const r = await fetch('/api/products', {
+      method: form.id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(form.id ? { id: form.id, ...body } : body),
+    })
+    const j = await r.json().catch(()=> ({}))
+    setSaving(false)
+    if (!r.ok) { setErr(j.error || 'Save failed'); return }
+    setOpen(false); setForm(BLANK_PRODUCT); onSaved()
+  }
+  const remove = async (p:any)=>{
+    if (!confirm(`Delete ${p.name}? This cannot be undone.`)) return
+    const token = (await supabase.auth.getSession()).data.session?.access_token
+    const r = await fetch('/api/products', { method:'DELETE', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id: p.id }) })
+    const j = await r.json().catch(()=> ({}))
+    if (!r.ok) { alert(j.error || 'Delete failed. The product may sit in an order.'); return }
+    onSaved()
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="text-xl font-black">Product Management - {products.length} live</h1>
+        {canWrite && <button onClick={open ? ()=> setOpen(false) : startAdd} className="ml-auto inline-flex items-center gap-1.5 bg-[#12161F] text-white px-4 py-2 rounded-full text-xs font-black">
+          {open ? <X size={12}/> : <Plus size={12}/>} {open ? 'Close form' : 'Add product'}
+        </button>}
+      </div>
+      <p className="text-xs text-zinc-500">Prices are whole KES. Choose the group, then tick every subcategory the product belongs to. The image can be a link or a file from this computer.</p>
+
+      {open && (
+        <div className="bg-white rounded-2xl border border-zinc-200 p-4">
+          <h3 className="font-black text-sm">{form.id ? `Edit product - ${form.name}` : 'New product'}</h3>
+          <div className="mt-3 grid md:grid-cols-2 gap-3">
+            <label className="text-xs font-bold text-zinc-600">Product name<input value={form.name} onChange={e=> setForm({ ...form, name:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="HP EliteBook 840 G8" /></label>
+            <label className="text-xs font-bold text-zinc-600">Brand<input value={form.brand} onChange={e=> setForm({ ...form, brand:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="HP" /></label>
+            <label className="text-xs font-bold text-zinc-600">Price (KES)<input value={form.price} onChange={e=> setForm({ ...form, price:e.target.value })} inputMode="numeric" className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="89999" /></label>
+            <label className="text-xs font-bold text-zinc-600">Old price (KES, optional)<input value={form.original_price} onChange={e=> setForm({ ...form, original_price:e.target.value })} inputMode="numeric" className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="109999" /></label>
+            <label className="text-xs font-bold text-zinc-600">Stock<input value={form.stock} onChange={e=> setForm({ ...form, stock:e.target.value })} inputMode="numeric" className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="10" /></label>
+            <label className="text-xs font-bold text-zinc-600">Condition<select value={form.condition} onChange={e=> setForm({ ...form, condition:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal">{PRODUCT_CONDITIONS.map(c=> <option key={c}>{c}</option>)}</select></label>
+            <label className="text-xs font-bold text-zinc-600">SKU (optional)<input value={form.sku} onChange={e=> setForm({ ...form, sku:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="Left empty, one is made for you" /></label>
+            <label className="flex items-center gap-2 text-xs font-bold text-zinc-600 mt-5"><input type="checkbox" checked={!!form.is_featured} onChange={e=> setForm({ ...form, is_featured:e.target.checked })} /> Show as featured</label>
+            <label className="text-xs font-bold text-zinc-600 md:col-span-2">Description<textarea value={form.description} onChange={e=> setForm({ ...form, description:e.target.value })} rows={3} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="Short, clear words about the product." /></label>
+            <div className="md:col-span-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-zinc-600">Group</span>
+                <select value={group} onChange={e=> setGroup(e.target.value)} className="border border-zinc-200 rounded-xl px-3 py-1.5 text-sm">{TAXONOMY.map(g=> <option key={g.slug} value={g.slug}>{g.name}</option>)}</select>
+                <span className="text-[11px] text-zinc-500">Tick all that apply</span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {subs.map(s=>{
+                  const on = form.subcategories.includes(s.name)
+                  return <button key={s.slug} type="button" onClick={()=> toggleSub(s.name)} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${on? 'bg-amber-100 border-amber-300 text-amber-900':'bg-white border-zinc-200 text-zinc-600'}`}>{s.name}</button>
+                })}
+              </div>
+            </div>
+            <ImageField value={form.image} onChange={url=> setForm({ ...form, image:url })} />
+          </div>
+          {err && <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{err}</div>}
+          <div className="mt-3 flex gap-2">
+            <button onClick={save} disabled={saving || !canWrite} className="bg-[#12161F] text-white px-5 py-2.5 rounded-full text-sm font-black disabled:opacity-50">{saving ? 'Saving...' : form.id ? 'Save changes' : 'Add product'}</button>
+            <button onClick={()=> setOpen(false)} className="border border-zinc-200 px-5 py-2.5 rounded-full text-sm font-bold">Cancel</button>
+          </div>
+        </div>
+      )}
+
+      <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden">
+        <div className="p-3 border-b flex items-center gap-2">
+          <div className="relative flex-1 max-w-sm"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"/><input value={q} onChange={e=> setQ(e.target.value)} placeholder="Search products..." className="w-full border border-zinc-200 rounded-full pl-9 pr-3 py-2 text-sm"/></div>
+          <span className="text-xs text-zinc-500">{show.length} results</span>
+        </div>
+        <div className="overflow-auto max-h-[620px]">
+          <table className="w-full text-sm">
+            <thead className="bg-zinc-50 sticky top-0"><tr className="text-xs text-zinc-500 text-left"><th className="p-3">Product</th><th className="p-3">Price KES</th><th className="p-3">Stock</th><th className="p-3">Status</th><th className="p-3 text-right">Actions</th></tr></thead>
+            <tbody>
+              {show.map((p:any)=> (
+                <tr key={p.id} className="border-t hover:bg-zinc-50">
+                  <td className="p-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-9 h-9 rounded-lg border border-zinc-200 bg-zinc-50 overflow-hidden shrink-0">{p.image && <img src={p.image} alt="" className="w-full h-full object-cover" />}</div>
+                      <div className="min-w-0"><div className="font-bold line-clamp-1">{p.name}</div><div className="text-xs text-zinc-500">{p.brand} - {(p.subcategories||[]).join(', ') || p.category}</div></div>
+                    </div>
+                  </td>
+                  <td className="p-3 font-bold">{formatKES(p.price)}</td>
+                  <td className="p-3">{p.stock}</td>
+                  <td className="p-3"><span className={`text-xs px-2 py-1 rounded-full font-bold ${p.is_featured? 'bg-amber-100 text-amber-800':'bg-zinc-100 text-zinc-600'}`}>{p.is_featured? 'Featured':'Standard'}</span></td>
+                  <td className="p-3 text-right whitespace-nowrap">
+                    {canWrite ? <>
+                      <button onClick={()=> startEdit(p)} className="text-xs font-bold border border-zinc-200 rounded-full px-3 py-1.5 mr-1.5 hover:bg-zinc-100">Edit</button>
+                      <button onClick={()=> remove(p)} className="text-xs font-bold border border-red-200 text-red-700 rounded-full px-3 py-1.5 hover:bg-red-50">Delete</button>
+                    </> : <span className="text-xs text-zinc-400">Read only</span>}
+                  </td>
+                </tr>
+              ))}
+              {show.length===0 && <tr><td colSpan={5} className="p-8 text-center text-zinc-500 text-sm">No products match that search</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ---- Our Work editor -------------------------------------------------------
+
+const BLANK_PROJECT = { id:0, title:'', category:'', client:'', completed_at:'', description:'', image:'', tags:'' }
+
+function ProjectsManager({ canWrite }:{ canWrite:boolean }){
+  const [list, setList] = useState<any[]>([])
+  const [form, setForm] = useState<any>(BLANK_PROJECT)
+  const [open, setOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState<string|null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const load = async ()=>{
+    setLoading(true)
+    const r = await fetch('/api/projects')
+    const j = await r.json().catch(()=> [])
+    if (Array.isArray(j)) setList(j)
+    setLoading(false)
+  }
+  useEffect(()=>{ load() },[])
+
+  const startAdd = ()=>{ setForm(BLANK_PROJECT); setErr(null); setOpen(true) }
+  const startEdit = (p:any)=>{
+    setForm({
+      id: p.id, title: p.title || '', category: p.category || '', client: p.client || '',
+      completed_at: p.completed_at ? String(p.completed_at).slice(0,10) : '',
+      description: p.description || '', image: p.image || '',
+      tags: Array.isArray(p.tags) ? p.tags.join(', ') : (p.tags || ''),
+    })
+    setErr(null); setOpen(true)
+  }
+  const save = async ()=>{
+    if (!canWrite) return
+    if (!form.title.trim()) { setErr('Title is required'); return }
+    setSaving(true); setErr(null)
+    const token = (await supabase.auth.getSession()).data.session?.access_token
+    const tags = String(form.tags||'').split(',').map(t=> t.trim()).filter(Boolean)
+    const body:any = {
+      title: form.title.trim(), category: form.category.trim(), client: form.client.trim(),
+      completed_at: form.completed_at || null, description: form.description,
+      image: form.image.trim(), tags,
+    }
+    const r = await fetch('/api/projects', {
+      method: form.id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(form.id ? { id: form.id, ...body } : body),
+    })
+    const j = await r.json().catch(()=> ({}))
+    setSaving(false)
+    if (!r.ok) { setErr(j.error || 'Save failed'); return }
+    setOpen(false); setForm(BLANK_PROJECT); load()
+  }
+  const remove = async (p:any)=>{
+    if (!confirm(`Delete ${p.title} from Our Work?`)) return
+    const token = (await supabase.auth.getSession()).data.session?.access_token
+    const r = await fetch('/api/projects', { method:'DELETE', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ id: p.id }) })
+    const j = await r.json().catch(()=> ({}))
+    if (!r.ok) { alert(j.error || 'Delete failed'); return }
+    load()
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="text-xl font-black">Our Work - {list.length} items</h1>
+        {canWrite && <button onClick={open ? ()=> setOpen(false) : startAdd} className="ml-auto inline-flex items-center gap-1.5 bg-[#12161F] text-white px-4 py-2 rounded-full text-xs font-black">
+          {open ? <X size={12}/> : <Plus size={12}/>} {open ? 'Close form' : 'Add work'}
+        </button>}
+      </div>
+      <p className="text-xs text-zinc-500">These items fill the Our Work section on the home page. Add a photo by link or by upload, the same way as a product.</p>
+
+      {open && (
+        <div className="bg-white rounded-2xl border border-zinc-200 p-4">
+          <h3 className="font-black text-sm">{form.id ? `Edit work - ${form.title}` : 'New work'}</h3>
+          <div className="mt-3 grid md:grid-cols-2 gap-3">
+            <label className="text-xs font-bold text-zinc-600">Title<input value={form.title} onChange={e=> setForm({ ...form, title:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="Westlands Law Firm Network Refresh" /></label>
+            <label className="text-xs font-bold text-zinc-600">Category<input value={form.category} onChange={e=> setForm({ ...form, category:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="Networking" /></label>
+            <label className="text-xs font-bold text-zinc-600">Client<input value={form.client} onChange={e=> setForm({ ...form, client:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="Private client" /></label>
+            <label className="text-xs font-bold text-zinc-600">Date<input type="date" value={form.completed_at} onChange={e=> setForm({ ...form, completed_at:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" /></label>
+            <label className="text-xs font-bold text-zinc-600 md:col-span-2">What you did<textarea value={form.description} onChange={e=> setForm({ ...form, description:e.target.value })} rows={3} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="Short words on the work and the result." /></label>
+            <label className="text-xs font-bold text-zinc-600 md:col-span-2">Tags (comma separated)<input value={form.tags} onChange={e=> setForm({ ...form, tags:e.target.value })} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal" placeholder="Networking, Wi-Fi 6" /></label>
+            <ImageField value={form.image} onChange={url=> setForm({ ...form, image:url })} label="Work image" />
+          </div>
+          {err && <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{err}</div>}
+          <div className="mt-3 flex gap-2">
+            <button onClick={save} disabled={saving || !canWrite} className="bg-[#12161F] text-white px-5 py-2.5 rounded-full text-sm font-black disabled:opacity-50">{saving ? 'Saving...' : form.id ? 'Save changes' : 'Add work'}</button>
+            <button onClick={()=> setOpen(false)} className="border border-zinc-200 px-5 py-2.5 rounded-full text-sm font-bold">Cancel</button>
+          </div>
+        </div>
+      )}
+
+      <div className="grid md:grid-cols-2 gap-3">
+        {loading && <div className="text-sm text-zinc-500">Loading...</div>}
+        {list.map((p:any)=> (
+          <div key={p.id} className="bg-white rounded-2xl border border-zinc-200 p-3 flex gap-3">
+            <div className="w-20 h-20 rounded-xl border border-zinc-200 bg-zinc-50 overflow-hidden shrink-0">{p.image && <img src={p.image} alt="" className="w-full h-full object-cover" />}</div>
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-sm line-clamp-1">{p.title}</div>
+              <div className="text-xs text-zinc-500">{p.category} - {p.client} {p.completed_at ? `- ${String(p.completed_at).slice(0,10)}` : ''}</div>
+              <div className="text-xs text-zinc-600 line-clamp-2 mt-1">{p.description}</div>
+              {canWrite && <div className="mt-2 flex gap-1.5">
+                <button onClick={()=> startEdit(p)} className="text-xs font-bold border border-zinc-200 rounded-full px-3 py-1 hover:bg-zinc-100">Edit</button>
+                <button onClick={()=> remove(p)} className="text-xs font-bold border border-red-200 text-red-700 rounded-full px-3 py-1 hover:bg-red-50">Delete</button>
+              </div>}
+            </div>
+          </div>
+        ))}
+        {!loading && list.length===0 && <div className="text-sm text-zinc-500">No work items yet. They will appear on the home page.</div>}
       </div>
     </div>
   )
@@ -548,24 +879,13 @@ export default function AdminSystem(){
           )}
 
           {active==='products' && (
-            <>
-            <h1 className="text-xl font-black">Product Management - {products.length} live</h1>
-            <p className="text-xs text-zinc-500">Connected to <b>inventory</b> + <b>products</b> (real records, integer KES). Service-role writes, RLS protected.</p>
-            <div className="mt-4 bg-white rounded-2xl border border-zinc-200 overflow-hidden">
-              <div className="p-3 border-b flex items-center gap-2"><div className="relative flex-1 max-w-sm"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search products…" className="w-full border border-zinc-200 rounded-full pl-9 pr-3 py-2 text-sm"/></div><span className="text-xs text-zinc-500">{products.filter((p:any)=> !search || p.name.toLowerCase().includes(search.toLowerCase())).length} results</span></div>
-              <div className="overflow-auto max-h-[560px]">
-                <table className="w-full text-sm">
-                  <thead className="bg-zinc-50 sticky top-0"><tr className="text-xs text-zinc-500 text-left"><th className="p-3">Product</th><th className="p-3">Price KES</th><th className="p-3">Stock</th><th className="p-3">Status</th></tr></thead>
-                  <tbody>
-                    {products.filter((p:any)=> !search || p.name.toLowerCase().includes(search.toLowerCase())).slice(0,20).map((p:any)=>(
-                      <tr key={p.id} className="border-t hover:bg-zinc-50"><td className="p-3"><div className="font-bold line-clamp-1">{p.name}</div><div className="text-xs text-zinc-500">{p.brand} - {p.category} - {p.condition}</div></td><td className="p-3 font-bold">{formatKES(p.price)}</td><td className="p-3">{p.stock}</td><td className="p-3"><span className={`text-xs px-2 py-1 rounded-full font-bold ${p.is_featured?'bg-amber-100 text-amber-800':'bg-zinc-100 text-zinc-600'}`}>{p.is_featured?'Featured':'Standard'}</span></td></tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            </>
+            <ProductManager products={products} canWrite={!!hasPerm('products:write')} onSaved={fetchData} />
           )}
+
+          {active==='our-work' && (
+            <ProjectsManager canWrite={!!hasPerm('store:write')} />
+          )}
+
 
           {active==='inventory' && (
             <>
