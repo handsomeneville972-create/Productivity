@@ -5,7 +5,8 @@ import {
   Star, ShieldCheck, Truck, Package, Award, Monitor, Smartphone,
   Wrench, Cpu, HardDrive, Layers, Globe, Palette, Code2, Settings,
   MessageCircle, FileText, Eye, Plus, Minus, ChevronDown, ArrowRight,
-  Check, Phone, Mail, MapPin, Facebook, Instagram, Linkedin, Twitter,
+  Check, Phone, Mail, MapPin, Facebook, Instagram, Twitter, Youtube,
+  Music2, MessagesSquare,
   Box, Zap, Database, PenTool, Layout, Briefcase, Quote, ClipboardList,
   Info, Sparkles, ArrowUpRight, Trash2, Download, Send, AlertTriangle, BookOpen, CreditCard
 } from 'lucide-react'
@@ -1202,11 +1203,21 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><Phone size={12}/> +254 721 113 717</span>
                 <span className="bg-white/10 border border-white/10 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><Mail size={12}/> info@scorptec.shop</span>
               </div>
-              <div className="flex gap-2 mt-4">
-                <a href="#" className="w-8 h-8 rounded-full bg-white/10 grid place-items-center hover:bg-white/20 transition"><Facebook size={14}/></a>
-                <a href="#" className="w-8 h-8 rounded-full bg-white/10 grid place-items-center hover:bg-white/20 transition"><Instagram size={14}/></a>
-                <a href="#" className="w-8 h-8 rounded-full bg-white/10 grid place-items-center hover:bg-white/20 transition"><Linkedin size={14}/></a>
-                <a href="#" className="w-8 h-8 rounded-full bg-white/10 grid place-items-center hover:bg-white/20 transition"><Twitter size={14}/></a>
+              <div className="mt-4">
+                <div className="label-mono text-[10px] text-white/40">Follow us</div>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {[
+                    {name:'Facebook', href:'https://www.facebook.com/profile.php?id=61597143843436', icon:Facebook},
+                    {name:'Instagram', href:'https://www.instagram.com/scorptec.comps/', icon:Instagram},
+                    {name:'X', href:'https://x.com/SCORPTECCOMP', icon:Twitter},
+                    {name:'TikTok', href:'https://www.tiktok.com/@scorptec_comps', icon:Music2},
+                    {name:'YouTube', href:'https://www.youtube.com/@scorptec_comps', icon:Youtube},
+                    {name:'Reddit', href:'https://www.reddit.com/user/scorptec_comps/', icon:MessagesSquare},
+                    {name:'WhatsApp Channel', href:'https://whatsapp.com/channel/0029VbEEHs1GU3BNWP1ze02K', icon:MessageCircle},
+                  ].map(s=>(
+                    <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" title={s.name} aria-label={s.name} className="w-8 h-8 rounded-full bg-white/10 grid place-items-center text-white/80 hover:bg-white/20 hover:text-white transition"><s.icon size={14}/></a>
+                  ))}
+                </div>
               </div>
             </div>
             <div>
