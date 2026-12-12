@@ -84,6 +84,6 @@ export default async function handler(req, res) {
     return res.status(201).json({ invitation: { id: inv.id, email: rawEmail, role: targetRole.name, expires_at: expiresAt, status: 'pending' }, token: rawToken, message: 'Invitation created. Share token securely via verified channel. Token shown once.' });
   } catch (e) {
     console.error('invite error', e);
-    res.status(500).json({ error: e.message });
+    res.status(500).json({ error: 'Request failed' });
   }
 }

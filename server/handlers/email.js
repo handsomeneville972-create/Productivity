@@ -11,6 +11,22 @@
 
 const BUSINESS_EMAIL = process.env.WEB_DESIGN_NOTIFICATION_EMAIL || 'info@scorptec.co.ke';
 
+// Guests can call this endpoint, so keep a small throttle in place to stop
+// anyone using it to flood a customer inbox.
+const sends = new Map();
+function rateLimit(key, max = 5, windowMs = 60000) {
+  const now = Date.now();
+  const recent = (sends.get(key) || []).filter((t) => now - t < windowMs);
+  if (recent.length >= max) return false;
+  recent.push(now);
+  sends.set(key, recent);
+  return true;
+}
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 const businessOrigin = () => (process.env.VITE_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://www.scorptec.shop').replace(/\/$/, '');
 
 function formatKES(n) {
@@ -53,6 +69,9 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0];
+    if (!rateLimit(`email_${ip}`)) return res.status(429).json({ error: 'Too many requests' });
+
     const body = req.body || {};
     const type = String(body.type || '');
     const template = templates[type];
@@ -74,7 +93,7 @@ export default async function handler(req, res) {
     const allowed = new Set([String(order.customer_email || '').toLowerCase(), BUSINESS_EMAIL.toLowerCase()]);
     if (!allowed.has(recipient)) return res.status(403).json({ error: 'Recipient not allowed for this order' });
 
-    const { subject, html } = template(order);
+    const { subject, html } = template({ ...order, customer_name: esc(order.customer_name) });
 
     // Provider integration point (Resend/SendGrid). Until a provider key is
     // configured the email is logged and recorded for retry.

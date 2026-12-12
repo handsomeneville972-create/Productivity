@@ -34,6 +34,7 @@ export default async function handler(req, res) {
       role: membership.admin_roles?.name || null,
     });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    console.error('admin check error', e);
+    res.status(500).json({ error: 'Request failed' });
   }
 }

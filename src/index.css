@@ -1,27 +1,97 @@
 @import "tailwindcss";
+
+/*
+  SCORPTEC design system.
+  Warm paper background, near-black ink, amber primary and a deep slate
+  secondary. Display type is Satoshi; small labels use JetBrains Mono.
+  The palette follows the approved storefront design reference.
+*/
 @theme {
-  --color-charcoal: #17191C;
-  --color-charcoal-deep: #101214;
-  --color-forest: #123B2C;
-  --color-forest-dark: #0D2A20;
-  --color-white: #FFFFFF;
-  --color-softwhite: #F6F7F5;
-  --color-silver: #B9BEC5;
-  --color-lightgrey: #E7E9E7;
-  --color-charcoal2: #17191C;
-  --color-forest-accent: #123B2C;
-  --color-silver-dark: #B9BEC5;
+  /* Surfaces */
+  --color-paper: #f7f5f1;
+  --color-paper-deep: #f0ebe1;
+  --color-card: #ffffff;
+  --color-line: #e4ded2;
+  --color-line-soft: #eee9de;
+
+  /* Ink */
+  --color-ink: #12161f;
+  --color-ink-2: #1c2536;
+  --color-ink-3: #0b1220;
+  --color-ink-soft: #5a6068;
+
+  /* Accents */
+  --color-amber: #f8920e;
+  --color-amber-deep: #e07f05;
+  --color-amber-soft: #fdf0dc;
+  --color-mist: #e3f6f8;
+
+  /* Legacy token names kept so existing screens keep working */
+  --color-charcoal: #12161f;
+  --color-charcoal-deep: #0c1017;
+  --color-forest: #1c2536;
+  --color-forest-dark: #0b1220;
+  --color-forest-accent: #f8920e;
+  --color-white: #ffffff;
+  --color-softwhite: #f4f0e8;
+  --color-silver: #a9a296;
+  --color-silver-dark: #a9a296;
+  --color-lightgrey: #e4ded2;
+
+  --font-sans: "Satoshi", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 0.875rem;
+  --shadow-card: 0 1px 2px rgba(18, 22, 31, 0.04), 0 8px 24px -18px rgba(18, 22, 31, 0.35);
+  --shadow-lift: 0 2px 4px rgba(18, 22, 31, 0.05), 0 18px 40px -24px rgba(18, 22, 31, 0.45);
 }
-* { scrollbar-width: thin; scrollbar-color: #123B2C #F6F7F5; }
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-thumb { background: #B9BEC5; border-radius: 999px; }
-::-webkit-scrollbar-track { background: #F6F7F5; }
-html { scroll-behavior: smooth; }
-body { font-family: 'Geist', 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #F6F7F5; color: #17191C; }
+
+* { scrollbar-width: thin; scrollbar-color: #a9a296 #f0ebe1; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #cfc7ba; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #a9a296; }
+::-webkit-scrollbar-track { background: #f0ebe1; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-feature-settings: "ss01" on, "cv01" on;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3 { letter-spacing: -0.02em; }
+select, input, textarea { font-family: inherit; }
+::selection { background: #fde3bd; color: #12161f; }
+
+/* Small uppercase label, used for section eyebrows and spec labels. */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.price { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.surface-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
 /* Accessibility: visible focus states */
-*:focus-visible { outline: 2px solid #123B2C; outline-offset: 2px; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #123B2C; outline-offset: 2px; }
+*:focus-visible { outline: 2px solid var(--color-amber); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

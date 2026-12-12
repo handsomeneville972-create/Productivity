@@ -27,6 +27,7 @@ export default async function handler(req, res) {
     // In production this endpoint would be disabled after bootstrap; we keep audit
     return res.status(403).json({ error: 'Bootstrap closed. Owner must invite you.' });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    console.error('admin bootstrap error', e);
+    res.status(500).json({ error: 'Request failed' });
   }
 }

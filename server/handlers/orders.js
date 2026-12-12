@@ -192,7 +192,9 @@ export default async function handler(req, res) {
         payment_method: paymentMethod,
         payment_status: 'Pending',
         status: 'Processing',
-        tracking_code: payload.tracking_code ? String(payload.tracking_code) : makeTrackingCode(),
+        // The tracking code is always generated here. A client-supplied code
+        // would let anyone pick the lookup key for guest order tracking.
+        tracking_code: makeTrackingCode(),
         notes: payload.notes ? String(payload.notes).slice(0, 1000) : null,
         idempotency_key: idempotencyKey,
         paystack_amount_kobo: paymentMethod === 'paystack' ? total * 100 : null,

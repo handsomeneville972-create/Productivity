@@ -26,7 +26,9 @@ export default async function handler(req, res) {
       let query = supabase.from('products').select('*', { count: 'exact' });
 
       if (q) {
-        const s = `%${q}%`;
+        // Strip characters that would break out of the PostgREST `or` filter.
+        const safe = String(q).replace(/[,()\\%*]/g, ' ').trim().slice(0, 80);
+        const s = `%${safe}%`;
         query = query.or(
           `name.ilike.${s},brand.ilike.${s},category.ilike.${s},processor.ilike.${s},ram.ilike.${s},storage.ilike.${s},graphics.ilike.${s}`
         );
@@ -103,6 +105,6 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
     console.error('products API error', err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: 'Request failed' });
   }
 }

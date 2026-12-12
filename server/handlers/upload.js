@@ -3,7 +3,9 @@ import { applyCors, requireAdmin, logAudit } from '../lib/auth.js';
 
 const ALLOWED_BUCKETS = new Set(['scorptec-media', 'portfolio-images']);
 const MAX_BYTES = 10 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/svg+xml', 'application/pdf']);
+// SVG is deliberately excluded: an uploaded SVG can carry script and runs in
+// the public bucket origin.
+const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'application/pdf']);
 
 export default async function handler(req, res) {
   applyCors(res, ['POST', 'OPTIONS']);
@@ -40,6 +42,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ url: urlData.publicUrl, path });
   } catch (err) {
     console.error('upload API error', err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: 'Upload failed' });
   }
 }

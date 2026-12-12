@@ -4,9 +4,9 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'whatsapp';
 type Size = 'sm' | 'md' | 'lg';
 
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-[#0a1510] text-white hover:bg-black border border-[#0a1510]',
-  secondary: 'bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50',
-  ghost: 'bg-transparent text-zinc-700 hover:bg-zinc-100 border border-transparent',
+  primary: 'bg-[#f8920e] text-[#12161f] hover:bg-[#e07f05] border border-[#f8920e]',
+  secondary: 'bg-white text-[#12161f] border border-[#e4ded2] hover:border-[#a9a296] hover:bg-[#f4f0e8]',
+  ghost: 'bg-transparent text-[#5a6068] hover:bg-[#f0ebe1] border border-transparent',
   whatsapp: 'bg-[#25D366] text-white hover:bg-[#1da851] border border-[#25D366]',
 };
 

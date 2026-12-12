@@ -106,7 +106,7 @@ export default async function handler(req, res) {
     }).catch(()=>{});
     return res.status(201).json({ ok: true, user_id: newUserId });
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: e.message });
+    console.error('staff-accept error', e);
+    res.status(500).json({ error: 'Request failed' });
   }
 }

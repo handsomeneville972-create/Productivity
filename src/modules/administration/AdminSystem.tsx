@@ -137,7 +137,7 @@ function CollectionsManager(){
             <input type="file" accept="image/*" onChange={e=> setCoverFile(e.target.files?.[0]||null)} className="text-sm" />
             {coverFile && <span className="text-xs text-zinc-500">{coverFile.name}</span>}
           </div>
-          <button onClick={create} disabled={coverUploading} className="bg-[#17191C] text-white rounded-full py-2 text-sm font-medium disabled:opacity-50">{coverUploading?'Uploading...':'Create'}</button>
+          <button onClick={create} disabled={coverUploading} className="bg-[#12161F] text-white rounded-full py-2 text-sm font-medium disabled:opacity-50">{coverUploading?'Uploading...':'Create'}</button>
         </div>
       </div>
       <div className="grid gap-3">
@@ -185,7 +185,7 @@ function CollectionsManager(){
                       <option value="">Select product</option>
                       {products.filter(p=> !colProducts.some((cp:any)=> cp.product_id===p.id)).slice(0,50).map((p:any)=> <option key={p.id} value={p.id}>{p.name} — {p.brand}</option>)}
                     </select>
-                    <button onClick={()=>{ const sel=document.getElementById(`add-${c.id}`) as HTMLSelectElement; if(sel?.value) addProduct(Number(sel.value))}} className="bg-[#17191C] text-white px-4 py-1.5 rounded-full text-xs">Add</button>
+                    <button onClick={()=>{ const sel=document.getElementById(`add-${c.id}`) as HTMLSelectElement; if(sel?.value) addProduct(Number(sel.value))}} className="bg-[#12161F] text-white px-4 py-1.5 rounded-full text-xs">Add</button>
                   </div>
                 </div>
               </div>
@@ -469,15 +469,15 @@ export default function AdminSystem(){
     const j=await r.json(); if(!r.ok) setError(j.error); else { setMsg('Role updated'); fetchData() }
   }
 
-  if (loading) return <div className="min-h-screen grid place-items-center bg-[#f8fafc]"><div className="flex flex-col items-center gap-3"><div className="w-8 h-8 border-2 border-zinc-200 border-t-[#0a1510] rounded-full animate-spin"/><p className="text-xs font-bold tracking-widest text-zinc-500">VERIFYING SESSION...</p></div></div>
+  if (loading) return <div className="min-h-screen grid place-items-center bg-[#F7F5F1]"><div className="flex flex-col items-center gap-3"><div className="w-8 h-8 border-2 border-zinc-200 border-t-[#12161F] rounded-full animate-spin"/><p className="text-xs font-bold tracking-widest text-zinc-500">VERIFYING SESSION...</p></div></div>
 
   if (!user || !membership || authMode==='mfa-enroll' || authMode==='mfa-verify') {
     return (
-      <div className="min-h-screen bg-[#080d0a] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#0C1017] flex items-center justify-center p-4">
         <div className="w-full max-w-[480px]">
           <div className="bg-white rounded-[24px] overflow-hidden shadow-2xl">
-            <div className="bg-[#0a1510] text-white p-6 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white text-[#0a1510] grid place-items-center"><ShieldCheck size={20}/></div>
+            <div className="bg-[#12161F] text-white p-6 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white text-[#12161F] grid place-items-center"><ShieldCheck size={20}/></div>
               <div><div className="font-black tracking-widest text-sm">SCORPTEC ADMIN</div><div className="text-xs text-white/60">MFA Required - Owner Controlled</div></div>
               <Link to="/" className="ml-auto text-xs font-bold border border-white/20 rounded-full px-3 py-1.5 hover:bg-white/10">Store</Link>
             </div>
@@ -487,11 +487,11 @@ export default function AdminSystem(){
                 <h1 className="font-black text-lg">Administrator Sign In</h1>
                 <p className="text-xs text-zinc-500 mt-1">Email + password - Verified email required - TOTP MFA enforced</p>
                 <form onSubmit={handleLogin} className="space-y-3 mt-5">
-                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">EMAIL</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#0a1510]" placeholder="you@scorptec.shop"/></div>
-                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">PASSWORD</label><div className="mt-1 flex items-center gap-2 border border-zinc-200 rounded-full px-4 py-3 focus-within:border-[#0a1510]"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPass?'text':'password'} required className="flex-1 outline-none text-sm" placeholder="--------"/><button type="button" onClick={()=>setShowPass(!showPass)} className="text-zinc-400">{showPass?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></div>
+                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">EMAIL</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full border border-zinc-200 rounded-full px-4 py-3 text-sm outline-none focus:border-[#12161F]" placeholder="you@scorptec.shop"/></div>
+                  <div><label className="text-[11px] font-black tracking-widest text-zinc-500">PASSWORD</label><div className="mt-1 flex items-center gap-2 border border-zinc-200 rounded-full px-4 py-3 focus-within:border-[#12161F]"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPass?'text':'password'} required className="flex-1 outline-none text-sm" placeholder="--------"/><button type="button" onClick={()=>setShowPass(!showPass)} className="text-zinc-400">{showPass?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></div>
                   {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs flex gap-2"><AlertTriangle size={14} className="shrink-0 mt-0.5"/>{error}</div>}
                   {msg && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3 text-xs flex gap-2"><Check size={14}/> {msg}</div>}
-                  <button type="submit" className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black hover:bg-black transition">Sign In</button>
+                  <button type="submit" className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black hover:bg-black transition">Sign In</button>
                   <button type="button" onClick={()=>setAuthMode('recover')} className="w-full text-xs font-bold text-zinc-600 hover:text-zinc-900">Forgot password? Secure recovery</button>
                   <div className="text-[11px] text-zinc-400 text-center leading-relaxed">Customer accounts do not exist. This identity system is admin-only. Accounts are provisioned by an owner — public sign-up is disabled.</div>
                   <div className="flex items-center gap-2 text-[11px] text-zinc-500 justify-center"><Lock size={12}/> Session expires in 60m - Revocable - Rate-limited</div>
@@ -503,7 +503,7 @@ export default function AdminSystem(){
                 <h2 className="font-black">Password Recovery</h2><p className="text-xs text-zinc-500">Secure recovery via verified email. Link expires in 1h.</p>
                 <div className="mt-4 space-y-3">
                   <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Your admin email" className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm"/>
-                  <button onClick={handleRecover} className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black">Send Recovery Link</button>
+                  <button onClick={handleRecover} className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black">Send Recovery Link</button>
                   <button onClick={()=>setAuthMode('login')} className="w-full border border-zinc-200 rounded-full py-3 text-sm font-bold">Back to Sign In</button>
                   {error && <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{error}</div>}
                   {msg && <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-700">{msg}</div>}
@@ -515,7 +515,7 @@ export default function AdminSystem(){
                 <h2 className="font-black flex items-center gap-2"><KeyRound size={16}/> Mandatory MFA — Authenticator App</h2>
                 <p className="text-xs text-zinc-600 mt-1">Scan with Google Authenticator / Authy / 1Password. Then enter 6-digit code. Required before admin access.</p>
                 {!qrData ? (
-                  <button onClick={startMfaEnroll} className="mt-4 w-full bg-[#1a4d2e] text-white rounded-full py-3 text-sm font-black">Generate QR Code</button>
+                  <button onClick={startMfaEnroll} className="mt-4 w-full bg-[#1C2536] text-white rounded-full py-3 text-sm font-black">Generate QR Code</button>
                 ) : (
                   <div className="mt-4 space-y-3">
                     <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 text-center">
@@ -524,7 +524,7 @@ export default function AdminSystem(){
                       <div className="text-[11px] text-zinc-500 mt-1">Secret — store securely</div>
                     </div>
                     <input value={mfaCode} onChange={e=>setMfaCode(e.target.value)} placeholder="6-digit code" maxLength={6} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm text-center tracking-widest font-mono" />
-                    <button onClick={verifyEnroll} className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black">Verify & Finish Enrollment</button>
+                    <button onClick={verifyEnroll} className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black">Verify & Finish Enrollment</button>
                   </div>
                 )}
                 {error && <div className="mt-3 bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{error}</div>}
@@ -537,7 +537,7 @@ export default function AdminSystem(){
                 <p className="text-xs text-zinc-600 mt-1">MFA assurance aal2 required. Open authenticator and enter current 6-digit code for <b>{user?.email}</b>.</p>
                 <div className="mt-4 space-y-3">
                   <input value={mfaCode} onChange={e=>setMfaCode(e.target.value)} placeholder="â— â— â— â— â— â—" maxLength={6} className="w-full border border-zinc-200 rounded-full px-4 py-3 text-sm text-center tracking-[0.3em] font-mono" />
-                  <button onClick={verifyMfa} className="w-full bg-[#0a1510] text-white rounded-full py-3 text-sm font-black">Verify MFA to</button>
+                  <button onClick={verifyMfa} className="w-full bg-[#12161F] text-white rounded-full py-3 text-sm font-black">Verify MFA to</button>
                   {error && <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{error}</div>}
                   <button onClick={async()=>{ await supabase.auth.signOut(); setAuthMode('login'); setChallengeId(null) }} className="w-full border border-zinc-200 rounded-full py-2 text-xs font-bold">Sign Out</button>
                 </div>
@@ -561,16 +561,16 @@ export default function AdminSystem(){
   const filteredModules = useMemo(()=> ALL_MODULES.filter(m=> hasPerm(m.perm) || membership?.is_owner), [permissions, membership])
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex">
+    <div className="min-h-screen bg-[#F7F5F1] flex">
       {/* Sidebar - desktop */}
-      <aside className="hidden lg:flex w-[260px] shrink-0 bg-[#0a1510] text-white flex-col sticky top-0 h-screen">
+      <aside className="hidden lg:flex w-[260px] shrink-0 bg-[#12161F] text-white flex-col sticky top-0 h-screen">
         <div className="p-4 border-b border-white/10 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-white text-[#0a1510] grid place-items-center font-black text-xs">S</div>
+          <div className="w-8 h-8 rounded-xl bg-white text-[#12161F] grid place-items-center font-black text-xs">S</div>
           <div><div className="font-black text-xs tracking-widest">SCORPTEC</div><div className="text-[11px] text-white/60">Admin - {membership?.admin_roles?.name}{membership?.is_owner && <span className="ml-1 bg-amber-400 text-black px-1.5 py-0.5 rounded-full font-black">OWNER</span>}</div></div>
         </div>
         <nav className="flex-1 overflow-auto p-2 space-y-1">
           {filteredModules.map(m=>(
-            <button key={m.key} onClick={()=>setActive(m.key)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition ${active===m.key?'bg-white text-[#0a1510]':'text-white/70 hover:bg-white/10 hover:text-white'}`}><m.icon size={14}/> {m.label}</button>
+            <button key={m.key} onClick={()=>setActive(m.key)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition ${active===m.key?'bg-white text-[#12161F]':'text-white/70 hover:bg-white/10 hover:text-white'}`}><m.icon size={14}/> {m.label}</button>
           ))}
         </nav>
         <div className="p-3 border-t border-white/10">
@@ -578,7 +578,7 @@ export default function AdminSystem(){
             <div className="text-xs font-bold">{membership?.email}</div><div className="text-[11px] text-white/60">{membership?.is_owner?'Owner - Full access': roles.find(r=>r.id===membership?.role_id)?.name} - Last login {membership?.last_login_at? new Date(membership.last_login_at).toLocaleString(): '—'}</div>
             <div className="flex gap-1.5 mt-2">
               <span className="text-[10px] bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><ShieldCheck size={10}/> MFA aal2</span>
-              <span className="text-[10px] bg-white text-[#0a1510] px-2 py-0.5 rounded-full font-bold">{sessionInfo ? Math.round((new Date(sessionInfo.expires_at).getTime()-Date.now())/60000)+'m left' : 'Session'}</span>
+              <span className="text-[10px] bg-white text-[#12161F] px-2 py-0.5 rounded-full font-bold">{sessionInfo ? Math.round((new Date(sessionInfo.expires_at).getTime()-Date.now())/60000)+'m left' : 'Session'}</span>
             </div>
           </div>
           <button onClick={handleLogout} className="mt-2 w-full flex items-center justify-center gap-2 border border-white/20 rounded-full py-2 text-xs font-bold hover:bg-white/10"><LogOut size={14}/> Sign Out & Revoke</button>
@@ -588,14 +588,14 @@ export default function AdminSystem(){
       {/* Main */}
       <div className="flex-1 min-w-0">
         {/* Mobile header */}
-        <div className="lg:hidden bg-[#0a1510] text-white p-3 flex items-center gap-2 sticky top-0 z-20">
-          <div className="w-8 h-8 rounded-xl bg-white text-[#0a1510] grid place-items-center font-black text-xs">S</div>
+        <div className="lg:hidden bg-[#12161F] text-white p-3 flex items-center gap-2 sticky top-0 z-20">
+          <div className="w-8 h-8 rounded-xl bg-white text-[#12161F] grid place-items-center font-black text-xs">S</div>
           <div><div className="font-black text-xs tracking-widest">SCORPTEC ADMIN</div><div className="text-[11px] text-white/60">{membership?.email}</div></div>
           <button onClick={handleLogout} className="ml-auto border border-white/20 rounded-full px-3 py-1.5 text-xs font-bold">Sign Out</button>
         </div>
         <div className="lg:hidden bg-white border-b border-zinc-200 p-2 flex gap-1 overflow-auto">
           {filteredModules.map(m=>(
-            <button key={m.key} onClick={()=>setActive(m.key)} className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border ${active===m.key?'bg-[#0a1510] text-white border-[#0a1510]':'bg-white border-zinc-200'}`}>{m.label}</button>
+            <button key={m.key} onClick={()=>setActive(m.key)} className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border ${active===m.key?'bg-[#12161F] text-white border-[#12161F]':'bg-white border-zinc-200'}`}>{m.label}</button>
           ))}
         </div>
 
@@ -629,7 +629,7 @@ export default function AdminSystem(){
                 <div className="mt-3 space-y-2 max-h-[320px] overflow-auto">
                   {orders.slice(0,5).map((o:any)=>(
                     <div key={o.id} className="flex items-center gap-3 border border-zinc-100 rounded-xl p-3">
-                      <div className="w-8 h-8 rounded-full bg-[#0a1510] text-white grid place-items-center text-xs font-bold">{o.customer_name?.[0]}</div>
+                      <div className="w-8 h-8 rounded-full bg-[#12161F] text-white grid place-items-center text-xs font-bold">{o.customer_name?.[0]}</div>
                       <div className="flex-1 min-w-0"><div className="text-sm font-bold truncate">{o.customer_name} - {o.tracking_code}</div><div className="text-xs text-zinc-500">{o.customer_email} - {formatKES(Number(o.total))} - {o.status}</div></div>
                       <span className={`text-xs px-2 py-1 rounded-full font-bold border ${o.payment_status==='Paid'?'bg-emerald-50 border-emerald-200 text-emerald-700':'bg-amber-50 border-amber-200 text-amber-800'}`}>{o.payment_status}</span>
                     </div>
@@ -764,19 +764,19 @@ export default function AdminSystem(){
             <>
             <div className="flex flex-wrap items-center gap-3 mb-3">
               <h1 className="text-xl font-black">Administration Management</h1>
-              <span className="text-xs bg-[#0a1510] text-white px-2.5 py-1 rounded-full font-bold">Super Admin Only</span>
+              <span className="text-xs bg-[#12161F] text-white px-2.5 py-1 rounded-full font-bold">Super Admin Only</span>
               <span className="text-xs bg-amber-400 text-black px-2 py-1 rounded-full font-black">Protected: 2 Super Admins</span>
               <span className="text-xs text-zinc-500">Active - Pending - Revoked - invitation-only</span>
             </div>
             <div className="bg-white rounded-2xl border border-zinc-200 p-4 shadow-sm">
               <div className="flex items-center justify-between">
-                <h3 className="font-black text-sm flex items-center gap-2"><Users size={14} className="text-[#1a4d2e]"/> Invite Administrator</h3>
+                <h3 className="font-black text-sm flex items-center gap-2"><Users size={14} className="text-[#1C2536]"/> Invite Administrator</h3>
                 <span className="text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-700 px-2 py-1 rounded-full font-bold">Edge Function - Rate-limited - No raw token stored</span>
               </div>
               <p className="text-xs text-zinc-500 mt-1">Invitation-only provisioning. Only Super Admins can invite. Token is hashed (SHA256) server-side; raw token shown once. Pending expires in 48h. Revoked can be re-invited with fresh invitation.</p>
               <div className="mt-3 grid lg:grid-cols-12 gap-2">
-                <input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="staff@scorptec.co.ke" className="lg:col-span-4 border border-zinc-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#0a1510]"/>
-                <input placeholder="Full name (optional)" id="inviteFullName" className="lg:col-span-3 border border-zinc-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#0a1510]"/>
+                <input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="staff@scorptec.co.ke" className="lg:col-span-4 border border-zinc-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#12161F]"/>
+                <input placeholder="Full name (optional)" id="inviteFullName" className="lg:col-span-3 border border-zinc-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#12161F]"/>
                 <select value={inviteRole} onChange={e=>setInviteRole(Number(e.target.value))} className="lg:col-span-3 border border-zinc-200 rounded-full px-4 py-2.5 text-sm bg-white">
                   {roles.filter(r=> r.name!=='Owner').map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
                 </select>
@@ -789,11 +789,11 @@ export default function AdminSystem(){
                   setMsg(`Invitation sent to ${inviteEmail} - token: ${j.token?.slice(0,12)}... (share securely)`);
                   setInviteEmail(''); const el=document.getElementById('inviteFullName') as HTMLInputElement; if(el) el.value='';
                   fetchData();
-                }} className="lg:col-span-2 bg-[#0a1510] text-white rounded-full py-2.5 text-sm font-black hover:bg-black transition">Invite</button>
+                }} className="lg:col-span-2 bg-[#12161F] text-white rounded-full py-2.5 text-sm font-black hover:bg-black transition">Invite</button>
               </div>
               {perms.length>0 && (
                 <details className="mt-3">
-                  <summary className="text-xs font-bold cursor-pointer hover:text-[#0a1510]">Custom permissions - granular (optional) - Assigned permissions preview</summary>
+                  <summary className="text-xs font-bold cursor-pointer hover:text-[#12161F]">Custom permissions - granular (optional) - Assigned permissions preview</summary>
                   <div className="mt-2 grid grid-cols-2 lg:grid-cols-3 gap-1.5">
                     {perms.map(p=>(
                       <label key={p.id} className="flex items-center gap-2 text-xs border border-zinc-100 rounded-full px-3 py-1.5 hover:bg-zinc-50 cursor-pointer"><input type="checkbox" checked={invitePerms.includes(p.key)} onChange={e=> setInvitePerms(e.target.checked? [...invitePerms,p.key] : invitePerms.filter(x=>x!==p.key))}/> <span>{p.key}</span><span className="text-[10px] text-zinc-400">{p.category}</span></label>
@@ -803,9 +803,9 @@ export default function AdminSystem(){
               )}
             </div>
             <div className="mt-4 flex gap-2">
-              <button onClick={()=>setStaffTab('active')} className={`px-4 py-2 rounded-full text-xs font-black border capitalize ${staffTab==='active'?'bg-[#0a1510] text-white border-[#0a1510]':'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50'}`}>Active ({activeMembers.length})</button>
-              <button onClick={()=>setStaffTab('pending')} className={`px-4 py-2 rounded-full text-xs font-black border capitalize ${staffTab==='pending'?'bg-[#0a1510] text-white border-[#0a1510]':'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50'}`}>Pending ({pendingInvs.length})</button>
-              <button onClick={()=>setStaffTab('revoked')} className={`px-4 py-2 rounded-full text-xs font-black border capitalize ${staffTab==='revoked'?'bg-[#0a1510] text-white border-[#0a1510]':'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50'}`}>Revoked ({revokedMembers.length})</button>
+              <button onClick={()=>setStaffTab('active')} className={`px-4 py-2 rounded-full text-xs font-black border capitalize ${staffTab==='active'?'bg-[#12161F] text-white border-[#12161F]':'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50'}`}>Active ({activeMembers.length})</button>
+              <button onClick={()=>setStaffTab('pending')} className={`px-4 py-2 rounded-full text-xs font-black border capitalize ${staffTab==='pending'?'bg-[#12161F] text-white border-[#12161F]':'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50'}`}>Pending ({pendingInvs.length})</button>
+              <button onClick={()=>setStaffTab('revoked')} className={`px-4 py-2 rounded-full text-xs font-black border capitalize ${staffTab==='revoked'?'bg-[#12161F] text-white border-[#12161F]':'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50'}`}>Revoked ({revokedMembers.length})</button>
             </div>
             {staffTab==='active' && (
               <div className="mt-3 bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm">
@@ -934,7 +934,7 @@ export default function AdminSystem(){
                         const token=(await supabase.auth.getSession()).data.session?.access_token;
                         const r=await fetch('/api/admin-members',{method:'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({id:editMember.id, role_id:editRole, custom_permissions: editPerms.length? editPerms: null})});
                         const j=await r.json(); if(!r.ok) setError(j.error); else { setMsg('Permissions updated'); setEditMember(null); fetchData(); }
-                      }} className="flex-1 bg-[#0a1510] text-white rounded-full py-2 text-sm font-black">Save</button>
+                      }} className="flex-1 bg-[#12161F] text-white rounded-full py-2 text-sm font-black">Save</button>
                     </div>
                   </div>
                 </div>
@@ -1015,7 +1015,7 @@ export default function AdminSystem(){
             <>
             <div className="flex items-center justify-between mb-3">
               <h1 className="text-xl font-black">Collections</h1>
-              <span className="text-xs bg-[#0a1510] text-white px-2.5 py-1 rounded-full font-bold">DB-driven • Many-to-many</span>
+              <span className="text-xs bg-[#12161F] text-white px-2.5 py-1 rounded-full font-bold">DB-driven • Many-to-many</span>
             </div>
             <CollectionsManager />
             </>

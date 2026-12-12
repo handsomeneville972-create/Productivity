@@ -1,9 +1,10 @@
 import type { PropsWithChildren, HTMLAttributes } from 'react';
-type Variant = 'charcoal' | 'forest' | 'silver' | 'success' | 'warning' | 'danger';
+type Variant = 'charcoal' | 'forest' | 'amber' | 'silver' | 'success' | 'warning' | 'danger';
 const map: Record<Variant, string> = {
-  charcoal: 'bg-[#0a1510] text-white border-[#0a1510]',
-  forest: 'bg-[#1a4d2e] text-white border-[#1a4d2e]',
-  silver: 'bg-zinc-50 text-zinc-700 border-zinc-200',
+  charcoal: 'bg-[#12161f] text-white border-[#12161f]',
+  forest: 'bg-[#1c2536] text-white border-[#1c2536]',
+  amber: 'bg-[#fdf0dc] text-[#a2460a] border-[#f2d3a6]',
+  silver: 'bg-[#f4f0e8] text-[#5a6068] border-[#e4ded2]',
   success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   warning: 'bg-amber-50 text-amber-800 border-amber-200',
   danger: 'bg-red-50 text-red-700 border-red-200',

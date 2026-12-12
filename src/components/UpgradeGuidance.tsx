@@ -11,18 +11,18 @@ export default function UpgradeGuidance(){
   return (
     <div className="space-y-4">
       {scenarios.map(s=>(
-        <div key={s.id} className="bg-white rounded-2xl border border-[#E7E9E7] p-4">
-          <h3 className="font-medium text-[#17191C]">{s.title}</h3>
+        <div key={s.id} className="bg-white rounded-2xl border border-[#E4DED2] p-4">
+          <h3 className="font-medium text-[#12161F]">{s.title}</h3>
           <div className="mt-2 text-sm">
-            <div className="font-medium text-xs text-[#17191C]/60">Possible causes</div><ul className="list-disc list-inside text-xs text-[#17191C]/70">{s.causes.map(c=> <li key={c}>{c}</li>)}</ul>
-            <div className="font-medium text-xs text-[#17191C]/60 mt-2">Potential upgrades</div><ul className="list-disc list-inside text-xs text-[#17191C]/70">{s.upgrades.map(c=> <li key={c}>{c}</li>)}</ul>
+            <div className="font-medium text-xs text-[#12161F]/60">Possible causes</div><ul className="list-disc list-inside text-xs text-[#12161F]/70">{s.causes.map(c=> <li key={c}>{c}</li>)}</ul>
+            <div className="font-medium text-xs text-[#12161F]/60 mt-2">Potential upgrades</div><ul className="list-disc list-inside text-xs text-[#12161F]/70">{s.upgrades.map(c=> <li key={c}>{c}</li>)}</ul>
             <div className="text-xs mt-2"><span className="font-medium">Compatibility:</span> {s.compat}</div>
             <div className="text-xs"><span className="font-medium">When not helpful:</span> {s.whenNot}</div>
-            <div className="text-xs mt-1">Relevant: {s.products.join(', ')} • Service: {s.service} <span className="text-[#B9BEC5]">— linked to verified SCORPTEC products/services where available</span></div>
+            <div className="text-xs mt-1">Relevant: {s.products.join(', ')} • Service: {s.service} <span className="text-[#A9A296]">— linked to verified SCORPTEC products/services where available</span></div>
           </div>
         </div>
       ))}
-      <p className="text-xs text-[#B9BEC5] text-center">Educational guidance only — not a replacement for professional inspection. Link relevant suggestions to actual products where verified.</p>
+      <p className="text-xs text-[#A9A296] text-center">Educational guidance only — not a replacement for professional inspection. Link relevant suggestions to actual products where verified.</p>
     </div>
   )
 }
