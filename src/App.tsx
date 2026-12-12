@@ -2084,7 +2084,7 @@ function ShopPage(){
 const PARTNER_LOGOS: { name: string; slug: string }[] = [
   { name:'HP', slug:'hp' }, { name:'Dell', slug:'dell' }, { name:'Lenovo', slug:'lenovo' },
   { name:'ASUS', slug:'asus' }, { name:'Apple', slug:'apple' }, { name:'MSI', slug:'msi' },
-  { name:'Canon', slug:'canon' }, { name:'Epson', slug:'epson' }, { name:'Samsung', slug:'samsung' },
+  { name:'Acer', slug:'acer' }, { name:'Epson', slug:'epson' }, { name:'Samsung', slug:'samsung' },
   { name:'Intel', slug:'intel' }, { name:'AMD', slug:'amd' }, { name:'TP-Link', slug:'tplink' },
 ]
 
