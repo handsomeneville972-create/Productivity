@@ -17,6 +17,7 @@ import Glossary from './pages/Glossary'
 import ComputerFinder from './pages/ComputerFinder'
 import ComparisonEngine from './components/ComparisonEngine'
 import UpgradeGuidance from './components/UpgradeGuidance'
+import MoreFromScorptec from './components/MoreFromScorptec'
 import Checkout from './pages/Checkout'
 import WebDesign from './pages/WebDesign'
 import WebDesignRequest from './pages/WebDesignRequest'
@@ -433,9 +434,8 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <nav className="hidden lg:flex items-center gap-1 ml-8" aria-label="Primary">
             {[
               {label:'Shop', href:'#marketplace'},
-              {label:'Web Design', href:'#webdesign'},
-              {label:'Portfolio Design', href:'#portfolio'},
               {label:'IT Services', href:'#itservices'},
+              {label:'More from Scorptec', href:'#more'},
               {label:'Our Work', href:'#ourwork'},
             ].map(item=>(
               <a key={item.label} href={item.href} onClick={()=>setActiveNav(item.label)} className={`relative px-3.5 py-2 text-[13px] font-medium transition ${activeNav===item.label ? 'text-[#1C2536]' : 'text-[#12161F]/88 hover:text-[#12161F]'}`}>
@@ -469,9 +469,8 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <div className="lg:hidden border-t border-[#E4DED2] bg-white px-4 py-3 space-y-1 shadow-sm">
             {[
               {label:'Shop', href:'#marketplace'},
-              {label:'Web Design', href:'#webdesign'},
-              {label:'Portfolio Design', href:'#portfolio'},
               {label:'IT Services', href:'#itservices'},
+              {label:'More from Scorptec', href:'#more'},
               {label:'Our Work', href:'#ourwork'},
             ].map(item=>(
               <a key={item.label} onClick={()=>{setActiveNav(item.label); setMobileMenu(false)}} href={item.href} className={`block py-2.5 px-3 rounded-xl text-sm font-medium ${activeNav===item.label ? 'bg-[#F4F0E8] text-[#1C2536]' : 'text-[#12161F]/80 hover:bg-[#F4F0E8]'}`}>{item.label}</a>
@@ -916,211 +915,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
         </div>
       </section>
 
-      {/* 6. WEB DESIGN SECTION */}
-      <section id="webdesign" className="relative border-t border-white/10 bg-[#12161F] text-white">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-14 lg:py-20">
-          {/* Section head */}
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-8 border-b border-white/10">
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#F8920E]" />
-                <span className="label-mono text-white/72">Web Design Services</span>
-              </div>
-              <h2 className="mt-5 font-serif text-[32px] sm:text-[42px] lg:text-[50px] leading-[1.06] tracking-[-0.01em] text-white">
-                Your business deserves a<br className="hidden sm:block" />
-                <span className="italic text-white/85"> better digital presence.</span>
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm leading-relaxed text-white/55 lg:text-right">
-              We plan, design and build websites that present your business clearly — and stay easy to run after launch.
-            </p>
-          </div>
-
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 pt-10 lg:pt-12 items-center">
-            {/* Copy and services */}
-            <div>
-              <p className="text-[15px] leading-relaxed text-white/88 max-w-xl">
-                From a first business site to a full online store, every project starts with your requirements. Scope, content and integrations are written down before work begins.
-              </p>
-
-              <div className="mt-8 border-t border-white/10">
-                {[
-                  {n:'01', t:'Business websites', d:'A clear, credible home for your company, services and contact details.'},
-                  {n:'02', t:'Online stores', d:'Product catalogue, cart and checkout, built around the payments you use.'},
-                  {n:'03', t:'Redesigns and landing pages', d:'Better structure, faster pages and one clear message per page.'},
-                ].map(s=> (
-                  <div key={s.n} className="flex gap-4 sm:gap-6 py-4 border-b border-white/10">
-                    <span className="label-mono text-[#F8920E]/80 pt-1">{s.n}</span>
-                    <div className="min-w-0">
-                      <h3 className="font-serif text-lg sm:text-xl text-white">{s.t}</h3>
-                      <p className="text-sm text-white/55 mt-1 leading-relaxed">{s.d}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href="/web-design/request" className="inline-flex items-center gap-2 rounded-full bg-[#F8920E] px-6 py-3 text-sm font-semibold text-[#12161F] transition hover:bg-[#E07F05]">
-                  Request a quotation <ArrowRight size={16} />
-                </a>
-                <a href="/web-design" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-white/80 transition hover:border-white/30 hover:text-white">
-                  About this service
-                </a>
-              </div>
-            </div>
-
-            {/* Device mock */}
-            <div className="relative mx-auto w-full max-w-[420px]">
-              <div className="rounded-[18px] border border-white/10 bg-white/[0.04] p-2 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
-                <div className="overflow-hidden rounded-[12px] bg-[#F7F5F1]">
-                  <div className="flex h-9 items-center gap-1.5 border-b border-[#E4DED2] bg-[#EFEAE0] px-3">
-                    <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
-                    <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
-                    <span className="h-2 w-2 rounded-full bg-[#D8D1C4]" />
-                    <span className="ml-3 flex h-5 flex-1 items-center rounded-full border border-[#E4DED2] bg-white px-2 font-mono text-[9px] text-[#6F685C]">scorptec.shop</span>
-                  </div>
-                  <div className="p-4 sm:p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="label-mono text-[9px] text-[#12161F]/72">SCORPTEC</span>
-                      <div className="flex gap-3">
-                        <span className="h-1 w-6 rounded-full bg-[#12161F]/15" />
-                        <span className="h-1 w-6 rounded-full bg-[#12161F]/15" />
-                        <span className="h-1 w-6 rounded-full bg-[#12161F]/15" />
-                      </div>
-                    </div>
-                    <h3 className="mt-5 font-serif text-[22px] sm:text-[26px] leading-[1.12] text-[#12161F]">Hardware,<br />handled properly.</h3>
-                    <div className="mt-3 space-y-1.5">
-                      <span className="block h-1.5 w-11/12 rounded-full bg-[#12161F]/10" />
-                      <span className="block h-1.5 w-2/3 rounded-full bg-[#12161F]/10" />
-                    </div>
-                    <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-[#F8920E] px-3 py-1.5 text-[9px] font-semibold text-[#12161F]">Shop the catalogue <ArrowRight size={9} /></span>
-                    <div className="mt-5 grid grid-cols-3 gap-2">
-                      {[0,1,2].map(i=> (
-                        <div key={i} className="rounded-lg border border-[#E4DED2] bg-white p-1.5">
-                          <div className="h-10 rounded bg-[#F4F0E8]" />
-                          <div className="mt-1.5 h-1 w-3/4 rounded-full bg-[#12161F]/10" />
-                          <div className="mt-1 h-1 w-1/2 rounded-full bg-[#12161F]/10" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {/* Phone */}
-              <div className="absolute -bottom-6 -right-2 hidden w-[104px] sm:block">
-                <div className="overflow-hidden rounded-[16px] border border-white/15 bg-[#12161F] p-1.5 shadow-2xl">
-                  <div className="overflow-hidden rounded-[11px] bg-[#F7F5F1]">
-                    <div className="mx-auto mt-2 h-1 w-8 rounded-full bg-[#12161F]/15" />
-                    <div className="p-2">
-                      <div className="h-14 rounded-lg bg-[#F4F0E8]" />
-                      <div className="mt-1.5 h-1 w-3/4 rounded-full bg-[#12161F]/10" />
-                      <div className="mt-1 h-1 w-1/2 rounded-full bg-[#12161F]/10" />
-                      <div className="mt-2 h-5 rounded-full bg-[#F8920E]" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Quiet facts strip */}
-          <div className="mt-14 grid sm:grid-cols-3 gap-px bg-white/10 border-y border-white/10">
-            {[
-              ['Written scope', 'A fixed scope and quotation before the build starts.'],
-              ['Built to last', 'Clean code, fast pages and search foundations.'],
-              ['Support after launch', 'Handover notes and support where agreed.'],
-            ].map(([t,d])=> (
-              <div key={t} className="bg-[#12161F] px-1 sm:px-6 py-4">
-                <div className="text-sm font-medium text-white">{t}</div>
-                <div className="text-xs text-white/45 mt-1 leading-relaxed">{d}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-white/45">
-            <span>Website questions? WhatsApp <a href={waLink(STUDIO_CONTACT, 'Hello SCORPTEC, I would like to ask about a website project.')} target="_blank" rel="noopener noreferrer" className="text-white/88 underline hover:text-white">{STUDIO_CONTACT.whatsappDisplay}</a></span>
-            <span className="hidden sm:inline text-white/20">·</span>
-            <a href={`mailto:${STUDIO_CONTACT.email}`} className="text-white/88 underline hover:text-white">{STUDIO_CONTACT.email}</a>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. PORTFOLIO DESIGN SECTION */}
-      <section id="portfolio" className="border-y border-[#E4DED2] bg-[#F7F5F1]">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-16 lg:py-24">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-            {/* Left: the argument */}
-            <div className="lg:col-span-5">
-              <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#F8920E]" />
-                <span className="label-mono text-[#5A6068]">Portfolio Design</span>
-              </div>
-              <h2 className="mt-5 font-serif text-[34px] sm:text-[42px] lg:text-[46px] leading-[1.06] tracking-[-0.01em] text-[#12161F]">
-                Work that is worth<br className="hidden sm:block" /> <span className="italic">a second look.</span>
-              </h2>
-              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#12161F]/65">
-                A quiet, well-built site for your work. Six layouts below show the range — each one is written for your field, then built to load fast.
-              </p>
-              <ul className="mt-8 divide-y divide-[#E4DED2] border-y border-[#E4DED2]">
-                {[
-                  'Layouts for photography, architecture, engineering, arts and CVs',
-                  'Gallery, case-study, video and testimonial sections',
-                  'Search setup, share images and visitor analytics',
-                ].map((line,i)=> (
-                  <li key={line} className="flex items-baseline gap-4 py-3.5">
-                    <span className="label-mono text-[#6F685C]">0{i+1}</span>
-                    <span className="text-sm leading-relaxed text-[#12161F]/80">{line}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button onClick={()=>setShowEnquiry("portfolio")} className="inline-flex items-center gap-2 rounded-full bg-[#F8920E] px-6 py-3 text-sm font-semibold text-[#12161F] transition hover:bg-[#E07F05]">Request a portfolio <ArrowRight size={16}/></button>
-                <a href="#ourwork" className="inline-flex items-center gap-2 rounded-full border border-[#12161F]/15 px-5 py-3 text-sm font-medium text-[#12161F]/88 transition hover:border-[#12161F]/40 hover:text-[#12161F]">See our work</a>
-              </div>
-              <div className="mt-7 flex items-start gap-2 text-[12px] leading-relaxed text-[#12161F]/72">
-                <Info size={12} className="mt-1 shrink-0"/> Each portfolio includes your own domain, search setup and one year of support.
-              </div>
-              <div className="mt-3 text-[12px] leading-relaxed text-[#12161F]/72">
-                Portfolio questions? WhatsApp <a href={waLink(STUDIO_CONTACT, 'Hello SCORPTEC, I would like to ask about portfolio design.')} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#12161F]/88 underline hover:text-[#12161F]">{STUDIO_CONTACT.whatsappDisplay}</a> or email <a href={`mailto:${STUDIO_CONTACT.email}`} className="font-semibold text-[#12161F]/88 underline hover:text-[#12161F]">{STUDIO_CONTACT.email}</a>.
-              </div>
-            </div>
-
-            {/* Right: the showcases */}
-            <div className="lg:col-span-7">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E4DED2]">
-                <span className="label-mono text-[#5A6068]">Selected layouts</span>
-                <span className="label-mono text-[#6F685C]">06 examples</span>
-              </div>
-              <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-                {[
-                  {name:"Creative Director", role:"Photography · Nairobi", img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=480&q=80"},
-                  {name:"Architect Studio", role:"Architecture · Mombasa", img:"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=480&q=80"},
-                  {name:"Engineer CV", role:"CV & case studies", img:"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=480&q=80"},
-                  {name:"Artist Folio", role:"Gallery & shop", img:"https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=480&q=80"},
-                  {name:"Consultant", role:"Services & writing", img:"https://images.unsplash.com/photo-1553877522-43269d4ea984?w=480&q=80"},
-                  {name:"Developer", role:"Code & demos", img:"https://images.unsplash.com/photo-1555099962-4199c345e5dd?w=480&q=80"},
-                ].map(card=> (
-                  <figure key={card.name} className="group relative overflow-hidden rounded-[18px] border border-[#E4DED2] bg-[#F4F0E8] shadow-[0_1px_2px_rgba(18,22,31,0.04)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-[#12161F]/20 hover:shadow-[0_22px_44px_-26px_rgba(18,22,31,0.55)]">
-                    <div className="aspect-[4/5] overflow-hidden">
-                      <img src={card.img} alt={card.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.07]" />
-                    </div>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#0B1220]/85 via-[#0B1220]/35 to-transparent" />
-                    <figcaption className="absolute inset-x-0 bottom-0 p-4">
-                      <div className="font-serif text-[17px] leading-tight text-white">{card.name}</div>
-                      <div className="mt-1 label-mono text-[10px] text-white/82">{card.role}</div>
-                      <span className="mt-2 block h-px w-0 bg-[#F8920E] transition-all duration-500 ease-out group-hover:w-10" />
-                    </figcaption>
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-[#12161F] opacity-0 translate-y-1 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100"><Eye size={10}/> Preview</span>
-                  </figure>
-                ))}
-              </div>
-              <p className="mt-5 text-[12px] text-[#12161F]/45">Layouts above are design directions. Your site is drawn around your own work.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. IT SERVICES */}
+      {/* 6. IT SERVICES */}
       <section id="itservices" className="border-y border-[#E4DED2] bg-white">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-16 lg:py-24">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-8 border-b border-[#E4DED2]">
@@ -1175,6 +970,9 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           </div>
         </div>
       </section>
+
+      {/* 7+8. MORE FROM SCORPTEC — web design + portfolio design */}
+      <MoreFromScorptec onPortfolioRequest={()=>setShowEnquiry("portfolio")} />
 
       {/* 9. OUR WORK & ACCOMPLISHMENTS */}
       <section id="ourwork" className="bg-white border-y border-zinc-200">
@@ -1287,8 +1085,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             <div>
               <h4 className="font-black text-xs tracking-widest text-white">SERVICES</h4>
               <ul className="mt-3 space-y-2 text-xs text-white/88">
-                <li><a href="#webdesign" className="hover:text-white">Web Design & SEO</a></li>
-                <li><a href="#portfolio" className="hover:text-white">Portfolio Design</a></li>
+                <li><a href="#more" className="hover:text-white">Web &amp; Portfolio Design</a></li>
                 <li><a href="#itservices" className="hover:text-white">Computer Repairs</a></li>
                 <li><a href="#itservices" className="hover:text-white">Maintenance & Troubleshooting</a></li>
                 <li><a href="#itservices" className="hover:text-white">Hardware Upgrades</a></li>
