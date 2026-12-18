@@ -1,7 +1,7 @@
 # Admin Architecture — RBAC & Security
 
 ## Identity
-- Immutable `auth.users.id` (uuid) is admin primary key (`admin_memberships.user_id`). Never email-based promotion. Owners are seeded server-side (`hamanasi.support@gmail.com`, `scorptec.comps@gmail.com`, both `role_id = 1`, `is_owner = true`).
+- Immutable `auth.users.id` (uuid) is admin primary key (`admin_memberships.user_id`). Never email-based promotion. Owners are seeded server-side (`hamanasi.support@gmail.com`, `scorptec.comps@gmail.com`, `martha@scorptec.shop`, all `role_id = 1`, `is_owner = true`).
 
 ## Roles & Permissions (5 × 22)
 - Owner: all 22, exclusive owner-transfer and security:write on Owner.

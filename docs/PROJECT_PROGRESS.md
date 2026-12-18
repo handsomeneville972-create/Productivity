@@ -18,7 +18,7 @@
   9. Our Work & Accomplishments
   10. Footer
 - **Marketplace capabilities:** search (DB full-text across name/brand/sku/category/processor/ram/storage/graphics), category, brand, price (KES integer), condition (Brand New/Ex-UK/Refurbished), processor, RAM, storage, graphics, availability, sorting (Featured/Newest/Price), featured + all with graceful fallback, product details, add-to-cart (stock-aware, disabled when out of stock), wishlist (localStorage), comparison (≤3), WhatsApp enquiry, bulk quotation CTA, quotation PDF, Paystack KES, guest checkout, live inventory, delivery/collection, warranty, guest order tracking, education centre, finder
-- **Admin:** Supabase Auth protected `/admin` with 2 protected Super Admins (scorptec.comps@gmail.com, hamanasi.support@gmail.com) + Owner, MFA TOTP, RBAC 5 roles/22 perms, staff management, audit
+- **Admin:** Supabase Auth protected `/admin` with 2 protected Super Admins (scorptec.comps@gmail.com, hamanasi.support@gmail.com) + Owners (including martha@scorptec.shop), MFA TOTP, RBAC 5 roles/22 perms, staff management, audit
 - **Branding:** charcoal #17191C, deep charcoal #101214, forest #123B2C, dark forest #0D2A20, white #FFFFFF, soft white #F6F7F5, silver #B9BEC5, light grey #E7E9E7 — no orange — Geist/Inter, premium minimal, dense
 - **Deployment:** Vercel, live. No customer registration; admin-only auth.
 

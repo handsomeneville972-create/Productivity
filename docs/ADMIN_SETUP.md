@@ -6,9 +6,10 @@
 - Schema applied from `supabase/migrations/0001` → `0012`.
 - Auth: Site URL `https://www.scorptec.shop`, public sign-up **disabled**, password minimum length **12**, TOTP MFA available.
 - Storage buckets: `scorptec-media` (public), `portfolio-images` (public), `web-design-attachments` (private).
-- Owner accounts (both `is_owner = true`, role `Owner`):
+- Owner accounts (all `is_owner = true`, role `Owner`):
   - `hamanasi.support@gmail.com`
   - `scorptec.comps@gmail.com`
+  - `martha@scorptec.shop` (Martha Mugenyu)
 
 Passwords are never stored in this repository. Rotate them from
 **Supabase Dashboard → Authentication → Users** if they are ever exposed.

@@ -37,7 +37,7 @@ Documented here; implement as `SECURITY DEFINER` Postgres functions after load t
 Bucket `scorptec-media` for product/portfolio/partner logos; `portfolio-images` for project galleries. Policies: public read, `authenticated` insert/update/delete. Frontend uploads via signed URL through `api/[...path].js`, not direct service key.
 
 ## Auth
-- Supabase Auth only for admins (`scorptec.comps@gmail.com`, `hamanasi.support@gmail.com`). Public sign-up and anonymous sign-in are disabled; new admins are invite-only. Guest checkout inserts with `anon` key but cannot SELECT others' rows due to RLS.
+- Supabase Auth only for admins (`scorptec.comps@gmail.com`, `hamanasi.support@gmail.com`, `martha@scorptec.shop`). Public sign-up and anonymous sign-in are disabled; new admins are invite-only. Guest checkout inserts with `anon` key but cannot SELECT others' rows due to RLS.
 - Session: `supabase.auth.getSession()` + `onAuthStateChange`; admin pages redirect to login if no session.
 
 ## Migrations Tested
