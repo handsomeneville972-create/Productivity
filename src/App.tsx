@@ -18,6 +18,7 @@ import ComputerFinder from './pages/ComputerFinder'
 import ComparisonEngine from './components/ComparisonEngine'
 import UpgradeGuidance from './components/UpgradeGuidance'
 import MoreFromScorptec from './components/MoreFromScorptec'
+import InstallAppCTA from './components/InstallAppCTA'
 import Checkout from './pages/Checkout'
 import WebDesign from './pages/WebDesign'
 import WebDesignRequest from './pages/WebDesignRequest'
@@ -446,6 +447,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           </nav>
           <div className="flex-1" />
           <div className="flex items-center gap-1">
+            <InstallAppCTA variant="button" className="mr-1" />
             <a href={`tel:+${store.whatsapp}`} aria-label="Support" className="hidden sm:grid place-items-center w-9 h-9 rounded-full border border-[#E4DED2] text-[#12161F] hover:border-[#A9A296] hover:bg-[#F4F0E8] transition">
               <Phone size={16} />
             </a>
@@ -1967,6 +1969,7 @@ export default function App(){
         <Route path="/admin" element={<span />} />
         <Route path="/admin/web-design-enquiries" element={<span />} />
       </Routes>
+      <InstallAppCTA variant="banner" />
     </BrowserRouter>
     </StoreSettingsProvider>
   )
