@@ -19,6 +19,7 @@ import ComparisonEngine from './components/ComparisonEngine'
 import UpgradeGuidance from './components/UpgradeGuidance'
 import MoreFromScorptec from './components/MoreFromScorptec'
 import InstallAppCTA from './components/InstallAppCTA'
+import AndroidDownload from './components/AndroidDownload'
 import Checkout from './pages/Checkout'
 import WebDesign from './pages/WebDesign'
 import WebDesignRequest from './pages/WebDesignRequest'
@@ -512,6 +513,9 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           </dl>
         </div>
       </section>
+
+      {/* ANDROID APP DOWNLOAD */}
+      <AndroidDownload />
 
       {/* 2. DEDICATED MARKETPLACE SEARCH */}
       <section className="bg-white border-b border-[#E4DED2]">

@@ -21,6 +21,15 @@ keys.txt
 # Vercel
 .vercel
 
+# Android signing secrets and build output
+*.keystore
+keystore.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+
 # Local uploads and scratch files
 uploads/
 tmp/

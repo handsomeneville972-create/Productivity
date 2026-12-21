@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Scorptec</string>
+    <string name="title_activity_main">Scorptec</string>
+    <string name="package_name">shop.scorptec.app</string>
+    <string name="custom_url_scheme">shop.scorptec.app</string>
+</resources>
