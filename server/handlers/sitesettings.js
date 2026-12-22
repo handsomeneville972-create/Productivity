@@ -81,14 +81,32 @@ function validateSetting(key, value) {
       return { url };
     }
     case 'promo_banner': {
-      const title = cleanString(v.title, 80);
-      const subtitle = cleanString(v.subtitle, 200);
-      const badge = cleanString(v.badge, 40);
-      const link = cleanString(v.link, 300);
-      const image = cleanString(v.image, 600);
-      const active = v.active === true || v.active === 'true';
-      const endDate = cleanString(v.endDate, 40);
-      return { title, subtitle, badge, link, image, active, endDate };
+      const active = !(v.active === false || v.active === 'false');
+      const source = Array.isArray(v.slides)
+        ? v.slides
+        : [{ title: v.title, subtitle: v.subtitle, badge: v.badge, discount: v.discount, link: v.link, image: v.image, endDate: v.endDate }];
+      if (source.length > 6) return 'A holiday banner can have at most 6 deals';
+      const slides = [];
+      for (const raw of source) {
+        const slide = raw && typeof raw === 'object' ? raw : {};
+        const image = cleanString(slide.image, 600);
+        const link = cleanString(slide.link, 300);
+        if (image && !/^(https?:\/\/|\/)/i.test(image)) return 'Each deal image must be a link or an uploaded file';
+        if (link && !/^(\/|#|https?:\/\/)/i.test(link)) return 'Each deal link must start with /, # or https://';
+        const title = cleanString(slide.title, 80);
+        const subtitle = cleanString(slide.subtitle, 160);
+        if (!title && !image) continue;
+        slides.push({
+          title,
+          subtitle,
+          badge: cleanString(slide.badge, 40),
+          discount: cleanString(slide.discount, 40),
+          link,
+          image,
+          endDate: cleanString(slide.endDate, 40),
+        });
+      }
+      return { active, slides };
     }
     default:
       return 'Unknown setting';

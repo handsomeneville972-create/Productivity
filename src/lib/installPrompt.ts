@@ -21,6 +21,20 @@ function hasWindow() {
   return typeof window !== 'undefined';
 }
 
+/** True when the shop is already running as the installed app (PWA or the Android APK WebView). */
+export function isNativeApp(): boolean {
+  if (!hasWindow()) return false;
+  if (isStandaloneMode()) return true;
+  const cap = (window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  try {
+    if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return true;
+  } catch {
+    // ignore
+  }
+  const ua = navigator.userAgent || '';
+  return /\bwv\b/.test(ua) || /Capacitor/i.test(ua);
+}
+
 export function isStandaloneMode(): boolean {
   if (!hasWindow()) return false;
   try {

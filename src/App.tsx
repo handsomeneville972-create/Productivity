@@ -1,16 +1,15 @@
 import { useEffect, useState, useMemo } from 'react'
-import { BrowserRouter, Routes, Route, Link, useNavigate, useParams, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, useParams, useLocation } from 'react-router-dom'
 import {
   Search, ShoppingCart, Heart, GitCompare, Menu, X, SlidersHorizontal,
   Star, ShieldCheck, Truck, Package, Award, Monitor, Smartphone,
-  Wrench, Cpu, HardDrive, Laptop, Layers, Globe, Palette, Code2, Settings,
+  Wrench, Cpu, HardDrive, Layers, Globe, Settings,
   MessageCircle, FileText, Eye, Plus, Minus, ChevronDown, ArrowRight,
   Check, Phone, Mail, MapPin, Facebook, Instagram, Twitter, Youtube,
   Music2, MessagesSquare,
-  Box, Zap, Database, PenTool, Layout, Briefcase, Quote, ClipboardList,
-  Info, Sparkles, ArrowUpRight, Trash2, Download, Send, AlertTriangle, BookOpen, CreditCard
+  Box, Zap, Database, Layout, Briefcase, Quote, ClipboardList,
+  Info, Sparkles, ArrowUpRight, Trash2, Download, Send, AlertTriangle, CreditCard
 } from 'lucide-react'
-import supabase from './lib/supabase'
 import AdminSystem from './modules/administration/AdminSystem'
 import ProductDetailPage from './pages/ProductDetailPage'
 import Glossary from './pages/Glossary'
@@ -18,15 +17,13 @@ import ComputerFinder from './pages/ComputerFinder'
 import ComparisonEngine from './components/ComparisonEngine'
 import UpgradeGuidance from './components/UpgradeGuidance'
 import MoreFromScorptec from './components/MoreFromScorptec'
-import InstallAppCTA from './components/InstallAppCTA'
-import AndroidDownload from './components/AndroidDownload'
-import PromoBanner from './components/PromoBanner'
+import HolidayHero from './components/HolidayHero'
 import ApkDownloadPopup from './components/ApkDownloadPopup'
 import Checkout from './pages/Checkout'
 import WebDesign from './pages/WebDesign'
 import WebDesignRequest from './pages/WebDesignRequest'
 import WebDesignSuccess from './pages/WebDesignSuccess'
-import { STORE_CONTACT, STUDIO_CONTACT, contactFor, waLink } from './lib/contacts'
+import { contactFor, waLink } from './lib/contacts'
 import { useStoreSettings, StoreSettingsProvider } from './lib/storeSettings'
 import { applySeo } from './lib/seo'
 import { TAXONOMY, GROUP_NAMES, LEGACY_CATEGORY_SUB, groupOf, groupForSub, groupBySlug, subBySlug } from './data/taxonomy'
@@ -61,10 +58,6 @@ type Article = { id:number; title:string; category:string; excerpt:string; conte
 
 const BRANDS = ["HP","Dell","Lenovo","Asus","Acer","Apple","MSI","Canon","Epson","TP-Link","Samsung","Intel"]
 const CONDITIONS = ["Brand New","Ex-UK","Refurbished"]
-const PROCESSORS = ["Intel Core i3","Intel Core i5","Intel Core i7","Intel Core i9","AMD Ryzen 5","AMD Ryzen 7","AMD Ryzen 9","Apple M1","Apple M2"]
-const RAMS = ["4GB","8GB","16GB","32GB","64GB"]
-const STORAGES = ["256GB SSD","512GB SSD","1TB SSD","2TB SSD","1TB HDD + 256GB SSD"]
-const GRAPHICS = ["Integrated","NVIDIA GTX 1650","NVIDIA RTX 3050","NVIDIA RTX 3060","NVIDIA RTX 4070","AMD Radeon","Apple Integrated"]
 const AVAIL = ["In Stock","Limited Stock","Pre-Order","Out of Stock"]
 const CATEGORIES = ["All", ...GROUP_NAMES]
 const CATEGORY_ICONS: Record<string, typeof Monitor> = {
@@ -128,7 +121,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
   const [selectedCat,setSelectedCat]=useState(initialCategory || "All")
   const [selectedSubs,setSelectedSubs]=useState<string[]>(initialSubs || [])
   const [sortBy,setSortBy]=useState("featured")
-  const [catalogueMode,setCatalogueMode]=useState<'featured'|'all'>('featured')
+  const [catalogueMode,setCatalogueMode]=useState<'featured'|'all'>('all')
   const [page,setPage]=useState(1)
   const pageSize = 20
   const [showFilters,setShowFilters]=useState(false)
@@ -172,7 +165,6 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
   const [showSuggestions,setShowSuggestions]=useState(false)
   const [suggestionIdx,setSuggestionIdx]=useState(-1)
   const [activeNav,setActiveNav]=useState('Shop')
-  const [searchLoading,setSearchLoading]=useState(false)
 
   const showToast=(m:string)=>{ setToast(m); setTimeout(()=>setToast(null),2500) }
 
@@ -448,9 +440,46 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               </a>
             ))}
           </nav>
-          <div className="flex-1" />
+          <div className="relative min-w-0 flex-1">
+            <div className="flex items-center rounded-full border border-[#E4DED2] bg-[#F4F0E8] focus-within:border-[#1C2536] focus-within:bg-white">
+              <Search size={15} className="ml-3 shrink-0 text-[#6F685C]" />
+              <input
+                value={search}
+                onChange={e=>{ setSearch(e.target.value); setShowSuggestions(true); setSuggestionIdx(-1) }}
+                onFocus={()=> setShowSuggestions(true)}
+                onBlur={()=> setTimeout(()=> setShowSuggestions(false), 180)}
+                onKeyDown={e=>{
+                  if(e.key==='Enter'){ setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }
+                  else if(e.key==='Escape'){ setShowSuggestions(false) }
+                  else if(e.key==='ArrowDown' && suggestions.length){ e.preventDefault(); setSuggestionIdx(i=> Math.min(i+1, suggestions.length-1)) }
+                  else if(e.key==='ArrowUp' && suggestions.length){ e.preventDefault(); setSuggestionIdx(i=> Math.max(i-1, -1)) }
+                }}
+                placeholder="Search laptops, desktops, printers..."
+                aria-label="Search marketplace"
+                className="w-full bg-transparent px-2 py-2 text-sm text-[#12161F] outline-none placeholder:text-[#6F685C]"
+              />
+            </div>
+            {showSuggestions && search.trim().length>=2 && (
+              <div className="absolute left-0 right-0 top-[44px] z-50 overflow-hidden rounded-2xl border border-[#E4DED2] bg-white shadow-lg">
+                {suggestions.length>0 ? (
+                  <ul role="listbox" className="max-h-[320px] divide-y divide-[#E4DED2]/60 overflow-auto">
+                    {suggestions.map((s, idx)=>(
+                      <li key={s.id} role="option" aria-selected={idx===suggestionIdx} onMouseDown={e=>{ e.preventDefault(); setSearch(s.name); setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})}} className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${idx===suggestionIdx ? 'bg-[#F4F0E8]' : 'hover:bg-[#F4F0E8]/70'}`}>
+                        <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded-lg border border-[#E4DED2] bg-[#F4F0E8] object-cover" />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm text-[#12161F]">{s.name}</div>
+                          <div className="truncate text-xs text-[#6F685C]">{formatKES(s.price)}</div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="px-3 py-4 text-sm text-[#6F685C]">No matches for “{search}”</div>
+                )}
+              </div>
+            )}
+          </div>
           <div className="flex items-center gap-1">
-            <InstallAppCTA variant="button" className="mr-1" />
             <a href={`tel:+${store.whatsapp}`} aria-label="Support" className="hidden sm:grid place-items-center w-9 h-9 rounded-full border border-[#E4DED2] text-[#12161F] hover:border-[#A9A296] hover:bg-[#F4F0E8] transition">
               <Phone size={16} />
             </a>
@@ -488,117 +517,50 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
         )}
       </header>
 
-      {/* HERO — primary value proposition */}
-      <section className="relative isolate overflow-hidden border-b border-[#E4DED2] bg-[#12161F] min-h-[420px] sm:min-h-[460px] lg:min-h-[520px]">
-        <HeroSlideshow />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1220]/88 via-[#0B1220]/62 to-[#0B1220]/15" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[#0B1220]/35" />
-        <div className="relative max-w-[1440px] mx-auto px-4 lg:px-6 py-12 sm:py-16 lg:py-24">
-          <h1 className="max-w-[720px] text-[30px] leading-[1.05] sm:text-[40px] lg:text-[46px] font-black tracking-[-0.03em] text-white">
-            Want to build it &amp; grow strong?<br />
-            <span className="text-[#4ADE80]">Get the device for it!</span>
-          </h1>
-          <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]">
-            Laptops, desktops, components and repair work — checked by technicians, priced in KES and in stock today. Compare the specs before you spend.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button onClick={()=>document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#12161F] transition hover:bg-[#F4F0E8]">Shop the catalogue <ArrowRight size={16}/></button>
-            <a href={`tel:+${store.whatsapp}`} className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-white/60 hover:bg-white/10"><Phone size={15} className="text-[#F8920E]"/> Talk to a technician</a>
-          </div>
-          <dl className="mt-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5 max-w-[580px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
-            {[{v:'5,200+',k:'Devices supplied'},{v:'4.8/5',k:'Customer rating'},{v:'90-day',k:'Repair warranty'},{v:'1-3 days',k:'Countrywide delivery'}].map(s=>(
-              <div key={s.k}>
-                <dt className="text-lg font-black leading-none text-white">{s.v}</dt>
-                <dd className="mt-1.5 label-mono text-[10px] text-white/72">{s.k}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      {/* HOLIDAY DEALS — editable homepage banner */}
+      <HolidayHero />
 
-      {/* ANDROID APP DOWNLOAD */}
-      <AndroidDownload />
-
-      {/* 2. DEDICATED MARKETPLACE SEARCH */}
+      {/* MARKETPLACE — compact Alibaba-style catalogue */}
       <section className="bg-white border-b border-[#E4DED2]">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-4 lg:py-5">
-          <div className="relative flex flex-col lg:flex-row gap-3 items-stretch">
-            <div className="flex-1 relative flex items-stretch bg-[#F4F0E8] rounded-full p-1.5 border border-[#E4DED2] focus-within:bg-white focus-within:border-[#1C2536] focus-within:shadow-sm transition">
-              <div className="hidden sm:flex items-center gap-2 pl-4 pr-3 text-[#12161F]/80">
-                <Search size={16} className="text-[#6F685C]" />
-              </div>
+        <div className="max-w-[1440px] mx-auto px-3 py-2 lg:px-6">
+          <div className="relative flex items-center">
+            <div className="flex min-w-0 flex-1 items-center rounded-lg border border-[#E4DED2] bg-[#F7F5F1] focus-within:border-[#1C2536] focus-within:bg-white">
+              <Search size={15} className="ml-3 shrink-0 text-[#6F685C]" />
               <input
                 value={search}
-                onChange={e=>{ setSearch(e.target.value); setShowSuggestions(true); setSuggestionIdx(-1); if(e.target.value.trim().length>=2) setSearchLoading(true); setTimeout(()=>setSearchLoading(false), 320) }}
+                onChange={e=>{ setSearch(e.target.value); setShowSuggestions(true); setSuggestionIdx(-1) }}
                 onFocus={()=> setShowSuggestions(true)}
                 onBlur={()=> setTimeout(()=> setShowSuggestions(false), 180)}
                 onKeyDown={e=>{
-                  if(!showSuggestions || suggestions.length===0) return;
-                  if(e.key==='ArrowDown'){ e.preventDefault(); setSuggestionIdx(i=> Math.min(i+1, suggestions.length-1)) }
-                  else if(e.key==='ArrowUp'){ e.preventDefault(); setSuggestionIdx(i=> Math.max(i-1, -1)) }
-                  else if(e.key==='Enter'){ if(suggestionIdx>=0){ e.preventDefault(); const sel=suggestions[suggestionIdx]; setSearch(sel.name); setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) } else { setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) } }
-                  else if(e.key==='Escape'){ setShowSuggestions(false); setSuggestionIdx(-1) }
+                  if(e.key==='Enter'){ setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }
+                  else if(e.key==='Escape'){ setShowSuggestions(false) }
+                  else if(e.key==='ArrowDown' && suggestions.length){ e.preventDefault(); setSuggestionIdx(i=> Math.min(i+1, suggestions.length-1)) }
+                  else if(e.key==='ArrowUp' && suggestions.length){ e.preventDefault(); setSuggestionIdx(i=> Math.max(i-1, -1)) }
                 }}
-                placeholder="Search laptops, desktops, printers, RAM, SSDs..."
+                placeholder="Search laptops, desktops, printers..."
                 aria-label="Search marketplace"
-                className="flex-1 bg-transparent px-2 sm:px-3 py-2.5 text-sm outline-none placeholder:text-[#6F685C] text-[#12161F]"
+                className="w-full bg-transparent px-2 py-2 text-sm text-[#12161F] outline-none placeholder:text-[#6F685C]"
               />
-              <button onClick={()=>{ setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})}} className="bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F] px-6 lg:px-7 rounded-full text-sm font-semibold flex items-center gap-2 transition shadow-sm shrink-0">Search <Search size={14}/></button>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Link to="/computer-finder" className="hidden lg:inline-flex items-center justify-center gap-2 bg-[#1C2536] text-white px-4 py-3 rounded-full text-xs font-semibold hover:bg-[#0B1220] transition"><Laptop size={14}/> Computer Finder</Link>
-              <button onClick={()=>setShowFinder(true)} className="hidden lg:inline-flex items-center justify-center gap-2 bg-white border border-[#E4DED2] text-[#12161F] px-4 py-3 rounded-full text-xs font-semibold hover:border-[#A9A296] hover:bg-[#F4F0E8] transition">Quick Finder</button>
-              <Link to="/components/glossary" className="hidden lg:inline-flex items-center justify-center gap-2 bg-white border border-[#E4DED2] text-[#12161F] px-4 py-3 rounded-full text-xs font-semibold hover:border-[#A9A296] hover:bg-[#F4F0E8] transition"><BookOpen size={14} className="text-[#1C2536]"/> Glossary</Link>
-              <button onClick={()=>setShowEducation(true)} className="hidden lg:inline-flex items-center justify-center gap-2 bg-white border border-[#E4DED2] text-[#12161F] px-4 py-3 rounded-full text-xs font-semibold hover:border-[#A9A296] hover:bg-[#F4F0E8] transition"><Info size={14}/> Learn</button>
-              <button onClick={whatsappQuote} className="hidden md:inline-flex items-center gap-2 bg-white border border-[#E4DED2] text-[#12161F] px-4 py-3 rounded-full text-xs font-semibold hover:border-[#A9A296] hover:bg-[#F4F0E8] transition"><MessageCircle size={14} className="text-[#1C2536]"/> WhatsApp Quote</button>
-            </div>
-            {/* Suggestion panel */}
-            {showSuggestions && search.trim().length>=1 && (
-              <div className="absolute left-0 right-0 lg:right-[320px] top-[56px] z-30 bg-white rounded-2xl border border-[#E4DED2] shadow-lg overflow-hidden">
-                <div className="max-h-[380px] overflow-auto">
-                  {searchLoading ? (
-                    <div className="p-4 flex items-center gap-3 text-sm text-[#12161F]/80"><div className="w-4 h-4 border-2 border-[#E4DED2] border-t-[#1C2536] rounded-full animate-spin"/> Searching catalogue...</div>
-                  ) : suggestions.length>0 ? (
-                    <ul role="listbox" className="divide-y divide-[#E4DED2]/60">
-                      {suggestions.map((s, idx)=>(
-                        <li key={s.id} role="option" aria-selected={idx===suggestionIdx} onMouseDown={e=>{ e.preventDefault(); setSearch(s.name); setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})}} className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer transition ${idx===suggestionIdx ? 'bg-[#F4F0E8]' : 'hover:bg-[#F4F0E8]/70'}`}>
-                          <img src={s.image} alt="" loading="lazy" decoding="async" className="w-10 h-10 rounded-lg object-cover bg-[#F4F0E8] border border-[#E4DED2] shrink-0" />
-                          <div className="flex-1 min-w-0">
-                            <div className="text-sm font-medium text-[#12161F] truncate">{s.name}</div>
-                            <div className="text-xs text-[#6F685C] truncate">{s.brand} • {s.category} • {s.processor} • {s.ram} • {s.storage}</div>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <div className="text-sm font-semibold text-[#12161F]">{formatKES(s.price)}</div>
-                            <div className="text-xs text-[#6F685C]">{s.category}</div>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div className="p-8 text-center">
-                      <Search size={20} className="mx-auto text-[#6F685C]"/>
-                      <div className="text-sm font-medium text-[#12161F] mt-2">No results for “{search}”</div>
-                      <div className="text-xs text-[#6F685C] mt-1">Try HP EliteBook 840 G8, Core i7 16GB RAM, Dell Latitude 5420, 1TB SSD, Ex-UK laptop</div>
-                    </div>
-                  )}
-                </div>
-                <div className="border-t border-[#E4DED2] bg-[#F4F0E8] px-3 py-2 flex items-center justify-between text-xs text-[#12161F]/80">
-                  <span>{suggestions.length>0 ? `${suggestions.length} matches in complete catalogue` : 'Complete catalogue search — brands, models, SKUs, specs'}</span>
-                  <span className="hidden sm:inline">↑↓ navigate • Enter select • Esc close</span>
-                </div>
+            {showSuggestions && search.trim().length>=2 && (
+              <div className="absolute left-0 right-0 top-[40px] z-50 overflow-hidden rounded-lg border border-[#E4DED2] bg-white shadow-lg">
+                {suggestions.length>0 ? (
+                  <ul role="listbox" className="max-h-[320px] divide-y divide-[#E4DED2]/60 overflow-auto">
+                    {suggestions.map((s, idx)=>(
+                      <li key={s.id} role="option" aria-selected={idx===suggestionIdx} onMouseDown={e=>{ e.preventDefault(); setSearch(s.name); setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})}} className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${idx===suggestionIdx ? 'bg-[#F4F0E8]' : 'hover:bg-[#F4F0E8]/70'}`}>
+                        <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded border border-[#E4DED2] bg-[#F4F0E8] object-cover" />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm text-[#12161F]">{s.name}</div>
+                          <div className="truncate text-xs text-[#6F685C]">{formatKES(s.price)}</div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="px-3 py-4 text-sm text-[#6F685C]">No matches for “{search}”</div>
+                )}
               </div>
             )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
-            <span className="font-medium text-[#12161F]">Popular:</span>
-            {["HP EliteBook 840 G8","Core i7 16GB RAM","Dell Latitude 5420","1TB SSD","Ex-UK laptop","RTX 4070"].map(t=>(
-              <button key={t} onClick={()=>{ setSearch(t); setShowSuggestions(true) }} className="px-3 py-1.5 rounded-full bg-[#F4F0E8] border border-[#E4DED2] text-[#12161F]/80 hover:border-[#A9A296] hover:text-[#12161F] hover:bg-white transition text-xs">{t}</button>
-            ))}
-            <span className="ml-auto hidden lg:flex items-center gap-3 text-xs text-[#12161F]/80">
-              <span className="flex items-center gap-1.5"><Truck size={12} className="text-[#1C2536]"/> Countrywide delivery</span>
-              <span className="flex items-center gap-1.5"><ShieldCheck size={12} className="text-[#1C2536]"/> Warranty included</span>
-              <span className="flex items-center gap-1.5"><Award size={12} className="text-[#1C2536]"/> Pay with Paystack (KES)</span>
-            </span>
           </div>
         </div>
       </section>
@@ -678,60 +640,67 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               {fBrands.map(b=> <span key={b} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{b} <button onClick={()=>toggleArray(fBrands,setFBrands,b)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
               {fCond.map(c=> <span key={c} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{c} <button onClick={()=>toggleArray(fCond,setFCond,c)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
               {fAvail.map(a=> <span key={a} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{a} <button onClick={()=>toggleArray(fAvail,setFAvail,a)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
-              <button onClick={()=>{setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("")}} className="text-xs font-medium text-[#1C2536] hover:underline ml-1">Clear All</button>
+              <button onClick={()=>{setFBrands([]); setFCond([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("")}} className="text-[11px] font-semibold text-[#1C2536] hover:underline ml-1">Clear all</button>
             </div>
           )}
         </div>
         <div className="flex flex-col lg:flex-row gap-5">
-          {/* Desktop filter sidebar — premium minimal */}
-          <aside className="hidden lg:block w-[260px] shrink-0">
-            <div className="bg-white rounded-2xl border border-[#E4DED2] overflow-hidden sticky top-[120px]">
-              <div className="px-4 py-3 border-b border-[#E4DED2] flex items-center justify-between bg-[#F4F0E8]/50">
-                <h3 className="font-semibold text-xs tracking-wide text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={13} className="text-[#6F685C]"/> Filters</h3>
-                <button onClick={()=>{
-                  setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setPriceMin(0); setPriceMax(500000)
-                }} className="text-xs font-medium text-[#1C2536] hover:text-[#0B1220] hover:underline">Clear all</button>
+          {/* Desktop filters — compact marketplace controls */}
+          <aside className="hidden w-[232px] shrink-0 lg:block">
+            <div className="sticky top-[88px] rounded-md border border-[#E4DED2] bg-white overflow-hidden">
+              <div className="border-b border-[#E4DED2] px-3 py-2.5 flex items-center justify-between">
+                <h3 className="text-xs font-bold text-[#12161F] flex items-center gap-1.5"><SlidersHorizontal size={13} className="text-[#6F685C]"/> Filters</h3>
+                <button onClick={()=>{ setFBrands([]); setFCond([]); setFAvail([]); setPriceMin(0); setPriceMax(500000) }} className="text-[11px] font-semibold text-[#1C2536] hover:underline">Clear all</button>
               </div>
-              <div className="p-4 space-y-4 max-h-[calc(100vh-160px)] overflow-auto">
-                <div className="border-b border-[#E4DED2]/60 pb-4">
-                  <h4 className="text-xs font-semibold tracking-wide text-[#12161F] mb-2">Brand</h4>
-                  <div className="space-y-1.5 max-h-36 overflow-auto pr-1">
-                    {availableBrands.map(b=>(
-                      <label key={b} className="flex items-center gap-2 text-xs cursor-pointer text-[#12161F]/80 hover:text-[#12161F]">
-                        <input type="checkbox" checked={fBrands.includes(b)} onChange={()=>toggleArray(fBrands,setFBrands,b)} className="rounded-[4px] border-[#A9A296] text-[#1C2536] focus:ring-[#1C2536] focus:ring-1 w-3.5 h-3.5" /> {b}
+              <div className="max-h-[calc(100vh-112px)] space-y-3 overflow-auto p-3">
+                <div>
+                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Category</h4>
+                  <select value={selectedCat} onChange={e=>{ setSelectedCat(e.target.value); setSelectedSubs([]) }} className="w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-2 text-xs text-[#12161F] outline-none focus:border-[#1C2536]">
+                    {[{label:'All', count:products.length}, ...TAXONOMY.map(g=>({ label:g.name, count:groupCounts[g.name]||0 }))].map(c=>(<option key={c.label} value={c.label}>{c.label} ({c.count})</option>))}
+                  </select>
+                  {groupOf(selectedCat) && (
+                    <select value={selectedSubs[0] || ''} onChange={e=> setSelectedSubs(e.target.value ? [e.target.value] : [])} className="mt-2 w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-2 text-xs text-[#12161F] outline-none focus:border-[#1C2536]">
+                      <option value="">All subcategories</option>
+                      {groupOf(selectedCat)!.subs.map(s=>(<option key={s.slug} value={s.name}>{s.name} ({subCounts[s.name]||0})</option>))}
+                    </select>
+                  )}
+                </div>
+                <div>
+                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Price (KES)</h4>
+                  <div className="flex items-center gap-1.5">
+                    <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} className="w-full min-w-0 rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-1.5 text-xs outline-none focus:border-[#1C2536]" placeholder="Min" />
+                    <span className="text-[#6F685C]">-</span>
+                    <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} className="w-full min-w-0 rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-1.5 text-xs outline-none focus:border-[#1C2536]" placeholder="Max" />
+                  </div>
+                </div>
+                <div>
+                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Brand</h4>
+                  <select value={fBrands[0] || ''} onChange={e=> setFBrands(e.target.value ? [e.target.value] : [])} className="w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-2 text-xs text-[#12161F] outline-none focus:border-[#1C2536]">
+                    <option value="">All brands</option>
+                    {availableBrands.map(b=>(<option key={b} value={b}>{b}</option>))}
+                  </select>
+                </div>
+                <div>
+                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Condition</h4>
+                  <div className="space-y-1">
+                    {CONDITIONS.map(c=>(
+                      <label key={c} className="flex items-center gap-2 rounded-md px-1.5 py-1.5 text-xs text-[#12161F]/85 hover:bg-[#F7F5F1]">
+                        <input type="radio" name="condition-filter" checked={fCond[0]===c} onChange={()=> setFCond([c])} className="accent-[#1C2536]" /> {c}
                       </label>
                     ))}
+                    {fCond.length>0 && <button onClick={()=>setFCond([])} className="ml-6 text-[11px] font-semibold text-[#1C2536] hover:underline">Clear condition</button>}
                   </div>
                 </div>
-                <div className="border-b border-[#E4DED2]/60 pb-4">
-                  <h4 className="text-xs font-semibold tracking-wide text-[#12161F] mb-2">Price (KES)</h4>
-                  <div className="flex items-center gap-2">
-                    <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} className="w-full border border-[#E4DED2] rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#1C2536] focus:bg-white bg-[#F4F0E8]" placeholder="Min" />
-                    <span className="text-[#6F685C]">—</span>
-                    <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} className="w-full border border-[#E4DED2] rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#1C2536] focus:bg-white bg-[#F4F0E8]" placeholder="Max" />
+                <div>
+                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Availability</h4>
+                  <div className="space-y-1">
+                    {AVAIL.map(a=>(
+                      <label key={a} className="flex items-center gap-2 rounded-md px-1.5 py-1.5 text-xs text-[#12161F]/85 hover:bg-[#F7F5F1]">
+                        <input type="radio" name="availability-filter" checked={fAvail[0]===a} onChange={()=> setFAvail([a])} className="accent-[#1C2536]" /> {a}
+                      </label>
+                    ))}
+                    {fAvail.length>0 && <button onClick={()=>setFAvail([])} className="ml-6 text-[11px] font-semibold text-[#1C2536] hover:underline">Clear availability</button>}
                   </div>
-                  <input type="range" min={0} max={500000} step={5000} value={priceMax} onChange={e=>setPriceMax(Number(e.target.value))} className="w-full mt-3 accent-[#1C2536]" />
-                  <div className="flex justify-between text-xs text-[#12161F]/80 mt-1"><span>{formatKES(priceMin)}</span><span>{formatKES(priceMax)}</span></div>
-                </div>
-                <CategoryFilter selected={selectedCat} subs={selectedSubs} groupCounts={groupCounts} subCounts={subCounts} onGroup={g=>{ setSelectedCat(g); setSelectedSubs([]) }} onSub={s=>toggleArray(selectedSubs,setSelectedSubs,s)} />
-                <FilterGroup title="Condition" options={CONDITIONS} selected={fCond} onToggle={v=>toggleArray(fCond,setFCond,v)} />
-                {/* Hide irrelevant filters: printers/photocopiers should not show laptop RAM/Processor */}
-                {(selectedCat==="All" || ["Laptops","Desktops","Components"].includes(selectedCat)) && (
-                  <>
-                    <FilterGroup title="Processor" options={PROCESSORS} selected={fProc} onToggle={v=>toggleArray(fProc,setFProc,v)} />
-                    <FilterGroup title="RAM" options={RAMS} selected={fRam} onToggle={v=>toggleArray(fRam,setFRam,v)} />
-                    <FilterGroup title="Storage" options={STORAGES} selected={fStor} onToggle={v=>toggleArray(fStor,setFStor,v)} />
-                    <FilterGroup title="Graphics" options={GRAPHICS} selected={fGfx} onToggle={v=>toggleArray(fGfx,setFGfx,v)} />
-                  </>
-                )}
-                {(selectedCat==="Printers" || selectedCat==="Photocopiers") && (
-                  <div className="text-xs text-[#12161F]/72 bg-[#F4F0E8] rounded-xl p-3 border border-[#E4DED2]">Printer filters: Brand, Condition, Price, Availability — RAM/Processor not applicable.</div>
-                )}
-                <FilterGroup title="Availability" options={AVAIL} selected={fAvail} onToggle={v=>toggleArray(fAvail,setFAvail,v)} />
-                <div className="bg-[#12161F] rounded-xl p-4 text-white">
-                  <h4 className="font-semibold text-xs flex items-center gap-2"><ClipboardList size={13} className="text-[#6F685C]"/> Bulk procurement</h4>
-                  <p className="text-xs text-white/82 mt-1.5 leading-relaxed">Volume pricing for 5+ units. Add to quotation and send via WhatsApp or email.</p>
-                  <button onClick={()=>setShowQuote(true)} className="mt-3 w-full bg-white text-[#12161F] rounded-full py-2 text-xs font-semibold hover:bg-[#F4F0E8] transition">Request Bulk Quotation</button>
                 </div>
               </div>
             </div>
@@ -742,7 +711,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             {/* Catalogue view controls — dense, premium */}
             <div className="bg-white rounded-2xl border border-[#E4DED2] p-3 flex flex-wrap items-center gap-3 mb-4">
               <div className="flex items-center gap-2">
-                <button onClick={()=>setShowFilters(true)} className="lg:hidden inline-flex items-center gap-2 border border-[#E4DED2] bg-white px-3.5 py-2 rounded-full text-xs font-medium text-[#12161F] hover:border-[#A9A296]"><SlidersHorizontal size={14}/> Filters { (fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length)>0 && <span className="bg-[#1C2536] text-white text-[10px] px-1.5 py-0.5 rounded-full">{fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length}</span>}</button>
+                <button onClick={()=>setShowFilters(true)} className="lg:hidden inline-flex items-center gap-2 border border-[#E4DED2] bg-white px-3.5 py-2 rounded-full text-xs font-medium text-[#12161F] hover:border-[#A9A296]"><SlidersHorizontal size={14}/> Filters {(fBrands.length+fCond.length+fAvail.length+selectedSubs.length)>0 && <span className="bg-[#1C2536] text-white text-[10px] px-1.5 py-0.5 rounded-full">{fBrands.length+fCond.length+fAvail.length+selectedSubs.length}</span>}</button>
                 <span className="text-xs text-[#12161F]/80 hidden sm:inline"><span className="font-semibold text-[#12161F]">{displayProducts.length}</span> products • Live inventory</span>
                 <span className="text-xs text-[#12161F]/80 sm:hidden font-medium">{displayProducts.length} items</span>
               </div>
@@ -769,7 +738,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <span className="ml-auto text-xs text-[#12161F]/72">{featured.length>0 ? `${featured.length} featured` : 'No featured — showing all'}</span>
                 </div>
                 {featured.length>0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5">
                     {featured.slice(0,8).map((p, idx)=> (
                       <ProductCard key={'f'+p.id} p={p} view="grid" priority={idx<4} wishlist={wishlist} compare={compare} quoteItems={quoteItems} onWish={toggleWish} onCompare={toggleCompare} onQuote={toggleQuote} onAdd={addToCart} onWhats={whatsappEnquiry} onView={setSelectedProduct} />
                     ))}
@@ -796,7 +765,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <button onClick={fetchProducts} className="mt-4 bg-[#1C2536] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#0B1220] transition">Retry</button>
                 </div>
               ) : loading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3" aria-busy="true" aria-label="Loading products">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5" aria-busy="true" aria-label="Loading products">
                   {Array.from({length:10}).map((_,i)=><div key={i} className="bg-white rounded-2xl border border-[#E4DED2] p-3 animate-pulse"><div className="h-32 bg-[#F4F0E8] rounded-xl mb-3"/><div className="h-3 bg-[#F4F0E8] rounded mb-2"/><div className="h-3 bg-[#F4F0E8] rounded w-2/3"/></div>)}
                 </div>
               ) : displayProducts.length===0 ? (
@@ -805,14 +774,14 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <p className="font-medium text-[#12161F]">No products match your filters</p>
                   <p className="text-sm text-[#12161F]/80 mt-1">Try adjusting filters, clear selected chips, or search with different specs.</p>
                   <div className="flex flex-wrap gap-2 justify-center mt-4">
-                    <button onClick={()=>{setSearch(""); setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setSelectedCat("All"); setPriceMin(0); setPriceMax(500000)}} className="bg-[#12161F] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#12161F] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Clear Filters</button>
+                    <button onClick={()=>{setSearch(""); setFBrands([]); setFCond([]); setFAvail([]); setSelectedSubs([]); setSelectedCat("All"); setPriceMin(0); setPriceMax(500000)}} className="bg-[#12161F] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#0B1220] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Clear filters</button>
                     <button onClick={()=>setCatalogueMode('all')} className="bg-white border border-[#E4DED2] text-[#12161F] px-6 py-2.5 rounded-full text-xs font-medium hover:border-[#A9A296] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">View All Products</button>
                   </div>
                   {products.length===0 && <p className="text-xs text-[#6F685C] mt-3">Catalogue is currently empty — check back soon or contact support.</p>}
                 </div>
               ) : (
                 <>
-                  <div className={viewMode==='grid'?"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3":"grid grid-cols-1 gap-3"} role="list">
+                  <div className={viewMode==='grid'?"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5":"grid grid-cols-1 gap-3"} role="list">
                     {paginatedProducts.map((p, idx)=> (
                       <ProductCard key={p.id} p={p} view={viewMode} priority={idx<8} wishlist={wishlist} compare={compare} quoteItems={quoteItems} onWish={toggleWish} onCompare={toggleCompare} onQuote={toggleQuote} onAdd={addToCart} onWhats={whatsappEnquiry} onView={setSelectedProduct} />
                     ))}
@@ -845,7 +814,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                                     <div><div className="font-semibold text-sm text-[#12161F]">{col.name}</div><div className="text-xs text-[#12161F]/72 line-clamp-1">{col.description}</div></div>
                                     <span className="ml-auto text-xs bg-[#F4F0E8] border border-[#E4DED2] px-2 py-1 rounded-full">{collectionMap[col.id]?.length} products</span>
                                   </div>
-                                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
                                     {collectionMap[col.id]?.slice(0,4).map((cp:any)=> (
                                       <ProductCard key={`cur-${col.id}-${cp.id}`} p={cp} view="grid" priority={false} wishlist={wishlist} compare={compare} quoteItems={quoteItems} onWish={toggleWish} onCompare={toggleCompare} onQuote={toggleQuote} onAdd={addToCart} onWhats={whatsappEnquiry} onView={setSelectedProduct} />
                                     ))}
@@ -1091,40 +1060,40 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <div className="flex-1 bg-[#12161F]/50 backdrop-blur-sm" onClick={()=>setShowFilters(false)} />
           <div className="w-[88%] max-w-[360px] bg-white h-[100dvh] flex flex-col shadow-xl">
             <div className="sticky top-0 bg-white border-b border-[#E4DED2] p-4 flex items-center justify-between shrink-0">
-              <h3 className="font-semibold text-sm text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={16} className="text-[#6F685C]"/> Filters {(fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length)>0 && <span className="bg-[#1C2536] text-white text-xs px-2 py-0.5 rounded-full">{fBrands.length+fCond.length+fProc.length+fRam.length+fStor.length+fGfx.length+fAvail.length}</span>}</h3>
+              <h3 className="font-semibold text-sm text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={16} className="text-[#6F685C]"/> Filters {(fBrands.length+fCond.length+fAvail.length+selectedSubs.length)>0 && <span className="bg-[#1C2536] text-white text-xs px-2 py-0.5 rounded-full">{fBrands.length+fCond.length+fAvail.length+selectedSubs.length}</span>}</h3>
               <button onClick={()=>setShowFilters(false)} aria-label="Close" className="w-8 h-8 grid place-items-center rounded-full border border-[#E4DED2] hover:bg-[#F4F0E8]"><X size={16} className="text-[#12161F]"/></button>
             </div>
-            <div className="flex-1 overflow-auto p-4 space-y-5">
+            <div className="flex-1 space-y-4 overflow-auto p-4">
               <div>
-                <h4 className="text-xs font-semibold tracking-wide text-[#12161F] mb-2">Brand</h4>
-                <div className="grid grid-cols-2 gap-2">
-                  {availableBrands.map(b=>(
-                    <label key={b} className={`border rounded-full px-3 py-2.5 text-xs font-medium flex items-center gap-2 cursor-pointer transition min-h-[44px] ${fBrands.includes(b)?'bg-[#1C2536] text-white border-[#1C2536]':'bg-white border-[#E4DED2] text-[#12161F] hover:border-[#A9A296]'}`}>
-                      <input type="checkbox" checked={fBrands.includes(b)} onChange={()=>toggleArray(fBrands,setFBrands,b)} className="hidden" /> {b}
-                    </label>
+                <h4 className="mb-2 text-xs font-bold text-[#12161F]">Category</h4>
+                <div className="space-y-1.5">
+                  {[{label:'All', count:products.length}, ...TAXONOMY.map(g=>({label:g.name, count:groupCounts[g.name]||0}))].map(c=>(
+                    <button key={c.label} onClick={()=>{ setSelectedCat(c.label); setSelectedSubs([]) }} className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-xs font-medium ${selectedCat===c.label?'border-[#1C2536] bg-[#1C2536] text-white':'border-[#E4DED2] bg-white text-[#12161F]'}`}><span>{c.label}</span><span>{c.count}</span></button>
                   ))}
                 </div>
+                {groupOf(selectedCat) && (
+                  <select value={selectedSubs[0] || ''} onChange={e=> setSelectedSubs(e.target.value ? [e.target.value] : [])} className="mt-2 w-full rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-xs outline-none">
+                    <option value="">All subcategories</option>
+                    {groupOf(selectedCat)!.subs.map(s=>(<option key={s.slug} value={s.name}>{s.name} ({subCounts[s.name]||0})</option>))}
+                  </select>
+                )}
               </div>
-              <div className="space-y-3">
-                <h4 className="text-xs font-semibold tracking-wide text-[#12161F]">Price (KES)</h4>
+              <div>
+                <h4 className="mb-2 text-xs font-bold text-[#12161F]">Price (KES)</h4>
                 <div className="flex gap-2">
-                  <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} placeholder="Min" className="flex-1 w-0 min-w-0 border border-[#E4DED2] rounded-xl px-3 py-3 text-sm bg-[#F4F0E8] focus:bg-white focus:border-[#1C2536] outline-none min-h-[44px]" />
-                  <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} placeholder="Max" className="flex-1 w-0 min-w-0 border border-[#E4DED2] rounded-xl px-3 py-3 text-sm bg-[#F4F0E8] focus:bg-white focus:border-[#1C2536] outline-none min-h-[44px]" />
+                  <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} placeholder="Min" className="min-w-0 flex-1 rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-sm outline-none" />
+                  <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} placeholder="Max" className="min-w-0 flex-1 rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-sm outline-none" />
                 </div>
-                <input type="range" min={0} max={500000} step={5000} value={priceMax} onChange={e=>setPriceMax(Number(e.target.value))} className="w-full accent-[#1C2536]" />
-                <div className="flex justify-between text-xs text-[#12161F]/80"><span>{formatKES(priceMin)}</span><span>{formatKES(priceMax)}</span></div>
               </div>
-              <CategoryFilter selected={selectedCat} subs={selectedSubs} groupCounts={groupCounts} subCounts={subCounts} onGroup={g=>{ setSelectedCat(g); setSelectedSubs([]) }} onSub={s=>toggleArray(selectedSubs,setSelectedSubs,s)} />
-              <FilterGroup title="Condition" options={CONDITIONS} selected={fCond} onToggle={v=>toggleArray(fCond,setFCond,v)} />
-              {(selectedCat==="All" || ["Laptops","Desktops","Components"].includes(selectedCat)) && (
-                <>
-                  <FilterGroup title="Processor" options={PROCESSORS} selected={fProc} onToggle={v=>toggleArray(fProc,setFProc,v)} />
-                  <FilterGroup title="RAM" options={RAMS} selected={fRam} onToggle={v=>toggleArray(fRam,setFRam,v)} />
-                  <FilterGroup title="Storage" options={STORAGES} selected={fStor} onToggle={v=>toggleArray(fStor,setFStor,v)} />
-                  <FilterGroup title="Graphics" options={GRAPHICS} selected={fGfx} onToggle={v=>toggleArray(fGfx,setFGfx,v)} />
-                </>
-              )}
-              <FilterGroup title="Availability" options={AVAIL} selected={fAvail} onToggle={v=>toggleArray(fAvail,setFAvail,v)} />
+              <div>
+                <h4 className="mb-2 text-xs font-bold text-[#12161F]">Brand</h4>
+                <select value={fBrands[0] || ''} onChange={e=> setFBrands(e.target.value ? [e.target.value] : [])} className="w-full rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-sm outline-none">
+                  <option value="">All brands</option>
+                  {availableBrands.map(b=>(<option key={b} value={b}>{b}</option>))}
+                </select>
+              </div>
+              <FilterGroup title="Condition" options={CONDITIONS} selected={fCond} onToggle={v=> setFCond(fCond.includes(v)? fCond.filter(x=>x!==v) : [v])} />
+              <FilterGroup title="Availability" options={AVAIL} selected={fAvail} onToggle={v=> setFAvail(fAvail.includes(v)? fAvail.filter(x=>x!==v) : [v])} />
             </div>
             <div className="sticky bottom-0 bg-white border-t border-[#E4DED2] p-3 flex gap-2 shrink-0">
               <button onClick={()=>{
@@ -1576,48 +1545,6 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
 }
 
 // Helpers
-// Category tree: group row with a live product count, plus its subcategories.
-// A product can sit in several subcategories, so sub boxes are multi-select.
-function CategoryFilter({selected, subs, groupCounts, subCounts, onGroup, onSub}:{selected:string; subs:string[]; groupCounts:Record<string,number>; subCounts:Record<string,number>; onGroup:(g:string)=>void; onSub:(s:string)=>void}){
-  const [openOverride,setOpenOverride]=useState<string|null>(null)
-  const openGroup = openOverride ?? (selected!=="All"? selected : null)
-  return (
-    <div className="border-b border-[#E4DED2]/60 pb-4">
-      <h4 className="text-xs font-semibold tracking-wide text-[#12161F] mb-2">Category</h4>
-      <div className="space-y-0.5">
-        {TAXONOMY.map(g=>{
-          const isOpen = openGroup===g.name
-          const active = selected===g.name
-          return (
-            <div key={g.slug}>
-              <div className="flex items-center gap-1">
-                <button onClick={()=>onGroup(active?"All":g.name)} aria-pressed={active} className={`flex-1 min-w-0 flex items-center gap-1.5 text-left text-xs rounded-lg px-2 py-1.5 transition ${active? 'bg-[#1C2536] text-white' : 'text-[#12161F]/80 hover:bg-[#F4F0E8] hover:text-[#12161F]'}`}>
-                  <span className="truncate">{g.name}</span>
-                  <span className={`ml-auto tabular-nums text-[10px] ${active? 'text-white/82':'text-[#6F685C]'}`}>{groupCounts[g.name]||0}</span>
-                </button>
-                <button onClick={()=>setOpenOverride(isOpen? null : g.name)} aria-label={isOpen? `Hide ${g.name}` : `Show ${g.name}`} aria-expanded={isOpen} className="w-6 h-6 grid place-items-center rounded-md text-[#6F685C] hover:bg-[#F4F0E8] shrink-0">
-                  <ChevronDown size={12} className={isOpen? 'rotate-180 transition-transform':'transition-transform'} />
-                </button>
-              </div>
-              {isOpen && (
-                <div className="mt-1 ml-2 pl-2 border-l border-[#E4DED2] space-y-0.5">
-                  {g.subs.map(s=>(
-                    <label key={s.slug} className="flex items-center gap-2 text-[11px] cursor-pointer rounded-md px-1.5 py-1 text-[#12161F]/90 hover:bg-[#F4F0E8]">
-                      <input type="checkbox" checked={subs.includes(s.name)} onChange={()=>onSub(s.name)} className="rounded-[3px] border-[#A9A296] text-[#1C2536] focus:ring-[#1C2536] focus:ring-1 w-3 h-3" />
-                      <span className="flex-1 leading-tight">{s.name}</span>
-                      <span className="tabular-nums text-[#6F685C]">{subCounts[s.name]||0}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 function FilterGroup({title,options,selected,onToggle}:{title:string; options:string[]; selected:string[]; onToggle:(v:string)=>void}){
   const [open,setOpen]=useState(true)
   return (
@@ -1638,7 +1565,7 @@ function FilterGroup({title,options,selected,onToggle}:{title:string; options:st
     </div>
   )
 }
-function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompare,onQuote,onAdd,onWhats,onView}:{p:Product; view:string; priority?:boolean; wishlist:number[]; compare:number[]; quoteItems:number[]; onWish:(id:number)=>void; onCompare:(id:number)=>void; onQuote:(id:number)=>void; onAdd:(p:Product)=>void; onWhats:(p:Product)=>void; onView:(p:Product)=>void}){
+function ProductCard({p,view,priority,wishlist,compare,onWish,onCompare,onAdd,onWhats,onView}:{p:Product; view:string; priority?:boolean; wishlist:number[]; compare:number[]; quoteItems:number[]; onWish:(id:number)=>void; onCompare:(id:number)=>void; onQuote:(id:number)=>void; onAdd:(p:Product)=>void; onWhats:(p:Product)=>void; onView:(p:Product)=>void}){
   const discount = p.original_price ? Math.round(((p.original_price - p.price)/p.original_price)*100) : 0
   if(view==='list'){
     return (
@@ -1676,66 +1603,33 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
     )
   }
   return (
-    <div className="group bg-white rounded-2xl border border-[#E4DED2] overflow-hidden hover:border-[#A9A296] hover:shadow-sm transition flex flex-col">
-      <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="relative block bg-[#F4F0E8] p-3 w-full text-left">
-        <div className="aspect-square rounded-xl overflow-hidden bg-white border border-[#E4DED2] p-2 flex items-center justify-center relative group/image">
-          <img src={p.image} alt={p.name} loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw" onError={e=>{ (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80' }} className={`w-full h-full object-contain transition duration-300 motion-reduce:transition-none ${(p as any).secondary_image || (p as any).images?.[1] ? 'group-hover/image:opacity-0' : 'group-hover:scale-[1.03]'}`} style={{aspectRatio:'1/1'}} />
-          {((p as any).secondary_image || (p as any).images?.[1]) && (
-            <img src={(p as any).secondary_image || (p as any).images?.[1]} alt="" loading="lazy" className="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] object-contain opacity-0 group-hover/image:opacity-100 transition duration-300" onError={e=> (e.target as HTMLImageElement).style.display='none'} />
-          )}
-          <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onView(p)}} className="hidden lg:inline-flex absolute bottom-1.5 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur border border-[#E4DED2] text-[#12161F] text-xs font-medium px-3 py-1 rounded-full shadow-sm opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition duration-200 hover:border-[#A9A296] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Quick view</button>
+    <div className="group flex h-full flex-col overflow-hidden rounded-md border border-[#E4DED2] bg-white transition hover:border-[#A9A296] hover:shadow-sm">
+      <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="relative block aspect-square bg-white p-2">
+        <img src={p.image} alt={p.name} loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw" onError={e=>{ (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80' }} className="h-full w-full object-contain transition duration-200 group-hover:scale-[1.02]" />
+        <div className="absolute left-0 top-0 flex flex-col items-start gap-1">
+          {discount>0 && <span className="bg-[#F8920E] px-1.5 py-0.5 text-[10px] font-bold text-[#12161F]">-{discount}%</span>}
+          {p.is_featured && <span className="bg-[#1C2536] px-1.5 py-0.5 text-[10px] font-semibold text-white">Featured</span>}
         </div>
-        <div className="absolute top-3 left-3 flex flex-col items-start gap-1">
-          {p.is_featured && <span className="bg-[#12161F] text-white text-[10px] font-semibold tracking-wide px-2 py-1 rounded-full">FEATURED</span>}
-          {discount>0 && <span className="bg-[#1C2536] text-white text-[10px] font-semibold px-2 py-1 rounded-full">-{discount}%</span>}
-        </div>
-        <div className="absolute top-3 right-3 flex gap-1">
-          <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onWish(p.id)}} className={`w-7 h-7 rounded-full grid place-items-center border shadow-sm transition ${wishlist.includes(p.id)?'bg-white border-[#1C2536] text-[#1C2536]':'bg-white/95 backdrop-blur border-[#E4DED2] text-[#6F685C] hover:text-[#1C2536] hover:border-[#A9A296]'}`}><Heart size={12} className={wishlist.includes(p.id)?"fill-[#1C2536]":""}/></button>
-          <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onCompare(p.id)}} className={`w-7 h-7 rounded-full grid place-items-center border shadow-sm transition ${compare.includes(p.id)?'bg-[#12161F] text-white border-[#12161F]':'bg-white/95 backdrop-blur border-[#E4DED2] text-[#6F685C] hover:text-[#12161F] hover:border-[#A9A296]'}`}><GitCompare size={11}/></button>
-        </div>
-        <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center">
-          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${p.stock>5?'bg-emerald-500 text-white': p.stock>0?'bg-amber-500 text-white':'bg-red-500 text-white'}`}>{p.stock>0? (p.stock>5?`${p.stock} sold`:`Only ${p.stock}`) :'Sold out'}</span>
-          <span className={`text-[10px] font-medium backdrop-blur border px-2 py-1 rounded-full ${p.condition==='Brand New' || p.condition==='New' ? 'bg-[#12161F] text-white border-[#12161F]' : p.condition==='Ex-UK' || p.condition==='Ex-Display' ? 'bg-[#F4F0E8] text-[#12161F] border-[#E4DED2]' : 'bg-[#1C2536] text-white border-[#1C2536]'}`}>{p.condition==='New'?'Brand New': p.condition==='Ex-Display'?'Ex-UK': p.condition}</span>
-        </div>
+        <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onWish(p.id)}} aria-label={`Save ${p.name}`} className={`absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full border bg-white/95 shadow-sm transition ${wishlist.includes(p.id)?'border-[#1C2536] text-[#1C2536]':'border-[#E4DED2] text-[#6F685C] hover:text-[#1C2536]'}`}><Heart size={13} className={wishlist.includes(p.id)?"fill-[#1C2536]":""}/></button>
       </Link>
-      <div className="p-4 flex flex-col flex-1">
-        <div className="text-[10px] font-medium tracking-wide text-[#6F685C]">{p.brand} • {p.category.toUpperCase()}</div>
-        <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="text-left font-medium text-[15.5px] leading-tight line-clamp-2 mt-1.5 hover:text-[#1C2536] text-[#12161F] min-h-[40px] block">{p.name}</Link>
-        <div className="text-xs text-[#12161F]/72 line-clamp-1 mt-1">{
-          p.category==='Printers' ? `${p.processor?.includes('Laser')?'Laser': p.processor?.includes('Inkjet')?'Inkjet':'Laser'} • ${p.graphics?.includes('Mono')? 'Monochrome' : p.graphics?.includes('Color')?'Colour':'Monochrome'} • ${p.storage?.includes('Multi')? 'Multifunction' : 'Multifunction'} • ${p.ram?.includes('WiFi')?'WiFi':'USB'}`
-          : p.category==='Photocopiers' ? `${p.processor?.includes('A3')?'A3':'A4'} • ${p.graphics?.includes('Color')?'Colour':'Mono'} • ${p.storage?.includes('Duplex')?'Duplex':'Multifunction'} • ${p.ram || '30ppm'}`
-          : p.category==='Components' ? `${p.storage?.split(' ')[0] || p.processor} • ${p.ram} • ${p.graphics} • ${p.storage?.includes('NVMe')?'NVMe':'SATA'}`
-          : p.category==='Accessories' ? `${p.category} • ${p.brand} • ${p.availability} • ${p.warranty_months}m warranty`
-          : p.category==='Networking' ? `${p.processor?.includes('WiFi')? 'WiFi 6' : p.processor} • ${p.storage || '1Gbps'} • ${p.graphics || 'Dual-band'} • ${p.ram}`
-          : `${p.processor} • ${p.ram} • ${p.storage}${p.graphics && p.graphics!=='Integrated' ? ` • ${p.graphics}` : ''}`
-        }</div>
-        <div className="flex items-center gap-1 mt-2">
-          <div className="flex">{Array.from({length:5}).map((_,i)=><Star key={i} size={10} className={i<Math.round(p.rating)?"fill-[#12161F] text-[#12161F]":"text-[#E4DED2]"}/>)}</div>
-          <span className="text-xs font-medium text-[#12161F]">{p.rating.toFixed(1)}</span>
-          <span className="text-xs text-[#6F685C]">• {p.availability}</span>
+      <div className="flex flex-1 flex-col border-t border-[#E4DED2]/70 p-2.5">
+        <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="line-clamp-2 min-h-[34px] text-[13px] font-semibold leading-snug text-[#12161F] hover:text-[#1C2536]">{p.name}</Link>
+        <div className="mt-1 truncate text-[11px] text-[#6F685C]">{p.brand} • {p.condition}</div>
+        <div className="mt-1 flex items-center gap-1 text-[10px] text-[#6F685C]">
+          <Star size={10} className={p.rating>=4?"fill-[#F8920E] text-[#F8920E]":"text-[#E4DED2]"} />
+          <span>{p.rating.toFixed(1)}</span>
+          <span className="text-[#E4DED2]">•</span>
+          <span className={p.stock>0?"text-emerald-700":"text-red-600"}>{p.stock>0?"In stock":"Sold out"}</span>
         </div>
-        <div className="mt-3 pt-3 border-t border-[#E4DED2]/60">
-          <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="font-black text-lg text-[#12161F]">{
-              (p as any).variants && (p as any).variants.length>1
-                ? `From ${formatKES(Math.min(...(p as any).variants.map((v:any)=>v.price)))}`
-                : formatKES(p.price)
-            }</span>
-            {(p as any).variants && (p as any).variants.length>1 && <span className="text-xs text-[#6F685C]">— configuration affects price</span>}
-            {discount>0 && !(p as any).variants && <span className="text-xs line-through text-[#6F685C]">{formatKES(p.original_price!)}</span>}
-            {discount>0 && !(p as any).variants && <span className="text-[10px] font-medium bg-[#1C2536] text-white px-1.5 py-0.5 rounded-full">Save {formatKES((p.original_price! - p.price))}</span>}
+        <div className="mt-auto pt-2">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[15px] font-black text-[#12161F]">{(p as any).variants?.length>1 ? `From ${formatKES(Math.min(...(p as any).variants.map((v:any)=>v.price)))}` : formatKES(p.price)}</span>
+            {discount>0 && !(p as any).variants && <span className="text-[10px] text-[#6F685C] line-through">{formatKES(p.original_price!)}</span>}
           </div>
-          <div className="text-xs text-[#12161F]/72 flex items-center gap-1.5 mt-1 flex-wrap">
-            <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>{p.warranty_months}m warranty</span>
-            <span className="text-[#E4DED2]">•</span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${p.stock>0?'bg-emerald-50 text-emerald-700':'bg-red-50 text-red-700'}`}>{p.stock>0? `${p.stock} in stock` : 'Out of stock'}</span>
-          </div>
+          <button onClick={()=>{ if((p as any).variants && (p as any).variants.length>0){ onView(p); } else { onAdd(p) } }} disabled={p.stock<=0 || p.availability==='Out of stock'} className={`mt-2 flex w-full items-center justify-center rounded-full py-1.5 text-[11px] font-bold transition ${p.stock<=0 || p.availability==='Out of stock' ? 'cursor-not-allowed bg-[#E4DED2] text-[#12161F]/60' : 'bg-[#F8920E] text-[#12161F] hover:bg-[#E07F05]'}`}>
+            <ShoppingCart size={12} className="mr-1" /> {(p as any).variants ? 'Configure' : 'Add to bag'}
+          </button>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-1.5">
-          <button onClick={()=>{ if((p as any).variants && (p as any).variants.length>0){ onView(p); } else { onAdd(p) } }} disabled={p.stock<=0 || p.availability==='Out of stock'} className={`col-span-2 rounded-full py-2 text-xs font-medium transition flex items-center justify-center gap-1.5 ${p.stock<=0 || p.availability==='Out of stock' ? 'bg-[#E4DED2] text-[#12161F]/65 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`}><ShoppingCart size={12}/> {p.stock<=0 || p.availability==='Out of stock' ? 'Out of stock' : (p as any).variants ? 'Configure' : 'Add to bag'}</button>
-          <button onClick={()=>onWhats(p)} aria-label={`Enquire about ${p.name} on WhatsApp`} className="bg-white border border-[#E4DED2] hover:border-[#A9A296] hover:bg-[#F4F0E8] text-[#1C2536] rounded-full py-2 flex items-center justify-center transition"><MessageCircle size={13}/></button>
-        </div>
-        <button onClick={()=>onQuote(p.id)} className={`mt-1.5 w-full rounded-full py-1.5 text-xs font-medium border flex items-center justify-center gap-1 transition ${quoteItems.includes(p.id)?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2] text-[#12161F]/88 hover:border-[#A9A296] hover:text-[#12161F] hover:bg-[#F4F0E8]'}`}>{quoteItems.includes(p.id)? <><Check size={11}/> In quote</> : <><ClipboardList size={11}/> Add to quote</>}</button>
       </div>
     </div>
   )
@@ -1743,9 +1637,6 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
 
 function CompareRow({label,value}:{label:string; value:string}){
   return <div className="flex justify-between border-b border-zinc-100 py-1.5"><span className="text-zinc-500">{label}</span><span className="font-bold text-zinc-900">{value}</span></div>
-}
-function Spec({label,value}:{label:string; value:string}){
-  return <div className="bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2"><div className="text-[10px] font-black tracking-widest text-zinc-500">{label.toUpperCase()}</div><div className="text-xs font-bold">{value}</div></div>
 }
 function CheckoutForm({onSubmit,total}:{onSubmit:(d:any)=>void; total:number}){
   const store = useStoreSettings()
@@ -1884,41 +1775,6 @@ function BrandMark({ name, slug }: { name: string; slug: string }){
 }
 
 // ROOT - AdminSystem is the production admin (MFA, RBAC, staff, audit).
-const HERO_SLIDES = [
-  { src: '/img/hero/slide-1.webp', w: 626, h: 352 },
-  { src: '/img/hero/slide-2.webp', w: 736, h: 414 },
-  { src: '/img/hero/slide-3.webp', w: 735, h: 475 },
-  { src: '/img/hero/slide-4.webp', w: 736, h: 414 },
-  { src: '/img/hero/slide-5.webp', w: 735, h: 413 },
-]
-
-/** Hero photo slideshow — 4 second switch, first image eager, the rest lazy. */
-function HeroSlideshow(){
-  const [index, setIndex] = useState(0)
-  useEffect(()=>{
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(()=> setIndex(i => (i + 1) % HERO_SLIDES.length), 4000)
-    return ()=> window.clearInterval(id)
-  }, [])
-  return (
-    <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#0B1220]">
-      {HERO_SLIDES.map((slide, i)=>(
-        <img
-          key={slide.src}
-          src={slide.src}
-          alt=""
-          width={slide.w}
-          height={slide.h}
-          loading={i===0 ? 'eager' : 'lazy'}
-          fetchPriority={i===0 ? 'high' : 'low'}
-          decoding="async"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${i===index ? 'opacity-100' : 'opacity-0'}`}
-        />
-      ))}
-    </div>
-  )
-}
-
 export default function App(){
   return (
     <StoreSettingsProvider>
@@ -1940,7 +1796,6 @@ export default function App(){
         <Route path="/admin" element={<span />} />
         <Route path="/admin/web-design-enquiries" element={<span />} />
       </Routes>
-      <PromoBanner />
       <ApkDownloadPopup />
     </BrowserRouter>
     </StoreSettingsProvider>

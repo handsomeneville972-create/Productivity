@@ -1,120 +1,132 @@
 import { useEffect, useState } from 'react'
-import { Download, X, Check } from 'lucide-react'
-import { isStandaloneMode } from '../lib/installPrompt'
+import { Check, Download, Smartphone, X } from 'lucide-react'
+import { isNativeApp } from '../lib/installPrompt'
 
-const DISMISSED_KEY = 'scorptec:apk-popup-dismissed'
 const ACK_KEY = 'scorptec:apk-popup-installed-ack'
+const SNOOZE_KEY = 'scorptec:apk-popup-snooze'
 
-function isAcknowledged() {
-  try { return localStorage.getItem(ACK_KEY) === '1' || localStorage.getItem(DISMISSED_KEY) === '1' } catch { return false }
+function stored(key: string, area: Storage) {
+  try { return area.getItem(key) === '1' } catch { return false }
+}
+
+function writeStored(key: string, area: Storage) {
+  try { area.setItem(key, '1') } catch { /* ignore */ }
 }
 
 export default function ApkDownloadPopup() {
   const [visible, setVisible] = useState(false)
-  const [os, setOs] = useState<'android' | 'other'>('other')
+  const [android] = useState(() => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || ''))
+  const [version, setVersion] = useState('')
 
   useEffect(() => {
     if (typeof navigator === 'undefined') return
-    setOs(/Android/i.test(navigator.userAgent || '') ? 'android' : 'other')
+    if (isNativeApp() || stored(ACK_KEY, localStorage) || stored(SNOOZE_KEY, sessionStorage)) return
 
-    if (isStandaloneMode() || isAcknowledged()) return
-
-    let activeSeconds = 0
-    let interactions = 0
+    let seconds = 0
+    let interacted = false
     let shown = false
-    let timer: number | null = null
 
     const maybeShow = () => {
-      if (shown) return
-      if (isAcknowledged() || isStandaloneMode()) return
-      const scrollDepth = (window.scrollY + window.innerHeight) / Math.max(1, document.documentElement.scrollHeight)
-      const engaged = scrollDepth >= 0.5 || interactions >= 3
-      if (activeSeconds >= 60 && engaged) {
+      if (shown || !interacted || document.visibilityState !== 'visible') return
+      if (seconds >= 60 && !isNativeApp() && !stored(ACK_KEY, localStorage)) {
         shown = true
         setVisible(true)
       }
     }
 
+    const arm = () => {
+      interacted = true
+      maybeShow()
+    }
     const tick = () => {
-      if (document.visibilityState === 'visible') {
-        activeSeconds += 1
-        maybeShow()
-      }
+      if (interacted && document.visibilityState === 'visible') seconds += 1
+      maybeShow()
     }
-    timer = window.setInterval(tick, 1000)
 
-    const onClick = (e: MouseEvent) => {
-      const t = e.target as HTMLElement | null
-      if (t && (t.closest('button') || t.closest('a'))) {
-        interactions += 1
-        maybeShow()
-      }
+    const timer = window.setInterval(tick, 1000)
+    window.addEventListener('pointerdown', arm, { passive: true })
+    window.addEventListener('keydown', arm)
+    window.addEventListener('scroll', arm, { passive: true })
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === ACK_KEY && event.newValue === '1') setVisible(false)
     }
-    const onScroll = () => maybeShow()
+    window.addEventListener('storage', onStorage)
 
-    window.addEventListener('click', onClick)
-    window.addEventListener('scroll', onScroll, { passive: true })
+    fetch('/downloads/version.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (data?.version) setVersion(String(data.version)) })
+      .catch(() => {})
 
     return () => {
-      if (timer) window.clearInterval(timer)
-      window.removeEventListener('click', onClick)
-      window.removeEventListener('scroll', onScroll)
+      window.clearInterval(timer)
+      window.removeEventListener('pointerdown', arm)
+      window.removeEventListener('keydown', arm)
+      window.removeEventListener('scroll', arm)
+      window.removeEventListener('storage', onStorage)
     }
   }, [])
 
-  if (!visible) return null
-  if (isStandaloneMode() || isAcknowledged()) return null
+  useEffect(() => {
+    if (!visible) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setVisible(false)
+        writeStored(SNOOZE_KEY, sessionStorage)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [visible])
 
-  const dismiss = () => {
+  if (!visible || isNativeApp()) return null
+
+  const snooze = () => {
     setVisible(false)
-    try { localStorage.setItem(DISMISSED_KEY, '1') } catch { /* ignore */ }
+    writeStored(SNOOZE_KEY, sessionStorage)
   }
   const ack = () => {
     setVisible(false)
-    try { localStorage.setItem(ACK_KEY, '1') } catch { /* ignore */ }
+    writeStored(ACK_KEY, localStorage)
   }
 
   return (
-    <div className="fixed inset-x-3 bottom-20 z-[65] sm:left-auto sm:right-5 sm:bottom-24 sm:w-[360px]">
-      <div className="rounded-2xl border border-[#E4DED2] bg-white p-4 shadow-2xl shadow-black/20">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[#0B1220]/55 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="apk-popup-title">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
         <div className="flex items-start gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#F8920E] text-[#12161F]">
-            <Download size={18} />
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#F8920E] text-[#12161F]">
+            <Smartphone size={20} />
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-sm font-black text-[#12161F]">
-              {os === 'android' ? 'Install the SCORPTEC app' : 'Get the SCORPTEC app'}
-            </div>
-            <p className="mt-0.5 text-xs text-[#5A6068] leading-snug">
-              {os === 'android'
-                ? 'Faster checkout, repair booking and order tracking on your phone. Download the Android APK.'
-                : 'Open this site on an Android phone to download the app, or install it as a web app.'}
+          <div className="min-w-0 flex-1">
+            <h2 id="apk-popup-title" className="text-base font-black text-[#12161F]">Install the SCORPTEC app</h2>
+            <p className="mt-1 text-sm leading-snug text-[#5A6068]">
+              {android
+                ? `Download the Android app${version ? ` (${version})` : ''} for faster checkout, repair booking and order tracking.`
+                : 'Open this shop on an Android phone to install the app. You can also save the APK and move it across.'}
             </p>
           </div>
-          <button onClick={dismiss} aria-label="Close" className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#5A6068] hover:bg-[#F4F0E8]">
-            <X size={14} />
+          <button type="button" onClick={snooze} aria-label="Not now" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#5A6068] hover:bg-[#F4F0E8]">
+            <X size={16} />
           </button>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {os === 'android' && (
-            <a
-              href="/downloads/app-release.apk"
-              download
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F8920E] px-4 py-2 text-xs font-bold text-[#12161F] hover:bg-[#E07F05] transition"
-            >
-              <Download size={13} /> Download APK
-            </a>
-          )}
-          <button
-            onClick={ack}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E4DED2] bg-white px-4 py-2 text-xs font-semibold text-[#12161F] hover:border-[#A9A296] transition"
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <a
+            href="/downloads/app-release.apk"
+            download
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F8920E] px-4 py-2.5 text-sm font-bold text-[#12161F] hover:bg-[#E07F05]"
           >
-            <Check size={13} /> Already downloaded
-          </button>
-          <button onClick={dismiss} className="text-xs font-medium text-[#5A6068] hover:text-[#12161F] ml-auto">
-            Not now
+            <Download size={15} /> Download APK
+          </a>
+          <button
+            type="button"
+            onClick={ack}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#E4DED2] bg-white px-4 py-2.5 text-sm font-semibold text-[#12161F] hover:border-[#A9A296]"
+          >
+            <Check size={15} /> Already downloaded
           </button>
         </div>
+        <button type="button" onClick={snooze} className="mt-3 w-full text-center text-xs font-medium text-[#5A6068] hover:text-[#12161F]">
+          Not now
+        </button>
       </div>
     </div>
   )

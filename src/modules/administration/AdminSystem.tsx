@@ -786,8 +786,8 @@ const FEE_CITIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Defaul
 function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:()=>void }){
   const [form, setForm] = useState<any>(null)
   const [logoPreview, setLogoPreview] = useState('')
-  const [promo, setPromo] = useState<any>({ title: '', subtitle: '', badge: '', link: '', image: '', active: false, endDate: '' })
-  const [promoPreview, setPromoPreview] = useState('')
+  const blankSlide = () => ({ title: '', subtitle: '', badge: '', discount: '', image: '', link: '#marketplace', endDate: '' })
+  const [promo, setPromo] = useState<any>({ active: true, slides: [blankSlide()] })
   const [draftRestored, setDraftRestored] = useState(false)
   const draftBaseline = useRef('')
   const [saving, setSaving] = useState(false)
@@ -801,8 +801,19 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
     const promoRow = (data || []).find((r: any) => r.key === 'promo_banner')
     if (promoRow?.value && typeof promoRow.value === 'object') {
       const v = promoRow.value
-      setPromo({ title: v.title || '', subtitle: v.subtitle || '', badge: v.badge || '', link: v.link || '', image: v.image || '', active: !!v.active, endDate: v.endDate || '' })
-      setPromoPreview(v.image || '')
+      const source = Array.isArray(v.slides) && v.slides.length
+        ? v.slides
+        : (v.title || v.image ? [v] : [])
+      const slides = source.slice(0, 6).map((s: any) => ({
+        title: s.title || '',
+        subtitle: s.subtitle || '',
+        badge: s.badge || '',
+        discount: s.discount || '',
+        image: s.image || '',
+        link: s.link || '#marketplace',
+        endDate: s.endDate || '',
+      }))
+      setPromo({ active: v.active !== false, slides: slides.length ? slides : [blankSlide()] })
     }
     const loadedForm:any = {
       store_name: parsed.name,
@@ -858,13 +869,16 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
       delivery_fee: fees,
       logo_url: { url: String(form.logo_url || '').trim() },
       promo_banner: {
-        title: String(promo.title || '').trim(),
-        subtitle: String(promo.subtitle || '').trim(),
-        badge: String(promo.badge || '').trim(),
-        link: String(promo.link || '').trim(),
-        image: String(promo.image || '').trim(),
         active: !!promo.active,
-        endDate: String(promo.endDate || '').trim(),
+        slides: (promo.slides || []).slice(0, 6).map((s: any) => ({
+          title: String(s.title || '').trim(),
+          subtitle: String(s.subtitle || '').trim(),
+          badge: String(s.badge || '').trim(),
+          discount: String(s.discount || '').trim(),
+          link: String(s.link || '').trim(),
+          image: String(s.image || '').trim(),
+          endDate: String(s.endDate || '').trim(),
+        })),
       },
     }
     try {
@@ -928,20 +942,39 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
       </div>
 
       <div className="bg-white rounded-2xl border border-zinc-200 p-4">
-        <h3 className="font-black text-sm">Promo / Holiday banner</h3>
-        <p className="text-xs text-zinc-500 mt-1">Shown as the fixed bottom banner on the shop. Use it for holiday deals, discounts and campaigns.</p>
-        <div className="mt-3 grid md:grid-cols-2 gap-3">
-          <label className="text-xs font-bold text-zinc-600">Title<input value={promo.title || ''} onChange={e=> setPromo((p:any)=> ({ ...p, title: e.target.value }))} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="Holiday deals now on" /></label>
-          <label className="text-xs font-bold text-zinc-600">Badge<input value={promo.badge || ''} onChange={e=> setPromo((p:any)=> ({ ...p, badge: e.target.value }))} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="HOLIDAY DEAL" /></label>
-          <label className="text-xs font-bold text-zinc-600 md:col-span-2">Subtitle<textarea value={promo.subtitle || ''} onChange={e=> setPromo((p:any)=> ({ ...p, subtitle: e.target.value }))} disabled={!canWrite} rows={2} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="Up to 20% off selected laptops and accessories." /></label>
-          <label className="text-xs font-bold text-zinc-600">Link (URL)<input value={promo.link || ''} onChange={e=> setPromo((p:any)=> ({ ...p, link: e.target.value }))} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="/shop" /></label>
-          <label className="text-xs font-bold text-zinc-600">Ends (date, optional)<input type="date" value={promo.endDate || ''} onChange={e=> setPromo((p:any)=> ({ ...p, endDate: e.target.value }))} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" /></label>
-          <div className="md:col-span-2">
-            <ImageField label="Banner image (optional)" value={promo.image || ''} onChange={url=>{ setPromo((p:any)=> ({ ...p, image: url })); setPromoPreview(url) }} />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="font-black text-sm">Holiday deals banner</h3>
+            <p className="text-xs text-zinc-500 mt-1">These slides replace the homepage banner. The first slide is the large deal. The next two sit beside it on a wide screen. Up to 6 deals.</p>
           </div>
-          <label className="flex items-center gap-2 text-xs font-bold text-zinc-600 md:col-span-2"><input type="checkbox" checked={!!promo.active} onChange={e=> setPromo((p:any)=> ({ ...p, active: e.target.checked }))} disabled={!canWrite} /> Show this banner on the shop</label>
+          <button type="button" disabled={!canWrite || (promo.slides || []).length >= 6} onClick={()=> setPromo((p:any)=> ({ ...p, slides: [...(p.slides || []), blankSlide()] }))} className="border border-zinc-200 bg-white px-3 py-2 rounded-full text-xs font-bold disabled:opacity-40">Add deal</button>
         </div>
-        {promoPreview && <div className="mt-2 text-[11px] text-zinc-500">Image preview shown in banner.</div>}
+        <label className="mt-3 flex items-center gap-2 text-xs font-bold text-zinc-600"><input type="checkbox" checked={!!promo.active} onChange={e=> setPromo((p:any)=> ({ ...p, active: e.target.checked }))} disabled={!canWrite} /> Show these deals on the shop</label>
+        <div className="mt-3 space-y-3">
+          {(promo.slides || []).map((slide: any, i: number) => (
+            <div key={i} className="rounded-2xl border border-zinc-200 p-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-black text-zinc-500">Deal {i + 1}</span>
+                <div className="ml-auto flex items-center gap-1">
+                  <button type="button" disabled={!canWrite || i === 0} onClick={()=> setPromo((p:any)=> { const slides = [...p.slides]; const [row] = slides.splice(i, 1); slides.splice(i - 1, 0, row); return { ...p, slides } })} className="border border-zinc-200 rounded-full px-2.5 py-1 text-[11px] font-bold disabled:opacity-40">Up</button>
+                  <button type="button" disabled={!canWrite || i === (promo.slides.length - 1)} onClick={()=> setPromo((p:any)=> { const slides = [...p.slides]; const [row] = slides.splice(i, 1); slides.splice(i + 1, 0, row); return { ...p, slides } })} className="border border-zinc-200 rounded-full px-2.5 py-1 text-[11px] font-bold disabled:opacity-40">Down</button>
+                  <button type="button" disabled={!canWrite || (promo.slides || []).length <= 1} onClick={()=> setPromo((p:any)=> ({ ...p, slides: p.slides.filter((_: any, n: number)=> n !== i) }))} className="border border-red-200 text-red-700 rounded-full px-2.5 py-1 text-[11px] font-bold disabled:opacity-40">Remove</button>
+                </div>
+              </div>
+              <div className="mt-3 grid md:grid-cols-2 gap-3">
+                <label className="text-xs font-bold text-zinc-600">Title<input value={slide.title || ''} onChange={e=> setPromo((p:any)=> { const slides = p.slides.map((s: any, n: number)=> n === i ? { ...s, title: e.target.value } : s); return { ...p, slides } })} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="Holiday deals" /></label>
+                <label className="text-xs font-bold text-zinc-600">Discount<input value={slide.discount || ''} onChange={e=> setPromo((p:any)=> { const slides = p.slides.map((s: any, n: number)=> n === i ? { ...s, discount: e.target.value } : s); return { ...p, slides } })} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="Up to 20% off" /></label>
+                <label className="text-xs font-bold text-zinc-600">Badge<input value={slide.badge || ''} onChange={e=> setPromo((p:any)=> { const slides = p.slides.map((s: any, n: number)=> n === i ? { ...s, badge: e.target.value } : s); return { ...p, slides } })} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="Christmas" /></label>
+                <label className="text-xs font-bold text-zinc-600">Ends (optional)<input type="date" value={slide.endDate || ''} onChange={e=> setPromo((p:any)=> { const slides = p.slides.map((s: any, n: number)=> n === i ? { ...s, endDate: e.target.value } : s); return { ...p, slides } })} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" /></label>
+                <label className="text-xs font-bold text-zinc-600 md:col-span-2">Short line<textarea value={slide.subtitle || ''} onChange={e=> setPromo((p:any)=> { const slides = p.slides.map((s: any, n: number)=> n === i ? { ...s, subtitle: e.target.value } : s); return { ...p, slides } })} disabled={!canWrite} rows={2} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="Checked laptops, priced in KES." /></label>
+                <label className="text-xs font-bold text-zinc-600 md:col-span-2">Link<input value={slide.link || ''} onChange={e=> setPromo((p:any)=> { const slides = p.slides.map((s: any, n: number)=> n === i ? { ...s, link: e.target.value } : s); return { ...p, slides } })} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="#marketplace or /shop" /></label>
+                <div className="md:col-span-2">
+                  <ImageField label="Deal image" value={slide.image || ''} onChange={url=> setPromo((p:any)=> { const slides = p.slides.map((s: any, n: number)=> n === i ? { ...s, image: url } : s); return { ...p, slides } })} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {err && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{err}</div>}
