@@ -20,25 +20,6 @@ function openDeal(link: string) {
   window.open(href, '_blank', 'noopener,noreferrer')
 }
 
-function DealFace({ slide, tall }: { slide: DealSlide; tall?: boolean }) {
-  return (
-    <div className={`relative overflow-hidden rounded-xl bg-[#12161F] text-left ${tall ? 'h-[168px] sm:h-[220px] lg:h-[280px]' : 'h-[120px] lg:h-[136px]'}`}>
-      {slide.image && (
-        <img src={slide.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0B1220]/82 via-[#0B1220]/40 to-[#0B1220]/10" />
-      <div className="relative flex h-full max-w-[480px] flex-col justify-end p-4 sm:p-5">
-        {slide.badge && (
-          <span className="mb-1.5 w-fit rounded-full bg-[#F8920E] px-2.5 py-0.5 text-[11px] font-bold text-[#12161F]">{slide.badge}</span>
-        )}
-        <div className={`font-black leading-tight text-white ${tall ? 'text-xl sm:text-3xl' : 'text-base'}`}>{slide.title}</div>
-        {slide.discount && <div className="mt-1 text-sm font-bold text-[#F8920E]">{slide.discount}</div>}
-        {tall && slide.subtitle && <p className="mt-1 line-clamp-2 text-xs text-white/80 sm:text-sm">{slide.subtitle}</p>}
-      </div>
-    </div>
-  )
-}
-
 function Snowfall() {
   const [reduced, setReduced] = useState(false)
   useEffect(() => {
@@ -50,14 +31,14 @@ function Snowfall() {
   }, [])
   const flakes = useMemo(
     () =>
-      Array.from({ length: 26 }, (_, i) => {
+      Array.from({ length: 34 }, (_, i) => {
         const r = (n: number) => {
           const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453
           return x - Math.floor(x)
         }
         return {
           left: r(1) * 100,
-          size: 2 + r(2) * 3,
+          size: 2 + r(2) * 3.5,
           duration: 7 + r(3) * 8,
           delay: -r(4) * 15,
           drift: (r(5) - 0.5) * 90,
@@ -91,6 +72,7 @@ function Snowfall() {
 export default function HolidayHero() {
   const [slides, setSlides] = useState<DealSlide[]>(DEFAULT_DEALS)
   const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -109,67 +91,99 @@ export default function HolidayHero() {
   }, [])
 
   useEffect(() => {
-    if (slides.length < 2) return
+    if (slides.length < 2 || paused) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 5000)
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 6000)
     return () => window.clearInterval(id)
-  }, [slides.length])
+  }, [slides.length, paused])
 
   const main = slides[index % slides.length]
-  const sideA = slides.length > 1 ? slides[(index + 1) % slides.length] : null
-  const sideB = slides.length > 2 ? slides[(index + 2) % slides.length] : null
-
   const step = (dir: number) => setIndex((i) => (i + dir + slides.length) % slides.length)
 
   return (
-    <section className="relative overflow-hidden bg-[#F7F5F1]" aria-label="Holiday deals">
-      <Snowflake size={30} className="holiday-float pointer-events-none absolute -left-2 top-2 hidden text-[#F8920E]/50 sm:block" aria-hidden="true" />
-      <Gift size={26} className="holiday-float-slow pointer-events-none absolute right-3 top-1 hidden text-[#1C2536]/40 sm:block" aria-hidden="true" />
-      <TreePine size={30} className="holiday-float pointer-events-none absolute -right-2 bottom-1 hidden text-[#1C2536]/40 sm:block" aria-hidden="true" />
+    <section
+      className="relative overflow-hidden bg-[#0B1220]"
+      aria-label="Holiday deals"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <Snowflake size={30} className="holiday-float pointer-events-none absolute left-3 top-3 z-20 hidden text-white/25 sm:block" aria-hidden="true" />
+      <Gift size={26} className="holiday-float-slow pointer-events-none absolute right-4 top-2 z-20 hidden text-white/20 sm:block" aria-hidden="true" />
+      <TreePine size={30} className="holiday-float pointer-events-none absolute bottom-3 right-6 z-20 hidden text-white/20 sm:block" aria-hidden="true" />
+
       <div className="relative mx-auto max-w-[1440px] px-3 py-3 lg:px-6">
-        <div className={`relative grid gap-2 ${sideA ? 'lg:grid-cols-[1.7fr_0.75fr]' : ''}`}>
+        <div
+          key={index}
+          className="deal-fade relative h-[300px] overflow-hidden rounded-xl bg-[#12161F] sm:h-[380px] lg:h-[440px]"
+          role="button"
+          tabIndex={0}
+          aria-label={main.title || 'Holiday deal'}
+          onClick={() => openDeal(main.link)}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDeal(main.link) } }}
+        >
+          {main.image && (
+            <img src={main.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/90 via-[#0B1220]/35 to-[#0B1220]/5" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1220]/60 via-transparent to-transparent" />
+
           <Snowfall />
-          <div className="relative">
-            <button type="button" onClick={() => openDeal(main.link)} className="block w-full text-left" aria-label={main.title || 'Holiday deal'}>
-              <DealFace slide={main} tall />
-            </button>
-            {slides.length > 1 && (
-              <>
-                <button type="button" aria-label="Previous deal" onClick={() => step(-1)} className="absolute left-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[#12161F] shadow-sm hover:bg-white">
-                  <ChevronLeft size={16} />
-                </button>
-                <button type="button" aria-label="Next deal" onClick={() => step(1)} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[#12161F] shadow-sm hover:bg-white">
-                  <ChevronRight size={16} />
-                </button>
-              </>
+
+          {/* Headline block — bottom-left, Amazon-style */}
+          <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-start gap-2 p-5 sm:p-8 lg:p-10">
+            {main.badge && (
+              <span className="rounded-full bg-[#F8920E] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#12161F]">{main.badge}</span>
+            )}
+            <h2 className="max-w-[560px] text-2xl font-black leading-[1.05] text-white sm:text-4xl lg:text-5xl">{main.title}</h2>
+            {main.subtitle && (
+              <p className="line-clamp-2 max-w-[520px] text-xs text-white/85 sm:text-base">{main.subtitle}</p>
+            )}
+            <span className="mt-1 inline-flex items-center gap-2 rounded-full bg-[#F8920E] px-5 py-2.5 text-sm font-bold text-[#12161F] shadow-lg transition hover:bg-[#E07F05]">
+              Shop now
+              <ChevronRight size={16} />
+            </span>
+            {main.discount && (
+              <span className="text-sm font-bold text-[#F8920E]">{main.discount}</span>
             )}
           </div>
-          {sideA && (
-            <div className="hidden gap-2 lg:grid">
-              <button type="button" onClick={() => openDeal(sideA.link)} className="block w-full text-left" aria-label={sideA.title || 'Deal'}>
-                <DealFace slide={sideA} />
+
+          {/* Side arrows */}
+          {slides.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous deal"
+                onClick={(e) => { e.stopPropagation(); step(-1) }}
+                className="absolute left-3 top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[#12161F] shadow-md transition hover:bg-white"
+              >
+                <ChevronLeft size={18} />
               </button>
-              {sideB && (
-                <button type="button" onClick={() => openDeal(sideB.link)} className="block w-full text-left" aria-label={sideB.title || 'Deal'}>
-                  <DealFace slide={sideB} />
-                </button>
-              )}
+              <button
+                type="button"
+                aria-label="Next deal"
+                onClick={(e) => { e.stopPropagation(); step(1) }}
+                className="absolute right-3 top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[#12161F] shadow-md transition hover:bg-white"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </>
+          )}
+
+          {/* Progress dots — bottom center */}
+          {slides.length > 1 && (
+            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
+              {slides.map((slide, i) => (
+                <button
+                  key={`${slide.title}-${i}`}
+                  type="button"
+                  aria-label={`Show deal ${i + 1}`}
+                  onClick={(e) => { e.stopPropagation(); setIndex(i) }}
+                  className={`h-1.5 rounded-full transition-all ${i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'}`}
+                />
+              ))}
             </div>
           )}
         </div>
-        {slides.length > 1 && (
-          <div className="mt-2 flex items-center justify-center gap-1.5">
-            {slides.map((slide, i) => (
-              <button
-                key={`${slide.title}-${i}`}
-                type="button"
-                aria-label={`Show deal ${i + 1}`}
-                onClick={() => setIndex(i)}
-                className={`h-1.5 rounded-full transition ${i === index ? 'w-5 bg-[#F8920E]' : 'w-1.5 bg-[#12161F]/25'}`}
-              />
-            ))}
-          </div>
-        )}
       </div>
     </section>
   )
