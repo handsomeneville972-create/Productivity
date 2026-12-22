@@ -20,6 +20,8 @@ import UpgradeGuidance from './components/UpgradeGuidance'
 import MoreFromScorptec from './components/MoreFromScorptec'
 import InstallAppCTA from './components/InstallAppCTA'
 import AndroidDownload from './components/AndroidDownload'
+import PromoBanner from './components/PromoBanner'
+import ApkDownloadPopup from './components/ApkDownloadPopup'
 import Checkout from './pages/Checkout'
 import WebDesign from './pages/WebDesign'
 import WebDesignRequest from './pages/WebDesignRequest'
@@ -644,22 +646,6 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
               <h2 className="text-[24px] lg:text-[28px] font-black tracking-[-0.02em] text-[#12161F]">Shop computers &amp; technology</h2>
-              <p className="text-sm text-[#12161F]/80 mt-1">Explore reliable technology for work, business and everyday life.</p>
-              {/* Category description — from actual catalogue data */}
-              {(() => {
-                const catDesc: Record<string,string> = {
-                  "Computers & Systems": "Laptops, desktops, all-in-ones, workstations and mini PCs — checked and ready to work.",
-                  "PC Components & Parts": "Build or upgrade — processors, motherboards, memory, graphics, power supplies, cases and cooling.",
-                  "Storage Devices": "Internal and external SSDs and hard drives, flash drives and memory cards.",
-                  "Monitors & Peripherals": "Monitors, keyboards, mice, webcams, headsets and projectors.",
-                  "Cables & Accessories": "Video and USB cables, hubs, docks, bags, stands, UPS units and cleaning kits.",
-                  "Networking": "Wi-Fi routers, modems, switches, access points, Ethernet cables and network cards.",
-                  "Printers & Office Equipment": "Printers, scanners, ink, toner, paper and office supplies.",
-                  "Software & Mobile Tech": "Software, antivirus, phones, tablets, power banks and gaming gear."
-                };
-                const desc = initialCategory && initialCategory!=="All" ? catDesc[initialCategory] : selectedCat!=="All" ? catDesc[selectedCat] : "Browse the full catalogue — every price and stock level is live.";
-                return desc ? <p className="text-xs text-[#12161F]/72 mt-1 max-w-xl">{desc}</p> : null
-              })()}
             </div>
             <div className="flex items-center gap-2">
               <div className="hidden md:flex items-center gap-1 bg-white rounded-full p-1 border border-[#E4DED2]">
@@ -669,28 +655,10 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
               <span className="hidden lg:inline-flex px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F]/88">{displayProducts.length} products</span>
             </div>
           </div>
-          {/* Relevant collection navigation — subcategory */}
-          {(initialCategory && initialCategory!=="All" || selectedCat!=="All") && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {(initialCategory==='Computers & Systems' || selectedCat==='Computers & Systems') && availableBrands.filter(b=> ["HP","Dell","Lenovo","Asus","Apple"].includes(b)).map(b=> (
-                <button key={b} onClick={()=>{ setFBrands([b]); setSelectedCat('Computers & Systems'); setSelectedSubs([]); window.scrollTo({top: document.getElementById('marketplace')!.offsetTop - 100, behavior:'smooth'}) }} className="px-3 py-1.5 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F] hover:border-[#A9A296] hover:bg-[#F4F0E8]">{b}</button>
-              ))}
-              {(initialCategory==='Printers & Office Equipment' || selectedCat==='Printers & Office Equipment') && ["Laser","Inkjet","Multifunction"].map(s=> (
-                <button key={s} onClick={()=>{ setSearch(s); setSelectedCat('Printers & Office Equipment'); setSelectedSubs([]) }} className="px-3 py-1.5 rounded-full bg-white border border-[#E4DED2] text-xs text-[#12161F] hover:border-[#A9A296]">{s}</button>
-              ))}
-            </div>
-          )}
-          {/* Relevant collection navigation — show collections for this category */}
-          {collections.filter(c=> c.is_active && (collectionMap[c.id]?.some((p:any)=> initialCategory ? p.category===initialCategory : selectedCat==="All" || p.category===selectedCat))).length>0 && (
-            <div className="mt-3 flex gap-2 overflow-auto scrollbar-none pb-1">
-              {collections.filter(c=> c.is_active && collectionMap[c.id]?.length>0 && (initialCategory ? collectionMap[c.id]?.some((p:any)=> p.category===initialCategory) : true)).slice(0,6).map(col=> (
-                <button key={col.id} onClick={()=>{ const el=document.getElementById(`col-${col.id}`); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}) }} className="whitespace-nowrap px-3 py-1.5 rounded-full bg-[#F4F0E8] border border-[#E4DED2] text-xs text-[#12161F] hover:border-[#A9A296]">{col.name}</button>
-              ))}
-            </div>
-          )}
+
           {/* Catalogue controls: count, sorting, active filter chips */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[#12161F]/80"><span className="font-semibold text-[#12161F]">{displayProducts.length}</span> available • {products.filter(p=>p.stock>0).length} in stock • Live inventory</span>
+            <span className="text-xs text-[#12161F]/80"><span className="font-semibold text-[#12161F]">{displayProducts.length}</span> products</span>
             <div className="ml-auto flex items-center gap-2">
               <span className="text-xs text-[#12161F]/80 hidden sm:inline">Sort:</span>
               <select value={sortBy} onChange={e=>setSortBy(e.target.value)} className="bg-white border border-[#E4DED2] rounded-full px-3 py-1.5 text-xs font-medium text-[#12161F] outline-none">
@@ -1710,8 +1678,8 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
   return (
     <div className="group bg-white rounded-2xl border border-[#E4DED2] overflow-hidden hover:border-[#A9A296] hover:shadow-sm transition flex flex-col">
       <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="relative block bg-[#F4F0E8] p-3 w-full text-left">
-        <div className="aspect-[4/3] rounded-xl overflow-hidden bg-white border border-[#E4DED2] p-2 flex items-center justify-center relative group/image">
-          <img src={p.image} alt={p.name} loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw" onError={e=>{ (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80' }} className={`w-full h-full object-contain transition duration-300 motion-reduce:transition-none ${(p as any).secondary_image || (p as any).images?.[1] ? 'group-hover/image:opacity-0' : 'group-hover:scale-[1.03]'}`} style={{aspectRatio:'4/3'}} />
+        <div className="aspect-square rounded-xl overflow-hidden bg-white border border-[#E4DED2] p-2 flex items-center justify-center relative group/image">
+          <img src={p.image} alt={p.name} loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw" onError={e=>{ (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80' }} className={`w-full h-full object-contain transition duration-300 motion-reduce:transition-none ${(p as any).secondary_image || (p as any).images?.[1] ? 'group-hover/image:opacity-0' : 'group-hover:scale-[1.03]'}`} style={{aspectRatio:'1/1'}} />
           {((p as any).secondary_image || (p as any).images?.[1]) && (
             <img src={(p as any).secondary_image || (p as any).images?.[1]} alt="" loading="lazy" className="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] object-contain opacity-0 group-hover/image:opacity-100 transition duration-300" onError={e=> (e.target as HTMLImageElement).style.display='none'} />
           )}
@@ -1726,7 +1694,7 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
           <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onCompare(p.id)}} className={`w-7 h-7 rounded-full grid place-items-center border shadow-sm transition ${compare.includes(p.id)?'bg-[#12161F] text-white border-[#12161F]':'bg-white/95 backdrop-blur border-[#E4DED2] text-[#6F685C] hover:text-[#12161F] hover:border-[#A9A296]'}`}><GitCompare size={11}/></button>
         </div>
         <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center">
-          <span className={`text-[10px] font-medium px-2 py-1 rounded-full border backdrop-blur bg-white/95 ${p.stock>5?'text-[#12161F] border-[#E4DED2]': p.stock>0?'text-amber-700 border-amber-200 bg-amber-50/95':'text-red-700 border-red-200 bg-red-50/95'}`}>{p.stock>0? (p.stock>5?`${p.stock} in stock`:`Only ${p.stock} left`) :'Out of stock'}</span>
+          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${p.stock>5?'bg-emerald-500 text-white': p.stock>0?'bg-amber-500 text-white':'bg-red-500 text-white'}`}>{p.stock>0? (p.stock>5?`${p.stock} sold`:`Only ${p.stock}`) :'Sold out'}</span>
           <span className={`text-[10px] font-medium backdrop-blur border px-2 py-1 rounded-full ${p.condition==='Brand New' || p.condition==='New' ? 'bg-[#12161F] text-white border-[#12161F]' : p.condition==='Ex-UK' || p.condition==='Ex-Display' ? 'bg-[#F4F0E8] text-[#12161F] border-[#E4DED2]' : 'bg-[#1C2536] text-white border-[#1C2536]'}`}>{p.condition==='New'?'Brand New': p.condition==='Ex-Display'?'Ex-UK': p.condition}</span>
         </div>
       </Link>
@@ -1748,7 +1716,7 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
         </div>
         <div className="mt-3 pt-3 border-t border-[#E4DED2]/60">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="font-semibold text-sm text-[#12161F]">{
+            <span className="font-black text-lg text-[#12161F]">{
               (p as any).variants && (p as any).variants.length>1
                 ? `From ${formatKES(Math.min(...(p as any).variants.map((v:any)=>v.price)))}`
                 : formatKES(p.price)
@@ -1760,8 +1728,7 @@ function ProductCard({p,view,priority,wishlist,compare,quoteItems,onWish,onCompa
           <div className="text-xs text-[#12161F]/72 flex items-center gap-1.5 mt-1 flex-wrap">
             <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>{p.warranty_months}m warranty</span>
             <span className="text-[#E4DED2]">•</span>
-            <span className="font-mono text-[11px]">{(p as any).sku || `SCP-${String(p.id).padStart(5,'0')}`}</span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${p.stock>0?'bg-emerald-50 text-emerald-700 border-emerald-200':'bg-red-50 text-red-700 border-red-200'}`}>{p.stock>0? `${p.stock} in stock` : 'Out of stock'}</span>
+            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${p.stock>0?'bg-emerald-50 text-emerald-700':'bg-red-50 text-red-700'}`}>{p.stock>0? `${p.stock} in stock` : 'Out of stock'}</span>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-1.5">
@@ -1973,7 +1940,8 @@ export default function App(){
         <Route path="/admin" element={<span />} />
         <Route path="/admin/web-design-enquiries" element={<span />} />
       </Routes>
-      <InstallAppCTA variant="banner" />
+      <PromoBanner />
+      <ApkDownloadPopup />
     </BrowserRouter>
     </StoreSettingsProvider>
   )

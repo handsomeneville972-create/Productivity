@@ -786,6 +786,8 @@ const FEE_CITIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Defaul
 function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:()=>void }){
   const [form, setForm] = useState<any>(null)
   const [logoPreview, setLogoPreview] = useState('')
+  const [promo, setPromo] = useState<any>({ title: '', subtitle: '', badge: '', link: '', image: '', active: false, endDate: '' })
+  const [promoPreview, setPromoPreview] = useState('')
   const [draftRestored, setDraftRestored] = useState(false)
   const draftBaseline = useRef('')
   const [saving, setSaving] = useState(false)
@@ -796,6 +798,12 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
     const { data, error } = await supabase.from('site_settings').select('key,value')
     if (error || !data) { setErr(error?.message || 'Could not load store settings'); return }
     const parsed = settingsFromRows(data as any)
+    const promoRow = (data || []).find((r: any) => r.key === 'promo_banner')
+    if (promoRow?.value && typeof promoRow.value === 'object') {
+      const v = promoRow.value
+      setPromo({ title: v.title || '', subtitle: v.subtitle || '', badge: v.badge || '', link: v.link || '', image: v.image || '', active: !!v.active, endDate: v.endDate || '' })
+      setPromoPreview(v.image || '')
+    }
     const loadedForm:any = {
       store_name: parsed.name,
       email: parsed.email,
@@ -849,6 +857,15 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
       currency: { code: String(form.currencyCode || 'KES').trim().toUpperCase(), symbol: String(form.currencySymbol || 'KSh').trim() },
       delivery_fee: fees,
       logo_url: { url: String(form.logo_url || '').trim() },
+      promo_banner: {
+        title: String(promo.title || '').trim(),
+        subtitle: String(promo.subtitle || '').trim(),
+        badge: String(promo.badge || '').trim(),
+        link: String(promo.link || '').trim(),
+        image: String(promo.image || '').trim(),
+        active: !!promo.active,
+        endDate: String(promo.endDate || '').trim(),
+      },
     }
     try {
       const r = await fetch('/api/sitesettings', {
@@ -908,6 +925,23 @@ function StoreSettingsManager({ canWrite, onSaved }:{ canWrite:boolean; onSaved:
             </label>
           ))}
         </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-zinc-200 p-4">
+        <h3 className="font-black text-sm">Promo / Holiday banner</h3>
+        <p className="text-xs text-zinc-500 mt-1">Shown as the fixed bottom banner on the shop. Use it for holiday deals, discounts and campaigns.</p>
+        <div className="mt-3 grid md:grid-cols-2 gap-3">
+          <label className="text-xs font-bold text-zinc-600">Title<input value={promo.title || ''} onChange={e=> setPromo((p:any)=> ({ ...p, title: e.target.value }))} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="Holiday deals now on" /></label>
+          <label className="text-xs font-bold text-zinc-600">Badge<input value={promo.badge || ''} onChange={e=> setPromo((p:any)=> ({ ...p, badge: e.target.value }))} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="HOLIDAY DEAL" /></label>
+          <label className="text-xs font-bold text-zinc-600 md:col-span-2">Subtitle<textarea value={promo.subtitle || ''} onChange={e=> setPromo((p:any)=> ({ ...p, subtitle: e.target.value }))} disabled={!canWrite} rows={2} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="Up to 20% off selected laptops and accessories." /></label>
+          <label className="text-xs font-bold text-zinc-600">Link (URL)<input value={promo.link || ''} onChange={e=> setPromo((p:any)=> ({ ...p, link: e.target.value }))} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" placeholder="/shop" /></label>
+          <label className="text-xs font-bold text-zinc-600">Ends (date, optional)<input type="date" value={promo.endDate || ''} onChange={e=> setPromo((p:any)=> ({ ...p, endDate: e.target.value }))} disabled={!canWrite} className="mt-1 w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm font-normal disabled:bg-zinc-50" /></label>
+          <div className="md:col-span-2">
+            <ImageField label="Banner image (optional)" value={promo.image || ''} onChange={url=>{ setPromo((p:any)=> ({ ...p, image: url })); setPromoPreview(url) }} />
+          </div>
+          <label className="flex items-center gap-2 text-xs font-bold text-zinc-600 md:col-span-2"><input type="checkbox" checked={!!promo.active} onChange={e=> setPromo((p:any)=> ({ ...p, active: e.target.checked }))} disabled={!canWrite} /> Show this banner on the shop</label>
+        </div>
+        {promoPreview && <div className="mt-2 text-[11px] text-zinc-500">Image preview shown in banner.</div>}
       </div>
 
       {err && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{err}</div>}

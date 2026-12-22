@@ -13,6 +13,7 @@ const ALLOWED_KEYS = new Set([
   'site_url',
   'delivery_fee',
   'logo_url',
+  'promo_banner',
 ]);
 
 const FEE_CITIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Default'];
@@ -78,6 +79,16 @@ function validateSetting(key, value) {
       const url = cleanString(v.url || v.logo_url || v.logo, 600);
       if (url && !/^(https?:\/\/|\/)/i.test(url)) return 'Logo must be an image link or an uploaded file';
       return { url };
+    }
+    case 'promo_banner': {
+      const title = cleanString(v.title, 80);
+      const subtitle = cleanString(v.subtitle, 200);
+      const badge = cleanString(v.badge, 40);
+      const link = cleanString(v.link, 300);
+      const image = cleanString(v.image, 600);
+      const active = v.active === true || v.active === 'true';
+      const endDate = cleanString(v.endDate, 40);
+      return { title, subtitle, badge, link, image, active, endDate };
     }
     default:
       return 'Unknown setting';
