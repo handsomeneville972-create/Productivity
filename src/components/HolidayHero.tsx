@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight, Gift, Snowflake, TreePine } from 'lucide-react'
 import supabase from '../lib/supabase'
 import { DEFAULT_DEALS, normalizePromo, type DealSlide } from '../lib/holidayDeals'
 
@@ -39,6 +39,55 @@ function DealFace({ slide, tall }: { slide: DealSlide; tall?: boolean }) {
   )
 }
 
+function Snowfall() {
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setReduced(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  const flakes = useMemo(
+    () =>
+      Array.from({ length: 26 }, (_, i) => {
+        const r = (n: number) => {
+          const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453
+          return x - Math.floor(x)
+        }
+        return {
+          left: r(1) * 100,
+          size: 2 + r(2) * 3,
+          duration: 7 + r(3) * 8,
+          delay: -r(4) * 15,
+          drift: (r(5) - 0.5) * 90,
+          opacity: 0.35 + r(6) * 0.5,
+        }
+      }),
+    []
+  )
+  if (reduced) return null
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">
+      {flakes.map((f, i) => (
+        <span
+          key={i}
+          className="snowflake"
+          style={{
+            left: `${f.left}%`,
+            width: f.size,
+            height: f.size,
+            opacity: f.opacity,
+            animationDuration: `${f.duration}s`,
+            animationDelay: `${f.delay}s`,
+            ['--snow-drift' as string]: `${f.drift}px`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
 export default function HolidayHero() {
   const [slides, setSlides] = useState<DealSlide[]>(DEFAULT_DEALS)
   const [index, setIndex] = useState(0)
@@ -73,9 +122,13 @@ export default function HolidayHero() {
   const step = (dir: number) => setIndex((i) => (i + dir + slides.length) % slides.length)
 
   return (
-    <section className="bg-[#F7F5F1]" aria-label="Holiday deals">
-      <div className="mx-auto max-w-[1440px] px-3 py-3 lg:px-6">
-        <div className={`grid gap-2 ${sideA ? 'lg:grid-cols-[1.7fr_0.75fr]' : ''}`}>
+    <section className="relative overflow-hidden bg-[#F7F5F1]" aria-label="Holiday deals">
+      <Snowflake size={30} className="holiday-float pointer-events-none absolute -left-2 top-2 hidden text-[#F8920E]/50 sm:block" aria-hidden="true" />
+      <Gift size={26} className="holiday-float-slow pointer-events-none absolute right-3 top-1 hidden text-[#1C2536]/40 sm:block" aria-hidden="true" />
+      <TreePine size={30} className="holiday-float pointer-events-none absolute -right-2 bottom-1 hidden text-[#1C2536]/40 sm:block" aria-hidden="true" />
+      <div className="relative mx-auto max-w-[1440px] px-3 py-3 lg:px-6">
+        <div className={`relative grid gap-2 ${sideA ? 'lg:grid-cols-[1.7fr_0.75fr]' : ''}`}>
+          <Snowfall />
           <div className="relative">
             <button type="button" onClick={() => openDeal(main.link)} className="block w-full text-left" aria-label={main.title || 'Holiday deal'}>
               <DealFace slide={main} tall />

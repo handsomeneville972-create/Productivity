@@ -60,11 +60,6 @@ const BRANDS = ["HP","Dell","Lenovo","Asus","Acer","Apple","MSI","Canon","Epson"
 const CONDITIONS = ["Brand New","Ex-UK","Refurbished"]
 const AVAIL = ["In Stock","Limited Stock","Pre-Order","Out of Stock"]
 const CATEGORIES = ["All", ...GROUP_NAMES]
-const CATEGORY_ICONS: Record<string, typeof Monitor> = {
-  'computers-systems': Monitor, 'pc-components': Cpu, 'storage-devices': HardDrive,
-  'monitors-peripherals': Layers, 'cables-accessories': Box, 'networking': Globe,
-  'printers-office': Package, 'software-mobile': Smartphone,
-}
 
 function formatKES(n:number){
   return new Intl.NumberFormat('en-KE',{ style:'currency', currency:'KES', maximumFractionDigits:0 }).format(n)
@@ -565,36 +560,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
         </div>
       </section>
 
-      {/* 3. PRODUCT CATEGORY NAVIGATION — DB-driven, 7 categories */}
-      <nav className="bg-white border-b border-[#E4DED2] relative z-30">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6">
-          <div className="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible scrollbar-none py-2.5 -mx-1 px-1">
-            {[{label:'All', icon: Layers}, ...TAXONOMY.map(g=>({label:g.name, icon: CATEGORY_ICONS[g.slug] || Layers}))].map(cat=>{
-              const ActiveIcon = cat.icon;
-              const active = selectedCat===cat.label;
-              const count = cat.label==='All' ? products.length : groupCounts[cat.label] || 0;
-              return (
-                <button key={cat.label} onClick={()=>{ setSelectedCat(cat.label); setSelectedSubs([]); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }} className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition shrink-0 ${active ? 'bg-[#1C2536] text-white border-[#1C2536] shadow-sm' : 'bg-white text-[#12161F]/80 border-[#E4DED2] hover:border-[#A9A296] hover:bg-[#F4F0E8] hover:text-[#12161F]'}`}>
-                  <ActiveIcon size={13} className={active? 'text-white' : 'text-[#6F685C]'} /> {cat.label}
-                  <span className={`ml-0.5 tabular-nums ${active? 'text-white/82' : 'text-[#6F685C]'}`}>{count}</span>
-                </button>
-              )
-            })}
-          </div>
-          {groupOf(selectedCat) && (
-            <div className="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible scrollbar-none pb-2.5 -mx-1 px-1 border-t border-[#E4DED2]/60 pt-2">
-              <button onClick={()=>setSelectedSubs([])} aria-pressed={selectedSubs.length===0} className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] border transition shrink-0 ${selectedSubs.length===0 ? 'bg-[#F4F0E8] border-[#1C2536] text-[#12161F] font-medium' : 'bg-white border-[#E4DED2] text-[#12161F]/88 hover:border-[#A9A296]'}`}>All products <span className="tabular-nums text-[#6F685C]">{groupCounts[selectedCat] || 0}</span></button>
-              {groupOf(selectedCat)!.subs.map(s=> (
-                <button key={s.slug} onClick={()=>toggleArray(selectedSubs,setSelectedSubs,s.name)} aria-pressed={selectedSubs.includes(s.name)} className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] border transition shrink-0 ${selectedSubs.includes(s.name) ? 'bg-[#F8920E] border-[#F8920E] text-[#12161F] font-medium' : 'bg-white border-[#E4DED2] text-[#12161F]/88 hover:border-[#A9A296] hover:bg-[#F4F0E8]'}`}>
-                  {s.name} <span className={selectedSubs.includes(s.name) ? 'text-[#12161F]/80' : 'text-[#6F685C]'}>{subCounts[s.name] || 0}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </nav>
-
-      {/* 4. MARKETPLACE — Premium minimal, dense */}
+      {/* 4. MARKETPLACE — compact Alibaba-style catalogue */}
       <section id="marketplace" className="max-w-[1440px] mx-auto px-4 lg:px-6 py-6">
         <div className="mb-4">
           {/* Breadcrumbs — for /shop and /shop/[category] */}
@@ -645,61 +611,61 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           )}
         </div>
         <div className="flex flex-col lg:flex-row gap-5">
-          {/* Desktop filters — compact marketplace controls */}
-          <aside className="hidden w-[232px] shrink-0 lg:block">
-            <div className="sticky top-[88px] rounded-md border border-[#E4DED2] bg-white overflow-hidden">
-              <div className="border-b border-[#E4DED2] px-3 py-2.5 flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#12161F] flex items-center gap-1.5"><SlidersHorizontal size={13} className="text-[#6F685C]"/> Filters</h3>
-                <button onClick={()=>{ setFBrands([]); setFCond([]); setFAvail([]); setPriceMin(0); setPriceMax(500000) }} className="text-[11px] font-semibold text-[#1C2536] hover:underline">Clear all</button>
+          {/* Desktop filters — enlarged marketplace controls */}
+          <aside className="hidden w-[256px] shrink-0 lg:block">
+            <div className="sticky top-[88px] rounded-lg border border-[#E4DED2] bg-white overflow-hidden">
+              <div className="border-b border-[#E4DED2] px-4 py-3 flex items-center justify-between">
+                <h3 className="text-sm font-bold text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={15} className="text-[#6F685C]"/> Filters</h3>
+                <button onClick={()=>{ setFBrands([]); setFCond([]); setFAvail([]); setPriceMin(0); setPriceMax(500000) }} className="text-xs font-semibold text-[#1C2536] hover:underline">Clear all</button>
               </div>
-              <div className="max-h-[calc(100vh-112px)] space-y-3 overflow-auto p-3">
+              <div className="max-h-[calc(100vh-112px)] space-y-4 overflow-auto p-4">
                 <div>
-                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Category</h4>
-                  <select value={selectedCat} onChange={e=>{ setSelectedCat(e.target.value); setSelectedSubs([]) }} className="w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-2 text-xs text-[#12161F] outline-none focus:border-[#1C2536]">
+                  <h4 className="mb-2 text-xs font-bold text-[#12161F]">Category</h4>
+                  <select value={selectedCat} onChange={e=>{ setSelectedCat(e.target.value); setSelectedSubs([]) }} className="w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-[13px] text-[#12161F] outline-none focus:border-[#1C2536]">
                     {[{label:'All', count:products.length}, ...TAXONOMY.map(g=>({ label:g.name, count:groupCounts[g.name]||0 }))].map(c=>(<option key={c.label} value={c.label}>{c.label} ({c.count})</option>))}
                   </select>
                   {groupOf(selectedCat) && (
-                    <select value={selectedSubs[0] || ''} onChange={e=> setSelectedSubs(e.target.value ? [e.target.value] : [])} className="mt-2 w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-2 text-xs text-[#12161F] outline-none focus:border-[#1C2536]">
+                    <select value={selectedSubs[0] || ''} onChange={e=> setSelectedSubs(e.target.value ? [e.target.value] : [])} className="mt-2 w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-[13px] text-[#12161F] outline-none focus:border-[#1C2536]">
                       <option value="">All subcategories</option>
                       {groupOf(selectedCat)!.subs.map(s=>(<option key={s.slug} value={s.name}>{s.name} ({subCounts[s.name]||0})</option>))}
                     </select>
                   )}
                 </div>
                 <div>
-                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Price (KES)</h4>
-                  <div className="flex items-center gap-1.5">
-                    <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} className="w-full min-w-0 rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-1.5 text-xs outline-none focus:border-[#1C2536]" placeholder="Min" />
+                  <h4 className="mb-2 text-xs font-bold text-[#12161F]">Price (KES)</h4>
+                  <div className="flex items-center gap-2">
+                    <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} className="w-full min-w-0 rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2 text-[13px] outline-none focus:border-[#1C2536]" placeholder="Min" />
                     <span className="text-[#6F685C]">-</span>
-                    <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} className="w-full min-w-0 rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-1.5 text-xs outline-none focus:border-[#1C2536]" placeholder="Max" />
+                    <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} className="w-full min-w-0 rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2 text-[13px] outline-none focus:border-[#1C2536]" placeholder="Max" />
                   </div>
                 </div>
                 <div>
-                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Brand</h4>
-                  <select value={fBrands[0] || ''} onChange={e=> setFBrands(e.target.value ? [e.target.value] : [])} className="w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-2 py-2 text-xs text-[#12161F] outline-none focus:border-[#1C2536]">
+                  <h4 className="mb-2 text-xs font-bold text-[#12161F]">Brand</h4>
+                  <select value={fBrands[0] || ''} onChange={e=> setFBrands(e.target.value ? [e.target.value] : [])} className="w-full rounded-md border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-[13px] text-[#12161F] outline-none focus:border-[#1C2536]">
                     <option value="">All brands</option>
                     {availableBrands.map(b=>(<option key={b} value={b}>{b}</option>))}
                   </select>
                 </div>
                 <div>
-                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Condition</h4>
-                  <div className="space-y-1">
+                  <h4 className="mb-2 text-xs font-bold text-[#12161F]">Condition</h4>
+                  <div className="space-y-1.5">
                     {CONDITIONS.map(c=>(
-                      <label key={c} className="flex items-center gap-2 rounded-md px-1.5 py-1.5 text-xs text-[#12161F]/85 hover:bg-[#F7F5F1]">
+                      <label key={c} className="flex items-center gap-2.5 rounded-md px-2 py-2 text-[13px] text-[#12161F]/85 hover:bg-[#F7F5F1]">
                         <input type="radio" name="condition-filter" checked={fCond[0]===c} onChange={()=> setFCond([c])} className="accent-[#1C2536]" /> {c}
                       </label>
                     ))}
-                    {fCond.length>0 && <button onClick={()=>setFCond([])} className="ml-6 text-[11px] font-semibold text-[#1C2536] hover:underline">Clear condition</button>}
+                    {fCond.length>0 && <button onClick={()=>setFCond([])} className="ml-7 text-xs font-semibold text-[#1C2536] hover:underline">Clear condition</button>}
                   </div>
                 </div>
                 <div>
-                  <h4 className="mb-1.5 text-[11px] font-bold text-[#12161F]">Availability</h4>
-                  <div className="space-y-1">
+                  <h4 className="mb-2 text-xs font-bold text-[#12161F]">Availability</h4>
+                  <div className="space-y-1.5">
                     {AVAIL.map(a=>(
-                      <label key={a} className="flex items-center gap-2 rounded-md px-1.5 py-1.5 text-xs text-[#12161F]/85 hover:bg-[#F7F5F1]">
+                      <label key={a} className="flex items-center gap-2.5 rounded-md px-2 py-2 text-[13px] text-[#12161F]/85 hover:bg-[#F7F5F1]">
                         <input type="radio" name="availability-filter" checked={fAvail[0]===a} onChange={()=> setFAvail([a])} className="accent-[#1C2536]" /> {a}
                       </label>
                     ))}
-                    {fAvail.length>0 && <button onClick={()=>setFAvail([])} className="ml-6 text-[11px] font-semibold text-[#1C2536] hover:underline">Clear availability</button>}
+                    {fAvail.length>0 && <button onClick={()=>setFAvail([])} className="ml-7 text-xs font-semibold text-[#1C2536] hover:underline">Clear availability</button>}
                   </div>
                 </div>
               </div>
@@ -1065,29 +1031,29 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
             <div className="flex-1 space-y-4 overflow-auto p-4">
               <div>
-                <h4 className="mb-2 text-xs font-bold text-[#12161F]">Category</h4>
-                <div className="space-y-1.5">
+                <h4 className="mb-2 text-[13px] font-bold text-[#12161F]">Category</h4>
+                <div className="space-y-2">
                   {[{label:'All', count:products.length}, ...TAXONOMY.map(g=>({label:g.name, count:groupCounts[g.name]||0}))].map(c=>(
-                    <button key={c.label} onClick={()=>{ setSelectedCat(c.label); setSelectedSubs([]) }} className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-xs font-medium ${selectedCat===c.label?'border-[#1C2536] bg-[#1C2536] text-white':'border-[#E4DED2] bg-white text-[#12161F]'}`}><span>{c.label}</span><span>{c.count}</span></button>
+                    <button key={c.label} onClick={()=>{ setSelectedCat(c.label); setSelectedSubs([]) }} className={`flex w-full items-center justify-between rounded-lg border px-3 py-3 text-sm font-medium ${selectedCat===c.label?'border-[#1C2536] bg-[#1C2536] text-white':'border-[#E4DED2] bg-white text-[#12161F]'}`}><span>{c.label}</span><span>{c.count}</span></button>
                   ))}
                 </div>
                 {groupOf(selectedCat) && (
-                  <select value={selectedSubs[0] || ''} onChange={e=> setSelectedSubs(e.target.value ? [e.target.value] : [])} className="mt-2 w-full rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-xs outline-none">
+                  <select value={selectedSubs[0] || ''} onChange={e=> setSelectedSubs(e.target.value ? [e.target.value] : [])} className="mt-2 w-full rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-3 text-[13px] outline-none">
                     <option value="">All subcategories</option>
                     {groupOf(selectedCat)!.subs.map(s=>(<option key={s.slug} value={s.name}>{s.name} ({subCounts[s.name]||0})</option>))}
                   </select>
                 )}
               </div>
               <div>
-                <h4 className="mb-2 text-xs font-bold text-[#12161F]">Price (KES)</h4>
+                <h4 className="mb-2 text-[13px] font-bold text-[#12161F]">Price (KES)</h4>
                 <div className="flex gap-2">
-                  <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} placeholder="Min" className="min-w-0 flex-1 rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-sm outline-none" />
-                  <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} placeholder="Max" className="min-w-0 flex-1 rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-sm outline-none" />
+                  <input type="number" value={priceMin} onChange={e=>setPriceMin(Number(e.target.value)||0)} placeholder="Min" className="min-w-0 flex-1 rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-3 text-sm outline-none" />
+                  <input type="number" value={priceMax} onChange={e=>setPriceMax(Number(e.target.value)||0)} placeholder="Max" className="min-w-0 flex-1 rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-3 text-sm outline-none" />
                 </div>
               </div>
               <div>
-                <h4 className="mb-2 text-xs font-bold text-[#12161F]">Brand</h4>
-                <select value={fBrands[0] || ''} onChange={e=> setFBrands(e.target.value ? [e.target.value] : [])} className="w-full rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-2.5 text-sm outline-none">
+                <h4 className="mb-2 text-[13px] font-bold text-[#12161F]">Brand</h4>
+                <select value={fBrands[0] || ''} onChange={e=> setFBrands(e.target.value ? [e.target.value] : [])} className="w-full rounded-lg border border-[#E4DED2] bg-[#F7F5F1] px-3 py-3 text-[13px] outline-none">
                   <option value="">All brands</option>
                   {availableBrands.map(b=>(<option key={b} value={b}>{b}</option>))}
                 </select>
@@ -1097,7 +1063,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
             <div className="sticky bottom-0 bg-white border-t border-[#E4DED2] p-3 flex gap-2 shrink-0">
               <button onClick={()=>{
-                setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All");
+                setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("");
               }} className="flex-1 border border-[#E4DED2] bg-white rounded-full py-3 text-sm font-medium text-[#12161F] hover:border-[#A9A296] min-h-[44px]">Reset</button>
               <button onClick={()=>setShowFilters(false)} className="flex-1 bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F] rounded-full py-3 text-sm font-medium transition min-h-[44px]">Apply Filters • {displayProducts.length} results</button>
             </div>
@@ -1549,15 +1515,15 @@ function FilterGroup({title,options,selected,onToggle}:{title:string; options:st
   const [open,setOpen]=useState(true)
   return (
     <div className="border-b border-[#E4DED2]/60 pb-4 last:border-0 last:pb-0">
-      <button onClick={()=>setOpen(!open)} className="w-full flex items-center justify-between py-1 text-left">
-        <h4 className="text-xs font-semibold tracking-wide text-[#12161F]">{title}</h4>
-        <span className="flex items-center gap-1.5 text-xs text-[#12161F]/72"><span className="text-[11px]">{selected.length>0 && `(${selected.length})`}</span><ChevronDown size={12} className={`transition ${open?'rotate-180':''}`} /></span>
+      <button onClick={()=>setOpen(!open)} className="w-full flex items-center justify-between py-1.5 text-left">
+        <h4 className="text-[13px] font-bold tracking-wide text-[#12161F]">{title}</h4>
+        <span className="flex items-center gap-1.5 text-[13px] text-[#12161F]/72"><span className="text-[11px]">{selected.length>0 && `(${selected.length})`}</span><ChevronDown size={14} className={`transition ${open?'rotate-180':''}`} /></span>
       </button>
       {open && (
-        <div className="mt-2 space-y-1.5 max-h-40 overflow-auto pr-1">
+        <div className="mt-2 space-y-1 max-h-44 overflow-auto pr-1">
           {options.map(o=>(
-            <label key={o} className="flex items-center gap-2 text-xs cursor-pointer text-[#12161F]/90 hover:text-[#12161F]">
-              <input type="checkbox" checked={selected.includes(o)} onChange={()=>onToggle(o)} className="rounded-[4px] border-[#A9A296] text-[#1C2536] focus:ring-[#1C2536] focus:ring-1 w-3.5 h-3.5" /> {o}
+            <label key={o} className="flex items-center gap-2.5 py-1 text-sm cursor-pointer text-[#12161F]/90 hover:text-[#12161F]">
+              <input type="checkbox" checked={selected.includes(o)} onChange={()=>onToggle(o)} className="rounded-[4px] border-[#A9A296] text-[#1C2536] focus:ring-[#1C2536] focus:ring-1 w-4 h-4" /> {o}
             </label>
           ))}
         </div>

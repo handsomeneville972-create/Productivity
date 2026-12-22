@@ -87,6 +87,27 @@ select, input, textarea { font-family: inherit; }
   .marquee-track { animation: none; }
 }
 
+/* Holiday deals: gentle snowfall across the banner and slow icon float. */
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -12%, 0); }
+  100% { transform: translate3d(var(--snow-drift, 30px), 112%, 0); }
+}
+.snowflake {
+  position: absolute;
+  top: -4%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  animation: snow-fall linear infinite;
+  will-change: transform;
+}
+@keyframes holiday-float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-7px) rotate(5deg); }
+}
+.holiday-float { animation: holiday-float 6s ease-in-out infinite; }
+.holiday-float-slow { animation: holiday-float 8.5s ease-in-out infinite; }
+
 /* Small uppercase label, used for section eyebrows and spec labels. */
 .label-mono {
   font-family: var(--font-mono);
