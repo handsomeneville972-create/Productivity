@@ -17,7 +17,14 @@ import ComputerFinder from './pages/ComputerFinder'
 import ComparisonEngine from './components/ComparisonEngine'
 import UpgradeGuidance from './components/UpgradeGuidance'
 import MoreFromScorptec from './components/MoreFromScorptec'
-import HolidayHero from './components/HolidayHero'
+import MegaSaleHero from './components/storefront/MegaSaleHero'
+import BenefitsStrip from './components/storefront/BenefitsStrip'
+import CategoryDiscovery from './components/storefront/CategoryDiscovery'
+import FlashDeals from './components/storefront/FlashDeals'
+import ProductShelf from './components/storefront/ProductShelf'
+import StoreHeader from './components/storefront/StoreHeader'
+import ProductCard from './components/storefront/ProductCard'
+import { discountPercent, isGamingProduct, type StoreProduct } from './lib/storefront'
 import ApkDownloadPopup from './components/ApkDownloadPopup'
 import Checkout from './pages/Checkout'
 import WebDesign from './pages/WebDesign'
@@ -116,6 +123,8 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
   const [selectedCat,setSelectedCat]=useState(initialCategory || "All")
   const [selectedSubs,setSelectedSubs]=useState<string[]>(initialSubs || [])
   const [sortBy,setSortBy]=useState("featured")
+  const [dealsOnly,setDealsOnly]=useState(false)
+  const [recentlyViewed,setRecentlyViewed]=useState<Product[]>([])
   const [catalogueMode,setCatalogueMode]=useState<'featured'|'all'>('all')
   const [page,setPage]=useState(1)
   const pageSize = 20
@@ -155,11 +164,6 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
   const [finderStep,setFinderStep]=useState(0)
   const [finderAnswers,setFinderAnswers]=useState<any>({})
   const [toast,setToast]=useState<string|null>(null)
-  const [mobileMenu,setMobileMenu]=useState(false)
-  const [scrolled,setScrolled]=useState(false)
-  const [showSuggestions,setShowSuggestions]=useState(false)
-  const [suggestionIdx,setSuggestionIdx]=useState(-1)
-  const [activeNav,setActiveNav]=useState('Shop')
 
   const showToast=(m:string)=>{ setToast(m); setTimeout(()=>setToast(null),2500) }
 
@@ -198,11 +202,13 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
     fetch('/api/education').then(r=>r.json()).then(d=>Array.isArray(d)&&setArticles(d)).catch(()=>{})
     fetch('/api/collections?active=true').then(r=>r.json()).then(async d=>{ if(Array.isArray(d)){ setCollections(d); const map:Record<number,any[]> = {}; for(const c of d){ try{ const r2=await fetch(`/api/collection_products?collection_id=${c.id}`); const j=await r2.json(); const prods = Array.isArray(j) ? j.map((x:any)=> x.products).filter(Boolean) : []; if(prods.length>0) map[c.id]=prods; }catch{} } setCollectionMap(map) } }).catch(()=>{})
   },[])
+  // Recently viewed products are written by ProductDetailPage to localStorage.
   useEffect(()=>{
-    const onScroll=()=> setScrolled(window.scrollY>8)
-    onScroll()
-    window.addEventListener('scroll', onScroll, {passive:true})
-    return ()=> window.removeEventListener('scroll', onScroll)
+    const readRecent=()=>{ try{ const list=JSON.parse(localStorage.getItem('scorptec_recent')||'[]'); if(Array.isArray(list)) setRecentlyViewed(list) }catch{ setRecentlyViewed([]) } }
+    readRecent()
+    window.addEventListener('focus', readRecent)
+    window.addEventListener('storage', readRecent)
+    return ()=>{ window.removeEventListener('focus', readRecent); window.removeEventListener('storage', readRecent) }
   },[])
   const suggestions = useMemo(()=>{
     if(!search.trim() || search.trim().length<2) return []
@@ -227,6 +233,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       const s=search.toLowerCase()
       out=out.filter(p=> p.name.toLowerCase().includes(s) || p.brand.toLowerCase().includes(s) || (p as any).sku?.toLowerCase().includes(s) || p.category.toLowerCase().includes(s) || p.processor.toLowerCase().includes(s) || p.ram.toLowerCase().includes(s) || p.storage.toLowerCase().includes(s) || p.graphics.toLowerCase().includes(s) || p.condition.toLowerCase().includes(s))
     }
+    if(dealsOnly) out=out.filter(p=>discountPercent(p as StoreProduct)>0)
     if(selectedCat!=="All") out=out.filter(p=>productInGroup(p, selectedCat))
     if(selectedSubs.length) out=out.filter(p=>{ const subs=productSubs(p); return selectedSubs.some(s=>subs.includes(s)) })
     if(fBrands.length) out=out.filter(p=>fBrands.includes(p.brand))
@@ -254,7 +261,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
     else if(sortBy==="featured") out.sort((a,b)=> (b.is_featured?1:0)-(a.is_featured?1:0) || (b as any).id - (a as any).id)
     else out.sort((a,b)=> (b.is_featured?1:0)-(a.is_featured?1:0) || b.rating-a.rating)
     return out
-  },[products,search,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy])
+  },[products,search,dealsOnly,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy])
 
   const featured = useMemo(()=> products.filter(p=>p.is_featured).slice(0,8),[products])
   const displayProducts = useMemo(()=>{
@@ -266,12 +273,19 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
     return filtered
   },[filtered, catalogueMode])
   const paginatedProducts = useMemo(()=> displayProducts.slice(0, page*pageSize), [displayProducts, page])
-  useEffect(()=>{ setPage(1) }, [search,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy,catalogueMode])
+  useEffect(()=>{ setPage(1) }, [search,dealsOnly,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy,catalogueMode])
+
+  // Discovery shelves — only real products, only rendered when there is enough data.
+  const newArrivals = useMemo(()=> [...products].sort((a,b)=> new Date((b as any).created_at||0).getTime() - new Date((a as any).created_at||0).getTime() || b.id - a.id).slice(0,10),[products])
+  const topRated = useMemo(()=> products.filter(p=>p.rating>0).sort((a,b)=> b.rating-a.rating).slice(0,10),[products])
+  const gamingEssentials = useMemo(()=> products.filter(p=>isGamingProduct(p as StoreProduct)).slice(0,10),[products])
+  const recentLive = useMemo(()=> recentlyViewed.map(r=> products.find(p=>p.id===r.id)).filter(Boolean) as Product[], [recentlyViewed, products])
 
   // Filter behaviour: URL query params, back/forward, persistent
   useEffect(()=>{
     const params = new URLSearchParams(window.location.search)
     const q = params.get('q'); if(q) setSearch(q)
+    if(params.get('deals')==='1') setDealsOnly(true)
     const cat = params.get('cat'); if(cat && CATEGORIES.includes(cat)) setSelectedCat(cat)
     const subP = params.get('sub'); if(subP) setSelectedSubs(subP.split(',').filter(Boolean))
     const brands = params.get('brands'); if(brands) setFBrands(brands.split(',').filter(Boolean))
@@ -289,6 +303,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
   useEffect(()=>{
     const params = new URLSearchParams()
     if(search) params.set('q', search)
+    if(dealsOnly) params.set('deals', '1')
     if(selectedCat!=="All") params.set('cat', selectedCat)
     if(selectedSubs.length) params.set('sub', selectedSubs.join(','))
     if(fBrands.length) params.set('brands', fBrands.join(','))
@@ -305,7 +320,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
     const qs = params.toString()
     const url = qs ? `?${qs}` : window.location.pathname
     window.history.replaceState(null, '', url)
-  },[search,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy,catalogueMode])
+  },[search,dealsOnly,selectedCat,selectedSubs,fBrands,fCond,fProc,fRam,fStor,fGfx,fAvail,priceMin,priceMax,sortBy,catalogueMode])
 
   const toggleArray=(arr:string[], set:(v:string[])=>void, val:string)=>{
     set(arr.includes(val)? arr.filter(x=>x!==val) : [...arr,val])
@@ -415,150 +430,156 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
       {/* TOAST */}
       {toast && <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[999] bg-[#12161F] text-white px-6 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2"><Check size={16} className="text-emerald-300"/>{toast}</div>}
 
-      {/* 1. COMPACT NAV HEADER */}
-      <header className={`sticky top-0 z-40 border-b transition-all ${scrolled ? 'bg-white shadow-sm border-[#E4DED2]' : 'bg-white border-[#E4DED2]'}`}>
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-[64px] lg:h-[72px] flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0" onClick={()=>setActiveNav('Shop')}>
-            <img src={store.logoUrl || "/scorptec-logo.png"} alt={store.name} className="h-7 lg:h-8 w-auto object-contain brightness-0" />
-            <span className="hidden sm:block font-black tracking-[0.16em] text-[13px] text-[#12161F]">SCORPTEC</span>
-          </Link>
-          <nav className="hidden lg:flex items-center gap-1 ml-8" aria-label="Primary">
-            {[
-              {label:'Shop', href:'#marketplace'},
-              {label:'IT Services', href:'#itservices'},
-              {label:'More from Scorptec', href:'#more'},
-              {label:'Our Work', href:'#ourwork'},
-            ].map(item=>(
-              <a key={item.label} href={item.href} onClick={()=>setActiveNav(item.label)} className={`relative px-3.5 py-2 text-[13px] font-medium transition ${activeNav===item.label ? 'text-[#1C2536]' : 'text-[#12161F]/88 hover:text-[#12161F]'}`}>
-                {item.label}
-                {activeNav===item.label && <span className="absolute left-3 right-3 -bottom-1 h-0.5 bg-[#1C2536] rounded-full" />}
-              </a>
-            ))}
-          </nav>
-          <div className="relative min-w-0 flex-1">
-            <div className="flex items-center rounded-full border border-[#E4DED2] bg-[#F4F0E8] focus-within:border-[#1C2536] focus-within:bg-white">
-              <Search size={15} className="ml-3 shrink-0 text-[#6F685C]" />
-              <input
-                value={search}
-                onChange={e=>{ setSearch(e.target.value); setShowSuggestions(true); setSuggestionIdx(-1) }}
-                onFocus={()=> setShowSuggestions(true)}
-                onBlur={()=> setTimeout(()=> setShowSuggestions(false), 180)}
-                onKeyDown={e=>{
-                  if(e.key==='Enter'){ setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }
-                  else if(e.key==='Escape'){ setShowSuggestions(false) }
-                  else if(e.key==='ArrowDown' && suggestions.length){ e.preventDefault(); setSuggestionIdx(i=> Math.min(i+1, suggestions.length-1)) }
-                  else if(e.key==='ArrowUp' && suggestions.length){ e.preventDefault(); setSuggestionIdx(i=> Math.max(i-1, -1)) }
-                }}
-                placeholder="Search laptops, desktops, printers..."
-                aria-label="Search marketplace"
-                className="w-full bg-transparent px-2 py-2 text-sm text-[#12161F] outline-none placeholder:text-[#6F685C]"
-              />
-            </div>
-            {showSuggestions && search.trim().length>=2 && (
-              <div className="absolute left-0 right-0 top-[44px] z-50 overflow-hidden rounded-2xl border border-[#E4DED2] bg-white shadow-lg">
-                {suggestions.length>0 ? (
-                  <ul role="listbox" className="max-h-[320px] divide-y divide-[#E4DED2]/60 overflow-auto">
-                    {suggestions.map((s, idx)=>(
-                      <li key={s.id} role="option" aria-selected={idx===suggestionIdx} onMouseDown={e=>{ e.preventDefault(); setSearch(s.name); setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})}} className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${idx===suggestionIdx ? 'bg-[#F4F0E8]' : 'hover:bg-[#F4F0E8]/70'}`}>
-                        <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded-lg border border-[#E4DED2] bg-[#F4F0E8] object-cover" />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm text-[#12161F]">{s.name}</div>
-                          <div className="truncate text-xs text-[#6F685C]">{formatKES(s.price)}</div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="px-3 py-4 text-sm text-[#6F685C]">No matches for “{search}”</div>
-                )}
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            <a href={`tel:+${store.whatsapp}`} aria-label="Support" className="hidden sm:grid place-items-center w-9 h-9 rounded-full border border-[#E4DED2] text-[#12161F] hover:border-[#A9A296] hover:bg-[#F4F0E8] transition">
-              <Phone size={16} />
-            </a>
-            <button onClick={()=>setShowWishlist(true)} aria-label="Wishlist" className="relative hidden sm:grid place-items-center w-9 h-9 rounded-full border border-[#E4DED2] text-[#12161F] hover:border-[#A9A296] hover:bg-[#F4F0E8] transition">
-              <Heart size={16} className={wishlist.length?"fill-[#1C2536] text-[#1C2536]":""} />
-              {wishlist.length>0 && <span className="absolute -top-1 -right-1 bg-[#1C2536] text-white text-[10px] min-w-[18px] h-[18px] rounded-full grid place-items-center px-1 font-bold">{wishlist.length}</span>}
-            </button>
-            <button onClick={()=>setShowCompare(true)} aria-label="Compare" className="relative hidden sm:grid place-items-center w-9 h-9 rounded-full border border-[#E4DED2] text-[#12161F] hover:border-[#A9A296] hover:bg-[#F4F0E8] transition">
-              <GitCompare size={16} />
-              {compare.length>0 && <span className="absolute -top-1 -right-1 bg-[#12161F] text-white text-[10px] min-w-[18px] h-[18px] rounded-full grid place-items-center px-1 font-bold">{compare.length}</span>}
-            </button>
-            <button onClick={()=>setShowCart(true)} aria-label="Shopping bag" className="relative flex items-center gap-2 bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F] px-3.5 lg:px-4 py-2 lg:py-2.5 rounded-full text-xs font-semibold transition shadow-sm">
-              <ShoppingCart size={16} />
-              <span className="hidden sm:inline">Bag</span>
-              {cartCount>0 && <span className="bg-white text-[#1C2536] text-[11px] min-w-[20px] h-5 rounded-full grid place-items-center px-1.5 font-bold">{cartCount}</span>}
-            </button>
-            <button onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Menu" className="lg:hidden grid place-items-center w-9 h-9 rounded-full border border-[#E4DED2] text-[#12161F] hover:bg-[#F4F0E8] transition"><Menu size={18}/></button>
-          </div>
-        </div>
-        {mobileMenu && (
-          <div className="lg:hidden border-t border-[#E4DED2] bg-white px-4 py-3 space-y-1 shadow-sm">
-            {[
-              {label:'Shop', href:'#marketplace'},
-              {label:'IT Services', href:'#itservices'},
-              {label:'More from Scorptec', href:'#more'},
-              {label:'Our Work', href:'#ourwork'},
-            ].map(item=>(
-              <a key={item.label} onClick={()=>{setActiveNav(item.label); setMobileMenu(false)}} href={item.href} className={`block py-2.5 px-3 rounded-xl text-sm font-medium ${activeNav===item.label ? 'bg-[#F4F0E8] text-[#1C2536]' : 'text-[#12161F]/80 hover:bg-[#F4F0E8]'}`}>{item.label}</a>
-            ))}
-            <div className="flex gap-2 pt-2">
-              <a href={`tel:+${store.whatsapp}`} className="flex-1 inline-flex items-center justify-center gap-2 border border-[#E4DED2] bg-white rounded-full py-2.5 text-xs font-semibold text-[#12161F]"><Phone size={14}/> Support</a>
-              <button onClick={()=>{setShowCart(true);setMobileMenu(false)}} className="flex-1 bg-[#1C2536] text-white rounded-full py-2.5 text-xs font-semibold">Bag ({cartCount})</button>
-            </div>
-          </div>
-        )}
-      </header>
+      {/* STOREFRONT HEADER */}
+      <StoreHeader
+        store={store}
+        products={products as unknown as StoreProduct[]}
+        groupCounts={groupCounts}
+        search={search}
+        onSearchChange={setSearch}
+        onSearchSubmit={(query, group)=>{
+          setSearch(query)
+          if(group && group!=='All'){ setSelectedCat(group); setSelectedSubs([]) }
+          setTimeout(()=> document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}), 0)
+        }}
+        onSelectSuggestion={(p)=>{
+          setSearch(p.name)
+          setTimeout(()=> document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}), 0)
+        }}
+        cartCount={cartCount}
+        wishlistCount={wishlist.length}
+        compareCount={compare.length}
+        onOpenCart={()=>setShowCart(true)}
+        onOpenWishlist={()=>setShowWishlist(true)}
+        onOpenCompare={()=>setShowCompare(true)}
+        onOpenTracking={()=>setShowTracking(true)}
+        onOpenQuote={()=>setShowQuote(true)}
+        onOpenDeals={()=>{ setDealsOnly(true); setSelectedCat('All'); setSelectedSubs([]); setTimeout(()=> document.getElementById('flash-deals')?.scrollIntoView({behavior:'smooth'}), 0) }}
+      />
 
-      {/* HOLIDAY DEALS — editable homepage banner */}
-      <HolidayHero />
+      {/* DECEMBER MEGA SALE — promotional hero carousel */}
+      <MegaSaleHero onExploreDeals={()=>{ setDealsOnly(true); setSelectedCat('All'); setSelectedSubs([]); setTimeout(()=> document.getElementById('flash-deals')?.scrollIntoView({behavior:'smooth'}), 0) }} />
 
-      {/* MARKETPLACE — compact Alibaba-style catalogue */}
-      <section className="bg-white border-b border-[#E4DED2]">
-        <div className="max-w-[1440px] mx-auto px-3 py-2 lg:px-6">
-          <div className="relative flex items-center">
-            <div className="flex min-w-0 flex-1 items-center rounded-lg border border-[#E4DED2] bg-[#F7F5F1] focus-within:border-[#1C2536] focus-within:bg-white">
-              <Search size={15} className="ml-3 shrink-0 text-[#6F685C]" />
-              <input
-                value={search}
-                onChange={e=>{ setSearch(e.target.value); setShowSuggestions(true); setSuggestionIdx(-1) }}
-                onFocus={()=> setShowSuggestions(true)}
-                onBlur={()=> setTimeout(()=> setShowSuggestions(false), 180)}
-                onKeyDown={e=>{
-                  if(e.key==='Enter'){ setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}) }
-                  else if(e.key==='Escape'){ setShowSuggestions(false) }
-                  else if(e.key==='ArrowDown' && suggestions.length){ e.preventDefault(); setSuggestionIdx(i=> Math.min(i+1, suggestions.length-1)) }
-                  else if(e.key==='ArrowUp' && suggestions.length){ e.preventDefault(); setSuggestionIdx(i=> Math.max(i-1, -1)) }
-                }}
-                placeholder="Search laptops, desktops, printers..."
-                aria-label="Search marketplace"
-                className="w-full bg-transparent px-2 py-2 text-sm text-[#12161F] outline-none placeholder:text-[#6F685C]"
-              />
-            </div>
-            {showSuggestions && search.trim().length>=2 && (
-              <div className="absolute left-0 right-0 top-[40px] z-50 overflow-hidden rounded-lg border border-[#E4DED2] bg-white shadow-lg">
-                {suggestions.length>0 ? (
-                  <ul role="listbox" className="max-h-[320px] divide-y divide-[#E4DED2]/60 overflow-auto">
-                    {suggestions.map((s, idx)=>(
-                      <li key={s.id} role="option" aria-selected={idx===suggestionIdx} onMouseDown={e=>{ e.preventDefault(); setSearch(s.name); setShowSuggestions(false); document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'})}} className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${idx===suggestionIdx ? 'bg-[#F4F0E8]' : 'hover:bg-[#F4F0E8]/70'}`}>
-                        <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded border border-[#E4DED2] bg-[#F4F0E8] object-cover" />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm text-[#12161F]">{s.name}</div>
-                          <div className="truncate text-xs text-[#6F685C]">{formatKES(s.price)}</div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="px-3 py-4 text-sm text-[#6F685C]">No matches for “{search}”</div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+      {/* SHOPPING BENEFITS */}
+      <BenefitsStrip store={store} />
+
+      {/* SHOP BY CATEGORY */}
+      <CategoryDiscovery products={products as unknown as StoreProduct[]} groupCounts={groupCounts} />
+
+      {/* FLASH DEALS — real discounted products with campaign countdown */}
+      <FlashDeals
+        products={products as unknown as StoreProduct[]}
+        wishlist={wishlist}
+        onWish={toggleWish}
+        onAdd={addToCart}
+        onView={setSelectedProduct}
+        onViewAllDeals={()=>{ setDealsOnly(true); setSelectedCat('All'); setSelectedSubs([]); setCatalogueMode('all'); setSearch(''); setTimeout(()=> document.getElementById('marketplace')?.scrollIntoView({behavior:'smooth'}), 0) }}
+      />
+
+      {/* DISCOVERY SHELVES */}
+      {featured.length >= 4 && (
+        <ProductShelf
+          id="featured-products"
+          eyebrow="Featured"
+          title="Featured products"
+          subtitle="Selected products from the Scorptec catalogue."
+          products={featured as unknown as StoreProduct[]}
+          wishlist={wishlist}
+          compare={compare}
+          quoteItems={quoteItems}
+          onWish={toggleWish}
+          onCompare={toggleCompare}
+          onQuote={toggleQuote}
+          onAdd={addToCart}
+          onWhats={whatsappEnquiry}
+          onView={setSelectedProduct}
+          viewAllTo="/shop"
+          viewAllLabel="View all products"
+          priority
+        />
+      )}
+
+      {newArrivals.length >= 4 && (
+        <ProductShelf
+          id="new-arrivals"
+          eyebrow="Just in"
+          title="New arrivals"
+          subtitle="The latest products added to the catalogue."
+          products={newArrivals as unknown as StoreProduct[]}
+          wishlist={wishlist}
+          compare={compare}
+          quoteItems={quoteItems}
+          onWish={toggleWish}
+          onCompare={toggleCompare}
+          onQuote={toggleQuote}
+          onAdd={addToCart}
+          onWhats={whatsappEnquiry}
+          onView={setSelectedProduct}
+          viewAllTo="/shop?sort=newest"
+          viewAllLabel="See new arrivals"
+          tone="soft"
+        />
+      )}
+
+      {gamingEssentials.length >= 4 && (
+        <ProductShelf
+          id="gaming-essentials"
+          eyebrow="Gaming"
+          title="Gaming essentials"
+          subtitle="Gaming systems, graphics cards, monitors and peripherals from the catalogue."
+          products={gamingEssentials as unknown as StoreProduct[]}
+          wishlist={wishlist}
+          compare={compare}
+          quoteItems={quoteItems}
+          onWish={toggleWish}
+          onCompare={toggleCompare}
+          onQuote={toggleQuote}
+          onAdd={addToCart}
+          onWhats={whatsappEnquiry}
+          onView={setSelectedProduct}
+          viewAllTo="/shop"
+          viewAllLabel="Shop all products"
+        />
+      )}
+
+      {topRated.length >= 4 && (
+        <ProductShelf
+          id="top-rated"
+          eyebrow="Customer ratings"
+          title="Top rated products"
+          subtitle="The highest-rated products in the catalogue."
+          products={topRated as unknown as StoreProduct[]}
+          wishlist={wishlist}
+          compare={compare}
+          quoteItems={quoteItems}
+          onWish={toggleWish}
+          onCompare={toggleCompare}
+          onQuote={toggleQuote}
+          onAdd={addToCart}
+          onWhats={whatsappEnquiry}
+          onView={setSelectedProduct}
+          tone="soft"
+        />
+      )}
+
+      {recentLive.length >= 1 && (
+        <ProductShelf
+          id="recently-viewed"
+          eyebrow="Pick up where you left off"
+          title="Recently viewed"
+          subtitle="Products you opened on this device."
+          products={recentLive as unknown as StoreProduct[]}
+          wishlist={wishlist}
+          compare={compare}
+          quoteItems={quoteItems}
+          onWish={toggleWish}
+          onCompare={toggleCompare}
+          onQuote={toggleQuote}
+          onAdd={addToCart}
+          onWhats={whatsappEnquiry}
+          onView={setSelectedProduct}
+        />
+      )}
 
       {/* 4. MARKETPLACE — compact Alibaba-style catalogue */}
       <section id="marketplace" className="max-w-[1440px] mx-auto px-4 lg:px-6 py-6">
@@ -573,7 +594,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
           </nav>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <h2 className="text-[24px] lg:text-[28px] font-black tracking-[-0.02em] text-[#12161F]">Shop computers &amp; technology</h2>
+              <h2 className="text-[24px] lg:text-[28px] font-black tracking-[-0.02em] text-[#12161F]">{dealsOnly ? 'Deals & promotions' : 'Shop computers & technology'}</h2>
             </div>
             <div className="flex items-center gap-2">
               <div className="hidden md:flex items-center gap-1 bg-white rounded-full p-1 border border-[#E4DED2]">
@@ -598,15 +619,16 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
           </div>
           {/* Active filter chips */}
-          {(fBrands.length>0 || fCond.length>0 || fProc.length>0 || fRam.length>0 || fStor.length>0 || fGfx.length>0 || fAvail.length>0 || selectedCat!=="All" || selectedSubs.length>0 || search) && (
+          {(dealsOnly || fBrands.length>0 || fCond.length>0 || fProc.length>0 || fRam.length>0 || fStor.length>0 || fGfx.length>0 || fAvail.length>0 || selectedCat!=="All" || selectedSubs.length>0 || search) && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               {selectedCat!=="All" && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C2536] text-white text-xs">Category: {selectedCat} <button onClick={()=>{setSelectedCat("All"); setSelectedSubs([])}} className="ml-1 hover:text-white/80"><X size={12}/></button></span>}
               {selectedSubs.map(sn=> <span key={sn} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#1C2536] text-xs text-[#12161F]">{sn} <button onClick={()=>toggleArray(selectedSubs,setSelectedSubs,sn)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
               {search && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">Search: “{search}” <button onClick={()=>setSearch("")} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>}
+              {dealsOnly && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e03a2f] text-white text-xs">Deals only <button aria-label="Clear deals filter" onClick={()=>setDealsOnly(false)} className="ml-1 hover:text-white/80"><X size={12}/></button></span>}
               {fBrands.map(b=> <span key={b} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{b} <button onClick={()=>toggleArray(fBrands,setFBrands,b)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
               {fCond.map(c=> <span key={c} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{c} <button onClick={()=>toggleArray(fCond,setFCond,c)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
               {fAvail.map(a=> <span key={a} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E4DED2] text-xs">{a} <button onClick={()=>toggleArray(fAvail,setFAvail,a)} className="ml-1 text-[#6F685C] hover:text-[#12161F]"><X size={12}/></button></span>)}
-              <button onClick={()=>{setFBrands([]); setFCond([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("")}} className="text-[11px] font-semibold text-[#1C2536] hover:underline ml-1">Clear all</button>
+              <button onClick={()=>{setDealsOnly(false); setFBrands([]); setFCond([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("")}} className="text-[11px] font-semibold text-[#1C2536] hover:underline ml-1">Clear all</button>
             </div>
           )}
         </div>
@@ -616,7 +638,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             <div className="sticky top-[88px] rounded-lg border border-[#E4DED2] bg-white overflow-hidden">
               <div className="border-b border-[#E4DED2] px-4 py-3 flex items-center justify-between">
                 <h3 className="text-sm font-bold text-[#12161F] flex items-center gap-2"><SlidersHorizontal size={15} className="text-[#6F685C]"/> Filters</h3>
-                <button onClick={()=>{ setFBrands([]); setFCond([]); setFAvail([]); setPriceMin(0); setPriceMax(500000) }} className="text-xs font-semibold text-[#1C2536] hover:underline">Clear all</button>
+                <button onClick={()=>{ setDealsOnly(false); setFBrands([]); setFCond([]); setFAvail([]); setPriceMin(0); setPriceMax(500000) }} className="text-xs font-semibold text-[#1C2536] hover:underline">Clear all</button>
               </div>
               <div className="max-h-[calc(100vh-112px)] space-y-4 overflow-auto p-4">
                 <div>
@@ -740,7 +762,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
                   <p className="font-medium text-[#12161F]">No products match your filters</p>
                   <p className="text-sm text-[#12161F]/80 mt-1">Try adjusting filters, clear selected chips, or search with different specs.</p>
                   <div className="flex flex-wrap gap-2 justify-center mt-4">
-                    <button onClick={()=>{setSearch(""); setFBrands([]); setFCond([]); setFAvail([]); setSelectedSubs([]); setSelectedCat("All"); setPriceMin(0); setPriceMax(500000)}} className="bg-[#12161F] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#0B1220] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Clear filters</button>
+                    <button onClick={()=>{setDealsOnly(false); setSearch(""); setFBrands([]); setFCond([]); setFAvail([]); setSelectedSubs([]); setSelectedCat("All"); setPriceMin(0); setPriceMax(500000)}} className="bg-[#12161F] text-white px-6 py-2.5 rounded-full text-xs font-medium hover:bg-[#0B1220] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">Clear filters</button>
                     <button onClick={()=>setCatalogueMode('all')} className="bg-white border border-[#E4DED2] text-[#12161F] px-6 py-2.5 rounded-full text-xs font-medium hover:border-[#A9A296] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2536]">View All Products</button>
                   </div>
                   {products.length===0 && <p className="text-xs text-[#6F685C] mt-3">Catalogue is currently empty — check back soon or contact support.</p>}
@@ -1063,7 +1085,7 @@ function HomePage({initialCategory, initialSubs}:{initialCategory?:string; initi
             </div>
             <div className="sticky bottom-0 bg-white border-t border-[#E4DED2] p-3 flex gap-2 shrink-0">
               <button onClick={()=>{
-                setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("");
+                setDealsOnly(false); setFBrands([]); setFCond([]); setFProc([]); setFRam([]); setFStor([]); setFGfx([]); setFAvail([]); setSelectedSubs([]); setPriceMin(0); setPriceMax(500000); setSelectedCat("All"); setSearch("");
               }} className="flex-1 border border-[#E4DED2] bg-white rounded-full py-3 text-sm font-medium text-[#12161F] hover:border-[#A9A296] min-h-[44px]">Reset</button>
               <button onClick={()=>setShowFilters(false)} className="flex-1 bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F] rounded-full py-3 text-sm font-medium transition min-h-[44px]">Apply Filters • {displayProducts.length} results</button>
             </div>
@@ -1531,76 +1553,6 @@ function FilterGroup({title,options,selected,onToggle}:{title:string; options:st
     </div>
   )
 }
-function ProductCard({p,view,priority,wishlist,compare,onWish,onCompare,onAdd,onWhats,onView}:{p:Product; view:string; priority?:boolean; wishlist:number[]; compare:number[]; quoteItems:number[]; onWish:(id:number)=>void; onCompare:(id:number)=>void; onQuote:(id:number)=>void; onAdd:(p:Product)=>void; onWhats:(p:Product)=>void; onView:(p:Product)=>void}){
-  const discount = p.original_price ? Math.round(((p.original_price - p.price)/p.original_price)*100) : 0
-  if(view==='list'){
-    return (
-      <div className="bg-white rounded-2xl border border-[#E4DED2] p-3.5 flex gap-3 hover:border-[#A9A296] hover:shadow-sm transition">
-        <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="w-24 h-24 lg:w-28 lg:h-28 shrink-0 rounded-xl overflow-hidden bg-[#F4F0E8] border border-[#E4DED2] p-1.5 flex items-center justify-center"><img src={p.image} alt={p.name} loading="lazy" decoding="async" sizes="112px" onError={e=>{ (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80' }} className="w-full h-full object-contain" style={{aspectRatio:'1/1'}} /></Link>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="text-left font-medium text-[15px] leading-tight line-clamp-2 hover:text-[#1C2536] text-[#12161F] block">{p.name}</Link>
-            <button onClick={()=>onWish(p.id)} className={`p-1.5 rounded-full border shrink-0 transition ${wishlist.includes(p.id)?'bg-[#F4F0E8] border-[#1C2536] text-[#1C2536]':'bg-white border-[#E4DED2] text-[#6F685C] hover:border-[#A9A296] hover:text-[#12161F]'}`}><Heart size={13} className={wishlist.includes(p.id)?"fill-[#1C2536]":""}/></button>
-          </div>
-          <div className="text-xs text-[#12161F]/72 mt-0.5 truncate">{
-            p.category==='Printers' ? `${p.processor?.includes('Laser')?'Laser':'Inkjet'} • ${p.graphics?.includes('Mono')?'Monochrome':'Colour'} • Multifunction` : p.category==='Photocopiers' ? `${p.graphics?.includes('Color')?'Colour':'Mono'} • ${p.storage || 'A3'} • Duplex` : p.category==='Components' ? `${p.storage || p.processor} • ${p.ram} • ${p.graphics}` : p.category==='Accessories' ? `${p.brand} • ${p.warranty_months}m warranty` : p.category==='Networking' ? `${p.processor} • ${p.storage}` : `${p.brand} • ${p.processor} • ${p.ram} • ${p.storage}`
-          }</div>
-          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-            <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${p.stock>5?'bg-[#F4F0E8] text-[#1C2536] border-[#E4DED2]': p.stock>0?'bg-amber-50 text-amber-700 border-amber-200':'bg-red-50 text-red-700 border-red-200'}`}>{p.stock>0? (p.stock>5?`${p.stock} in stock`:`Only ${p.stock} left`):'Out of stock'}</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${p.condition==='Brand New' || p.condition==='New' ? 'bg-[#12161F] text-white border-[#12161F]' : p.condition==='Ex-UK' || p.condition==='Ex-Display' ? 'bg-[#F4F0E8] text-[#12161F] border-[#E4DED2]' : 'bg-[#1C2536] text-white border-[#1C2536]'}`}>{p.condition==='New'?'Brand New': p.condition==='Ex-Display'?'Ex-UK': p.condition}</span>
-          </div>
-          <div className="flex items-end justify-between mt-2.5 gap-2">
-            <div>
-              <div className="font-semibold text-sm text-[#12161F]">{
-                (p as any).variants && (p as any).variants.length>1
-                  ? `From ${formatKES(Math.min(...(p as any).variants.map((v:any)=>v.price)))}`
-                  : <>{formatKES(p.price)} {discount>0 && <span className="ml-1.5 text-xs bg-[#1C2536] text-white px-1.5 py-0.5 rounded-full font-medium">-{discount}%</span>}</>
-              }</div>
-              {(p as any).variants && (p as any).variants.length>1 ? <div className="text-xs text-[#6F685C]">Configuration affects price</div> : p.original_price && <div className="text-xs line-through text-[#6F685C]">{formatKES(p.original_price)}</div>}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button onClick={()=>onCompare(p.id)} className={`w-8 h-8 rounded-full border grid place-items-center transition ${compare.includes(p.id)?'bg-[#12161F] text-white border-[#12161F]':'bg-white border-[#E4DED2] text-[#6F685C] hover:border-[#A9A296] hover:text-[#12161F]'}`}><GitCompare size={13}/></button>
-              <button onClick={()=>onWhats(p)} className="w-8 h-8 rounded-full bg-white border border-[#E4DED2] text-[#1C2536] grid place-items-center hover:bg-[#F4F0E8] transition"><MessageCircle size={13}/></button>
-              <button onClick={()=>{ if((p as any).variants) onView(p); else onAdd(p) }} disabled={p.stock<=0 || p.availability==='Out of stock'} className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition ${p.stock<=0 || p.availability==='Out of stock' ? 'bg-[#E4DED2] text-[#12161F]/65 cursor-not-allowed' : 'bg-[#F8920E] hover:bg-[#E07F05] text-[#12161F]'}`}>{p.stock<=0 || p.availability==='Out of stock' ? 'Out of stock' : (p as any).variants ? 'Configure' : 'Add'}</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-md border border-[#E4DED2] bg-white transition hover:border-[#A9A296] hover:shadow-sm">
-      <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="relative block aspect-square bg-white p-2">
-        <img src={p.image} alt={p.name} loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw" onError={e=>{ (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=320&q=80' }} className="h-full w-full object-contain transition duration-200 group-hover:scale-[1.02]" />
-        <div className="absolute left-0 top-0 flex flex-col items-start gap-1">
-          {discount>0 && <span className="bg-[#F8920E] px-1.5 py-0.5 text-[10px] font-bold text-[#12161F]">-{discount}%</span>}
-          {p.is_featured && <span className="bg-[#1C2536] px-1.5 py-0.5 text-[10px] font-semibold text-white">Featured</span>}
-        </div>
-        <button onClick={(e)=>{e.preventDefault(); e.stopPropagation(); onWish(p.id)}} aria-label={`Save ${p.name}`} className={`absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full border bg-white/95 shadow-sm transition ${wishlist.includes(p.id)?'border-[#1C2536] text-[#1C2536]':'border-[#E4DED2] text-[#6F685C] hover:text-[#1C2536]'}`}><Heart size={13} className={wishlist.includes(p.id)?"fill-[#1C2536]":""}/></button>
-      </Link>
-      <div className="flex flex-1 flex-col border-t border-[#E4DED2]/70 p-2.5">
-        <Link to={`/product/${slugify(p.name+'-'+p.id)}`} className="line-clamp-2 min-h-[34px] text-[13px] font-semibold leading-snug text-[#12161F] hover:text-[#1C2536]">{p.name}</Link>
-        <div className="mt-1 truncate text-[11px] text-[#6F685C]">{p.brand} • {p.condition}</div>
-        <div className="mt-1 flex items-center gap-1 text-[10px] text-[#6F685C]">
-          <Star size={10} className={p.rating>=4?"fill-[#F8920E] text-[#F8920E]":"text-[#E4DED2]"} />
-          <span>{p.rating.toFixed(1)}</span>
-          <span className="text-[#E4DED2]">•</span>
-          <span className={p.stock>0?"text-emerald-700":"text-red-600"}>{p.stock>0?"In stock":"Sold out"}</span>
-        </div>
-        <div className="mt-auto pt-2">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-[15px] font-black text-[#12161F]">{(p as any).variants?.length>1 ? `From ${formatKES(Math.min(...(p as any).variants.map((v:any)=>v.price)))}` : formatKES(p.price)}</span>
-            {discount>0 && !(p as any).variants && <span className="text-[10px] text-[#6F685C] line-through">{formatKES(p.original_price!)}</span>}
-          </div>
-          <button onClick={()=>{ if((p as any).variants && (p as any).variants.length>0){ onView(p); } else { onAdd(p) } }} disabled={p.stock<=0 || p.availability==='Out of stock'} className={`mt-2 flex w-full items-center justify-center rounded-full py-1.5 text-[11px] font-bold transition ${p.stock<=0 || p.availability==='Out of stock' ? 'cursor-not-allowed bg-[#E4DED2] text-[#12161F]/60' : 'bg-[#F8920E] text-[#12161F] hover:bg-[#E07F05]'}`}>
-            <ShoppingCart size={12} className="mr-1" /> {(p as any).variants ? 'Configure' : 'Add to bag'}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function CompareRow({label,value}:{label:string; value:string}){
   return <div className="flex justify-between border-b border-zinc-100 py-1.5"><span className="text-zinc-500">{label}</span><span className="font-bold text-zinc-900">{value}</span></div>
 }

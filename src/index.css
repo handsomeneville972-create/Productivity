@@ -53,6 +53,7 @@
 ::-webkit-scrollbar-track { background: #f0ebe1; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
+  overflow-x: clip;
   font-family: var(--font-sans);
   background: var(--color-paper);
   color: var(--color-ink);
@@ -63,6 +64,10 @@ body {
 h1, h2, h3 { letter-spacing: -0.02em; }
 select, input, textarea { font-family: inherit; }
 ::selection { background: #fde3bd; color: #12161f; }
+
+/* Keep anchored sections clear of the sticky storefront header. */
+section[id] { scroll-margin-top: 128px; }
+@media (max-width: 1023px) { section[id] { scroll-margin-top: 132px; } }
 
 /* Hide the scrollbar on horizontal chip rows. */
 .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
@@ -107,6 +112,21 @@ select, input, textarea { font-family: inherit; }
 }
 .holiday-float { animation: holiday-float 6s ease-in-out infinite; }
 .holiday-float-slow { animation: holiday-float 8.5s ease-in-out infinite; }
+
+/* Mega sale hero: subtle golden particles. */
+@keyframes hero-particle-rise {
+  0% { transform: translate3d(0, 12px, 0) scale(0.85); }
+  50% { opacity: 0.9; }
+  100% { transform: translate3d(14px, -26px, 0) scale(1.1); }
+}
+.hero-particle {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffe1a8 0%, #f8920e 70%);
+  box-shadow: 0 0 8px rgba(248, 146, 14, 0.55);
+  animation: hero-particle-rise ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
 
 /* Deals hero: soft fade between slides. */
 @keyframes deal-fade {
